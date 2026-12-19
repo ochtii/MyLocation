@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.5 · 19.12.2026
+
+Android-VersionCode 6. Das Infofeld und der geteilte Text enthalten jetzt das Bundesland. Die Zuordnung erfolgt lokal anhand des Bezirks.
+
+SHA-256 von `MyLocation-1.5.apk`
+
+```
+9cd05533fd1a7309b53ee274fae97ecf1a284e1fb6fcdf72ae305854d4dcb280
+```
+
 ## 1.4 · 19.12.2026
 
 Android-VersionCode 5. Während der Standortsuche erscheinen ein pulsierender Punkt auf der Karte und ein Ladekreis im Button. Nach erfolgreicher Ortung zoomt die Karte sanft zum Marker. Die App berücksichtigt die Einstellung für reduzierte Bewegung.
