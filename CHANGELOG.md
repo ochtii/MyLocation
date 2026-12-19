@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.11 · 19.12.2026
+
+Android-VersionCode 12. Die Bezirksnamen erscheinen in graublauer Normalschrift mit 9 oder 10 Pixeln und einem schmaleren, halbtransparenten Rand.
+
+SHA-256 von `MyLocation-1.11.apk`
+
+```
+096a03d7cd97a20bc9ea31a6a3466c5e9e54fe88e21eafcb47d65e2029fcd654
+```
+
 ## 1.10 · 19.12.2026
 
 Android-VersionCode 11. Die Bezirksnamen stehen näher an der Grenze und erscheinen in schlankerer Schrift mit 10 oder 11 Pixeln je nach Zoomstufe.

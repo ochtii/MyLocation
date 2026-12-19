@@ -56,8 +56,8 @@ function borderNames(map, enabled) {
       const r=e.getBoundingClientRect();
       if(r.width && r.height)blocked.push([r.left-root.left,r.top-root.top,r.right-root.left,r.bottom-root.top]);
     }
-    const font=map.getZoom()>=15?11:10;
-    measure.font='500 '+font+'px Arial,sans-serif';
+    const font=map.getZoom()>=15?10:9;
+    measure.font='400 '+font+'px Arial,sans-serif';
     const paths=new Map();
     function contains(name,x,y){
       if(!paths.has(name)){
@@ -104,9 +104,9 @@ function borderNames(map, enabled) {
           const p=map.containerPointToLayerPoint([x-s*offset,y+c*offset]);
           const label=document.createElement('span');
           label.textContent=text;label.dataset.district=name;
-          label.style.cssText='position:absolute;white-space:nowrap;color:#394958;'+
-            'text-shadow:0 0 2px #fff;font:500 '+font+'px Arial,sans-serif;'+
-            '-webkit-text-stroke:2px white;paint-order:stroke fill;'+
+          label.style.cssText='position:absolute;white-space:nowrap;color:#4e606e;'+
+            'text-shadow:0 0 1px #ffffff90;font:400 '+font+'px Arial,sans-serif;'+
+            '-webkit-text-stroke:1px #ffffffad;paint-order:stroke fill;'+
             'left:'+p.x+'px;top:'+p.y+'px;transform:translate(-50%,-50%) rotate('+Math.atan2(s,c)+'rad)';
           pane.appendChild(label);
         });
