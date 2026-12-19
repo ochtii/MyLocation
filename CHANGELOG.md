@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.36 · 19.12.2026
+
+Android-VersionCode 37. Neues 3D-Replay für die Live-Tour und geladene GPX-Dateien: Die Strecke fährt über ein Geländemodell (Mapzen Terrain Tiles), wahlweise mit Verfolgerkamera oder als drehbare Übersicht, mit Zeitleiste, Tempo, Geschwindigkeit und Höhe. GPX-Zeiten werden jetzt mit eingelesen. Neue Tunnel-Navigation: Fällt GPS während der Fahrt aus, schätzt die App die Position mit Gyroskop und Beschleunigungssensor weiter, zeigt den geschätzten Weg gestrichelt und meldet beim GPS-Empfang die Abweichung. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.36.apk`
+
+```
+c0c909fc2b0a5f9eba4274f87f6cfc8a392dddcddcb3c006a90cec7eb20f233f
+```
+
 ## 1.35 · 19.12.2026
 
 Android-VersionCode 36. Der Grundstücksbericht zeigt den durchschnittlichen Baugrundpreis der Gemeinde und des Bezirks (Statistik Austria, Immobilien-Durchschnittspreise 2025, offline in der App) und daraus einen groben Grundwert als Bauland, Durchschnitt mal Fläche. Für die inneren Wiener Bezirke gibt es keinen veröffentlichten Wert. Euro-Zeichen im PDF. Gleicher Signaturschlüssel wie 1.25.
