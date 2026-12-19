@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.30 · 19.12.2026
+
+Android-VersionCode 31. Die Live-Tour läuft im Hintergrund weiter, auch bei gesperrtem Bildschirm oder in einer anderen App. Eine Benachrichtigung zeigt Strecke, Zeit, Tempo und Bezirk und kann die Tour beenden. Der Raum-Scanner misst nach den Ecken die Raumhöhe an der Kante zwischen Wand und Decke. Jeder Raum wird unter „Wohnung & Räume“ gespeichert, mit Namen, Wohnfläche gesamt, Wandfläche, Rauminhalt, Farbbedarf, Bodenbelag und PDF für einzelne Räume oder die ganze Wohnung. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.30.apk`
+
+```
+50afe903e459749d6a092f2fa03c5b492769471743c44291073b2c0d47ba9ec7
+```
+
 ## 1.29 · 19.12.2026
 
 Android-VersionCode 30. Neu unter Werkzeuge → Messen: „Raum scannen“ setzt mit der AR-Kamera die Raumecken am Boden und erstellt einen Grundriss mit Wandlängen, Fläche, Umfang und PDF. Die Kameramessung hat dafür den neuen Modus „Raum“ und funktioniert darin auch ohne AR-Tiefendaten. „Höhenmesser & Stockwerk“ eicht den Luftdrucksensor auf die Laserscan-Geländehöhe und zeigt barometrische Höhe, Höhe über Gelände und Stockwerk. Die Tour zeigt neu die Fahrdynamik mit G-Kraft-Kreis, automatischer 0–50- und 0–100-Zeit, letzter Bremsung und Baro-Höhe. Gleicher Signaturschlüssel wie 1.25.
