@@ -225,6 +225,7 @@ function initAtlas(){
  el('poiRadius').value=storedNumber('poiRadius',2000);radiusChanged(false);
  el('poiRadius').oninput=()=>radiusChanged(false);el('poiRadius').onchange=()=>radiusChanged(true);
  el('addressAT').onsubmit=addressSearch;
+ el('queryAT').addEventListener('input',suggestPlaces);
  map.on('moveend',scheduleLayers);
  map.on('click',e=>{if(!boundary)atlasAt(e.latlng.lat,e.latlng.lng)});
 }

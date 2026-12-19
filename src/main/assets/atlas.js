@@ -97,22 +97,6 @@ function jumpAtlas(lat,lon,title){
 function choice(box,name,cb){
  const b=document.createElement('button');b.textContent=name;b.onclick=cb;box.append(b);
 }
-async function addressSearch(e){
- e.preventDefault();
- const q=el('queryAT').value.trim(),box=el('matches');
- if(q.length<3)return;
- box.textContent='Suche im BEV-Adressregister …';el('searchAT').disabled=true;
- try{
-  const result=await jsonAt(addressURL+encodeURIComponent(q)+'&layers=ADR');
-  box.textContent='';
-  for(const f of result.data.features){
-   const [x,y]=f.geometry.coordinates,n=f.properties.name;
-   if(Number.isFinite(x)&&Number.isFinite(y))choice(box,n,()=>jumpAtlas(y,x,n));
-  }
-  if(!box.children.length)box.textContent='Kein Treffer. Straße, Hausnummer und Ort eingeben.';
- }catch(e){box.textContent='Adresssuche nicht erreichbar. Bitte erneut versuchen.'}
- finally{el('searchAT').disabled=false}
-}
 const amenities={drinking_water:'Trinkbrunnen',toilets:'WC',defibrillator:'Defi',atm:'Bankomat',bench:'Sitzbank',garage:'Parkgarage'};
 let poiLayer,poiJob=0,poiKey=null,poiAll=[];
 const storedNumber=(key,fallback)=>window.Native&&Native.number?Native.number(key,fallback):fallback;

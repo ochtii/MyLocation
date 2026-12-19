@@ -192,3 +192,4 @@
 #flatRooms{display:grid;gap:6px;margin-bottom:8px}.roomRow{justify-content:flex-start!important;text-align:left}
 label[for=roomName]{gap:10px}
 #weatherBox p{margin:2px 0;font-weight:bold;font-size:14px}
+.searchHit{display:grid!important;gap:2px}.searchHit small{font-weight:normal;opacity:.75}.searchPending{opacity:.7;margin:4px 0}
