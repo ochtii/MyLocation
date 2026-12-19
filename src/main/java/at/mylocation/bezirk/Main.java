@@ -14,14 +14,15 @@ public class Main extends Activity implements LocationListener {
  void js(String s){if(!isDestroyed())w.evaluateJavascript(s,null);}
  protected void onCreate(Bundle b){
  super.onCreate(b);
- getWindow().setStatusBarColor(0xff103c35);
+ getWindow().setStatusBarColor(Build.VERSION.SDK_INT>=31?getColor(android.R.color.system_accent1_800):0xff103c35);
  lm=(LocationManager)getSystemService(LOCATION_SERVICE);
  w=new WebView(this);setContentView(w);
- WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.36 (at.mylocation.bezirk)");
+ WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.37 (at.mylocation.bezirk)");
  w.setWebChromeClient(new WebChromeClient());
  // Keep the page alive while a tour runs in the background.
  w.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT,false);
  w.setWebViewClient(new WebViewClient(){
+ public void onPageFinished(WebView v,String url){pageReady=true;deliverShare();}
  public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
  if("https".equals(r.getUrl().getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,r.getUrl()));}catch(Exception e){}
  return true;}});
@@ -29,6 +30,47 @@ public class Main extends Activity implements LocationListener {
  w.addJavascriptInterface(new Bridge(),"Device");
  w.addJavascriptInterface(survey,"Survey");
  w.loadUrl("file:///android_asset/index.html");
+ receive(getIntent());
+ }
+ // Shared text or a geo:/maps link from another app. Short Google Maps links are resolved first,
+ // because only the full link carries the coordinates.
+ String pendingShare; boolean pageReady;
+ void receive(Intent i){
+  if(i==null)return;
+  String text=null;
+  if(Intent.ACTION_SEND.equals(i.getAction())){
+   CharSequence t=i.getCharSequenceExtra(Intent.EXTRA_TEXT),sub=i.getCharSequenceExtra(Intent.EXTRA_SUBJECT);
+   text=(sub!=null&&t!=null&&!t.toString().contains(sub)?sub+"\n":"")+(t!=null?t:"");
+  }else if(Intent.ACTION_VIEW.equals(i.getAction())&&i.getData()!=null)text=i.getDataString();
+  if(text==null||text.trim().isEmpty()||text.length()>4000)return;
+  final String shared=text;
+  new Thread(new Runnable(){public void run(){
+   String out=shared;
+   java.util.regex.Matcher m=java.util.regex.Pattern.compile("https://(maps\\.app\\.goo\\.gl|goo\\.gl/maps)/\\S+").matcher(shared);
+   if(m.find())try{
+    String url=m.group();
+    for(int k=0;k<6;k++){
+     java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(url).openConnection();
+     c.setInstanceFollowRedirects(false);c.setConnectTimeout(8000);c.setReadTimeout(8000);
+     c.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android) MyLocationAT");
+     int code=c.getResponseCode();String next=c.getHeaderField("Location");c.disconnect();
+     if(code/100!=3||next==null)break;
+     url=new java.net.URL(new java.net.URL(url),next).toString();
+    }
+    out=shared+"\n"+url;
+   }catch(Exception e){}
+   final String result=out;
+   h.post(new Runnable(){public void run(){pendingShare=result;deliverShare();}});
+  }}).start();
+ }
+ void deliverShare(){
+  if(!pageReady||pendingShare==null)return;
+  js("window.sharedText&&sharedText("+JSONObject.quote(pendingShare)+")");pendingShare=null;
+ }
+ // System dark mode or wallpaper colours changed while the app runs.
+ public void onConfigurationChanged(android.content.res.Configuration c){
+  super.onConfigurationChanged(c);
+  js("window.systemTheme&&systemTheme()");
  }
  public class Bridge{
  @JavascriptInterface public String mapStyle(){return getSharedPreferences("map",0).getString("style","osm");}
@@ -43,6 +85,19 @@ public class Main extends Activity implements LocationListener {
  }
  @JavascriptInterface public void liveNotice(final String text){
   h.post(new Runnable(){public void run(){if(live&&active)TrackService.update(Main.this,text);}});
+ }
+ // Status and navigation bar in the colour of the page header (Material You and dark mode).
+ @JavascriptInterface public void statusBar(final String color){
+  h.post(new Runnable(){public void run(){
+   try{
+    int c=android.graphics.Color.parseColor(color);
+    getWindow().setStatusBarColor(c);getWindow().setNavigationBarColor(c);
+    double y=.2126*android.graphics.Color.red(c)+.7152*android.graphics.Color.green(c)+.0722*android.graphics.Color.blue(c);
+    int flags=w.getSystemUiVisibility()&~(android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+    if(y>150)flags|=android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+    w.setSystemUiVisibility(flags);
+   }catch(Exception e){}
+  }});
  }
  @JavascriptInterface public void locate(){h.post(new Runnable(){public void run(){live=false;start();}});}
  @JavascriptInterface public void share(final String text){
@@ -154,6 +209,7 @@ public class Main extends Activity implements LocationListener {
   super.onNewIntent(i);
   if("at.mylocation.UPDATE".equals(i.getAction()))js("widgetLocate()");
   if(TrackService.STOP.equals(i.getAction())){if(live)js("stopLive()");else TrackService.stop(this);}
+  receive(i);
  }
  protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);features.result(request,result,data);}
  protected void onStart(){super.onStart();visible=true;survey.resume();}

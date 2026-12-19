@@ -93,7 +93,8 @@ function initTools(){
   box.onchange=()=>{if(window.Native)Native.save(key,box.checked);apply(box.checked)};
   apply(box.checked);
  };
- setup('theme','dark',matchMedia('(prefers-color-scheme: dark)').matches,on=>document.body.classList.toggle('night',on));
+ setup('theme','dark',matchMedia('(prefers-color-scheme: dark)').matches,()=>{if(el('material'))systemTheme()});
+ setup('material','material',true,()=>systemTheme());
  setup('wake','awake',true,()=>{});
  setup('directionToggle','compass',true,on=>{el('bearingBtn').hidden=!on;if(!on&&compass){compass.remove();compass=null}else if(on&&ownPoint)refreshExtras(true)});
  setup('states','states',true,on=>{

@@ -1,29 +1,29 @@
 <!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src https://tile.openstreetmap.org https://maps.wien.gv.at https://gibs.earthdata.nasa.gov data:; style-src 'self' file: 'unsafe-inline'; script-src 'self' file: 'unsafe-inline'">
 <link rel="stylesheet" href="leaflet.css">
-<style>
-*{box-sizing:border-box}body{margin:0;color:#122f2d;font:16px Arial,sans-serif;display:flex;flex-direction:column;height:100vh;background:white}
+<style>:root{--t004d40:#004d40;--t005748:#005748;--t006350:#006350;--t006854:#006854;--t006953:#006953;--t006e59:#006e59;--t00735d:#00735d;--t007361:#007361;--t00775e:#00775e;--t007761:#007761;--t008267:#008267;--t008367:#008367;--t00836a:#00836a;--t00a07e:#00a07e;--t00ae85:#00ae85;--t00b783:#00b783;--t062421:#062421;--t075d50:#075d50;--t094d40:#094d40;--t0f2022:#0f2022;--t103c35:#103c35;--t113e34:#113e34;--t122f2d:#122f2d;--t14282a:#14282a;--t143c38:#143c38;--t152526:#152526;--t1c3537:#1c3537;--t243236:#243236;--t244041:#244041;--t3a5953:#3a5953;--t3d5c5c:#3d5c5c;--t456560:#456560;--t4f6664:#4f6664;--t506866:#506866;--t516766:#516766;--t516768:#516768;--t769891:#769891;--t7fe2c9:#7fe2c9;--t80b4aa:#80b4aa;--t80e7cc:#80e7cc;--t80edd0:#80edd0;--t819b96:#819b96;--t87bdb2:#87bdb2;--t89edd7:#89edd7;--t8af0cc:#8af0cc;--t8ce4c7:#8ce4c7;--t9cc4bd:#9cc4bd;--t9fbdb5:#9fbdb5;--tace4d4:#ace4d4;--tadebd9:#adebd9;--tadf2dc:#adf2dc;--tb1f3db:#b1f3db;--tb1f4dd:#b1f4dd;--tb4d5d0:#b4d5d0;--tc1e3d9:#c1e3d9;--tcff7eb:#cff7eb;--tdbf6ed:#dbf6ed;--tdce7e5:#dce7e5;--tdfece7:#dfece7;--te2f6ec:#e2f6ec;--te7f7f1:#e7f7f1;--tecf9f5:#ecf9f5;--tedf5f2:#edf5f2;--tedf7f6:#edf7f6;--teef5f3:#eef5f3;--teff6f4:#eff6f4;--teff7f5:#eff7f5;--teff8f5:#eff8f5;--tf0f6f4:#f0f6f4;--tf5faf8:#f5faf8}
+*{box-sizing:border-box}body{margin:0;color:var(--t122f2d);font:16px Arial,sans-serif;display:flex;flex-direction:column;height:100vh;background:white}
 header,.row,button{display:flex;align-items:center;gap:10px}header{padding:15px 20px;font-size:21px;letter-spacing:-.7px;font-weight:bold}
 header svg,button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-header svg:first-child{color:#00836a;width:27px;height:27px}
-button{border:none;background:#eef5f3;color:#075d50;border-radius:14px;justify-content:center;min-height:44px;min-width:44px;font:inherit;font-weight:bold}header button{margin-left:auto;background:white;min-height:32px}
-#map{flex:1;min-height:190px;background:#dce7e5}
+header svg:first-child{color:var(--t00836a);width:27px;height:27px}
+button{border:none;background:var(--teef5f3);color:var(--t075d50);border-radius:14px;justify-content:center;min-height:44px;min-width:44px;font:inherit;font-weight:bold}header button{margin-left:auto;background:white;min-height:32px}
+#map{flex:1;min-height:190px;background:var(--tdce7e5)}
 main{padding:20px;position:relative;z-index:500;border-radius:24px 24px 0 0;margin-top:-17px;background:white;box-shadow:0 -4px 20px #1232}
 .leaflet-bottom{bottom:18px}.leaflet-control-attribution{font-size:10px!important}
-#status{font-size:13px;font-weight:bold;color:#006953;line-height:1.4}#status:before{content:'';display:inline-block;width:8px;height:8px;background:#00ae85;border-radius:50%;margin-right:7px}
-h1{font-size:24px;letter-spacing:-.6px;margin:12px 0 4px}#city{font-size:16px;color:#516768}
+#status{font-size:13px;font-weight:bold;color:var(--t006953);line-height:1.4}#status:before{content:'';display:inline-block;width:8px;height:8px;background:var(--t00ae85);border-radius:50%;margin-right:7px}
+h1{font-size:24px;letter-spacing:-.6px;margin:12px 0 4px}#city{font-size:16px;color:var(--t516768)}
 .grid{display:grid;grid-template-columns:1fr 30%;gap:10px;margin:18px 0}
-.grid div{padding:13px;background:#f0f6f4;border-radius:15px}
-small{font-size:12px;color:#4f6664;display:block;margin-bottom:6px}
-b{font-size:17px}#loc{flex:1;background:#006e59;color:white;height:52px}button:disabled{opacity:.55}
+.grid div{padding:13px;background:var(--tf0f6f4);border-radius:15px}
+small{font-size:12px;color:var(--t4f6664);display:block;margin-bottom:6px}
+b{font-size:17px}#loc{flex:1;background:var(--t006e59);color:white;height:52px}button:disabled{opacity:.55}
 #share{height:52px;padding:0 15px;gap:7px}
 #share svg{width:19px}
 .copy{flex:none;min-height:48px;min-width:48px;gap:5px;padding:0 6px;margin-right:-4px;
- background:transparent;color:#006e59;font-size:13px;font-weight:600;letter-spacing:-.15px;
+ background:transparent;color:var(--t006e59);font-size:13px;font-weight:600;letter-spacing:-.15px;
  border-radius:12px;-webkit-tap-highlight-color:transparent;transition:background .15s}
 .copy svg{width:17px;height:17px;stroke-width:1.85}
-.copy:active,.copy.done{background:#e7f7f1}
-.copy:focus-visible{outline:2px solid #008367;outline-offset:-2px}
+.copy:active,.copy.done{background:var(--te7f7f1)}
+.copy:focus-visible{outline:2px solid var(--t008367);outline-offset:-2px}
 .copy .success,.copy.done .normal{display:none}
 .copy.done .success{display:inline}
 .copy.done path.success{stroke-dasharray:25;animation:drawCheck .23s ease-out}
@@ -41,10 +41,10 @@ b{font-size:17px}#loc{flex:1;background:#006e59;color:white;height:52px}button:d
 #loc{gap:6px}
 #label{font-size:15px}
 @media(max-width:350px){#share{padding:0 9px}#loc svg{display:none}}
-#coords{font-size:13px;font-variant-numeric:tabular-nums;color:#506866;margin:0}
-.pin{background:#00775e;border:4px solid white;box-shadow:0 3px 8px #0005;border-radius:50% 50% 50% 0;transform:rotate(-45deg);width:38px;height:38px;display:grid;place-items:center}
+#coords{font-size:13px;font-variant-numeric:tabular-nums;color:var(--t506866);margin:0}
+.pin{background:var(--t00775e);border:4px solid white;box-shadow:0 3px 8px #0005;border-radius:50% 50% 50% 0;transform:rotate(-45deg);width:38px;height:38px;display:grid;place-items:center}
 .pin:after{content:'';width:12px;height:12px;background:white;border-radius:50%}
-dialog{border:none;border-radius:22px;padding:24px;width:min(90%,420px);color:inherit;line-height:1.45}dialog::backdrop{background:#112e2db0}a{color:#006e59}dialog button{width:100%}
+dialog{border:none;border-radius:22px;padding:24px;width:min(90%,420px);color:inherit;line-height:1.45}dialog::backdrop{background:#112e2db0}a{color:var(--t006e59)}dialog button{width:100%}
 #offline{position:absolute;top:63px;left:10px;z-index:700;background:white;padding:8px;font-size:12px;border-radius:10px}
 @media(min-width:760px){main{position:absolute;left:20px;bottom:40px;width:365px;border-radius:24px;box-shadow:0 6px 24px #1234}}
 
@@ -52,11 +52,11 @@ body{overflow:hidden;overscroll-behavior:none}
 main{padding:0;flex:none;transform:translateY(var(--slide,0px));user-select:none;touch-action:none}
 #details{padding:0 20px 18px;max-height:calc(100vh - 285px);overflow-y:auto;overscroll-behavior:contain}
 #grip{height:40px;min-height:40px;width:100%;background:transparent;touch-action:none}
-#grip span{width:48px;height:5px;border-radius:10px;background:#819b96}
+#grip span{width:48px;height:5px;border-radius:10px;background:var(--t819b96)}
 .fullmap header{display:none}
 .fullmap main{position:fixed;left:calc(50% - 46px);bottom:8px;width:92px;margin:0;border-radius:24px;box-shadow:0 2px 12px #163a3650;z-index:1100}
 .fullmap #grip{min-height:44px}
-.fullmap #grip span{background:#00775e}
+.fullmap #grip span{background:var(--t00775e)}
 .fullmap .leaflet-bottom{bottom:0}
 @media(min-width:760px),(max-height:500px){
  body:not(.fullmap) main{position:absolute;left:10px;bottom:15px;width:min(365px,43vw);border-radius:24px;z-index:1050}
@@ -68,12 +68,12 @@ main{padding:0;flex:none;transform:translateY(var(--slide,0px));user-select:none
  .grid{margin:10px 0}
  h1{font-size:20px;margin-top:6px}
 }
-#searching{position:absolute;z-index:850;left:50%;top:54%;transform:translate(-50%,-50%);pointer-events:none;display:flex;align-items:center;gap:12px;padding:12px 18px;border-radius:28px;box-shadow:0 3px 16px #103c3540;background:white;color:#075d50;font:bold 14px Arial,sans-serif;white-space:nowrap}
-.radar{position:relative;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#dbf6ed}
-.radar:before,.radar:after{content:"";position:absolute;background:#008367;width:10px;height:10px;border-radius:50%}
+#searching{position:absolute;z-index:850;left:50%;top:54%;transform:translate(-50%,-50%);pointer-events:none;display:flex;align-items:center;gap:12px;padding:12px 18px;border-radius:28px;box-shadow:0 3px 16px #103c3540;background:white;color:var(--t075d50);font:bold 14px Arial,sans-serif;white-space:nowrap}
+.radar{position:relative;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--tdbf6ed)}
+.radar:before,.radar:after{content:"";position:absolute;background:var(--t008367);width:10px;height:10px;border-radius:50%}
 .radar:after{animation:signal 1.4s ease-out infinite}
 @keyframes signal{from{transform:scale(1);opacity:.7}to{transform:scale(3.4);opacity:0}}
-#loc[aria-busy=true]{opacity:1;background:#075d50}
+#loc[aria-busy=true]{opacity:1;background:var(--t075d50)}
 #loc[aria-busy=true] svg{display:none}
 #loc[aria-busy=true]:before{content:"";width:16px;height:16px;border:2px solid #ffffff55;border-top-color:white;border-radius:50%;animation:spin .85s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -91,7 +91,7 @@ main{padding:0;flex:none;transform:translateY(var(--slide,0px));user-select:none
 <span><small>Tempo</small><b id="speed"></b></span>
 <span><small>Höhe</small><b id="high"></b></span>
 <span><small>Genauigkeit</small><b id="precision"></b></span>
-<span style="grid-column:1/-1;color:#ace4d4">Tacho · Tour · GPS ›</span></button>
+<span style="grid-column:1/-1;color:var(--tace4d4)">Tacho · Tour · GPS ›</span></button>
 <button id="stopLive" onclick="stopLive()">Stopp</button></section>
 <div id="map" class="leaflet-container leaflet-touch"><div id="surface"></div><div id="searching" hidden aria-hidden="true"><span class="radar"></span>Standort wird ermittelt …</div><span id="offline" hidden>Karte nicht verfügbar</span></div>
 <main><button type="button" id="grip" aria-label="Vollbildkarte anzeigen" aria-expanded="true" aria-controls="details"><span></span></button><div id="details"><div id="topStatus"><div id="status" role="status">Österreich · Übersicht</div><button hidden id="placeBtn" onclick="locationDetails()">Details ›</button></div>
@@ -100,7 +100,7 @@ main{padding:0;flex:none;transform:translateY(var(--slide,0px));user-select:none
 <div class="row coordinates" id="coordinateRow" hidden><div id="coords"></div><button class="copy" id="copyCoords" aria-label="Koordinaten kopieren" onclick="copyValue(this,el('coords').textContent)"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="normal"><rect x="8" y="8" width="13" height="14" rx="2.5"/><path d="M15 5a2.5 2.5 0 0 0-2.5-2.5h-7A2.5 2.5 0 0 0 3 5v8a2.5 2.5 0 0 0 2.5 2.5"/></g><path class="success" d="M4 13l5 5L20 6"/></svg><span class="normal">Kopieren</span><span class="success">Kopiert</span></button></div>
 <div class="row"><button id="centerLive" hidden onclick="centerLive()">Zentrieren</button><button id="loc" onclick="locate()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg><span id="label">Standort ermitteln</span></button>
 <button id="share" disabled onclick="sharePoint()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Teilen</button></div></div></main>
-<dialog><strong id="appTitle">MyLocation · 1.36</strong><p id="appVersion">Version 1.36</p><p>Ziehe das Infofeld nach unten für die Vollbildkarte. Ziehe den Griff hoch oder tippe ihn an, um das Feld wieder einzublenden.</p><p>Beim Antippen von „Standort ermitteln“ fragt die App deine Position einmalig ab. Für Hausnummern den genauen Standort erlauben. Die Adresse kann zum nächstgelegenen Gebäude gehören.</p>
+<dialog><strong id="appTitle">MyLocation · 1.37</strong><p id="appVersion">Version 1.37</p><p>Ziehe das Infofeld nach unten für die Vollbildkarte. Ziehe den Griff hoch oder tippe ihn an, um das Feld wieder einzublenden.</p><p>Beim Antippen von „Standort ermitteln“ fragt die App deine Position einmalig ab. Für Hausnummern den genauen Standort erlauben. Die Adresse kann zum nächstgelegenen Gebäude gehören.</p>
 <p>„Live“ aktualisiert die Position im Vordergrund. Tippe auf die Messwerte für GPS-Details. Verschiebe die Karte zum freien Erkunden. „Zentrieren“ folgt wieder deiner Position. Die Live-Tour läuft auch im Hintergrund weiter, bis du „Stopp“ oder in der Benachrichtigung „Tour beenden“ tippst. Teilen übermittelt eine Momentaufnahme.</p><p>Der Android-Adressdienst kann Koordinaten online verarbeiten. Je nach Ansicht erhält OpenStreetMap, basemap.at oder NASA GIBS den angezeigten Kartenausschnitt und deine IP-Adresse. Live-Touren bleiben bis zur nächsten Tour oder dem Beenden der App im Arbeitsspeicher. GPX-Exporte und Standortfotos können genaue Koordinaten enthalten. Das Widget speichert den letzten Bezirk mit Uhrzeit. Für die Aktualisierung antippen.</p>
 <p>Wetter automatisch beim Öffnen der Ortsdetails mit auf drei Dezimalstellen gerundeten Koordinaten © Open-Meteo (CC BY 4.0), Kataster © BEV. Für österreichische Standorte fragt die App beim Öffnen der Ortsdetails automatisch die passende BEV-Kachel ab. Der Grenzabstand ist eine Schätzung, kein Vermessungsergebnis. Weitere Bibliotheken siehe NOTICE.txt. Homescreen-Widget über die Widget-Auswahl von Android hinzufügen. Es zeigt die letzte Messung mit Zeitpunkt.</p><p>Ab Zoomstufe 13 stehen die Bezirksnamen beidseits der Grenze, wenn genug Platz ist. „Grenzen“ und „Farben“ lassen sich einzeln umschalten. Die Einstellung bleibt gespeichert. Bezirke werden lokal bestimmt. Grenzen vereinfacht, Stand 2021, Abweichungen möglich. Wien wird mit Gemeindebezirk angezeigt.</p>
 <p>Geodaten © Statistik Austria und <a href="https://github.com/ginseng666/GeoJSON-TopoJSON-Austria">Flooh Perlot</a>, gerundet, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Karten © OpenStreetMap-Mitwirkende, basemap.at, NASA GIBS Blue Marble. Darstellung mit Leaflet.</p>
@@ -126,7 +126,7 @@ main{padding:0;flex:none;transform:translateY(var(--slide,0px));user-select:none
 <canvas id="graphAT" width="720" height="360"></canvas><p id="graphInfo"></p></dialog>
 <dialog id="gps">
 <div class="row"><h2>GPS-Details</h2><button aria-label="Schließen" onclick="el('gps').close()">×</button></div>
-<div id="gpsStatus"></div><div id="sourceHint" style="color:#456560;font-size:13px;margin:6px 0"></div>
+<div id="gpsStatus"></div><div id="sourceHint" style="color:var(--t456560);font-size:13px;margin:6px 0"></div>
 Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <canvas id="sky" width="320" height="320" hidden></canvas><p id="skyLabel">Himmelsansicht · Norden oben, Zenit in der Mitte. Grün bedeutet genutzt. Die Tabelle enthält auch mehrere Signale desselben Satelliten.</p><div id="readings"></div>
 <div id="quality"></div><strong>Satelliten</strong> · <span id="satCount"></span>
@@ -254,10 +254,11 @@ Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <label>Bundeslandgrenzen<input type="checkbox" id="states"></label>
 <label>Kompass &amp; Blickrichtung<input type="checkbox" id="directionToggle"></label>
 <label>Bildschirm bei Live anlassen<input type="checkbox" id="wake"></label>
+<label>Farben &amp; Hell/Dunkel vom Handy<input type="checkbox" id="material"></label>
 <label>Dunkler Modus<input type="checkbox" id="theme"></label>
 <p>Luftdruck am Gerät <b id="pressureText">–</b>. Für die Blickrichtung das Handy flach halten. QR-Code und Foto verwenden den angezeigten Punkt. Während einer Live-Tour ist der GPX-Import gesperrt.</p>
 </details>
-<button class="infoLink" onclick="document.querySelector('dialog').showModal()">Info, Datenschutz &amp; Dienste<span id="infoVersion"> · Version 1.36</span></button>
+<button class="infoLink" onclick="document.querySelector('dialog').showModal()">Info, Datenschutz &amp; Dienste<span id="infoVersion"> · Version 1.37</span></button>
 </dialog>
 <dialog id="place" class="extra"><div class="title"><h2>Ortsdetails</h2><button aria-label="Schließen" onclick="el('place').close()">×</button></div>
 <div id="placeFields"></div>
@@ -287,7 +288,7 @@ Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <div class="replayBar"><button id="replayPlay" onclick="replayToggle()">Abspielen</button><button id="replaySpeed" onclick="replayFaster()">Tempo</button><button id="replayMode" onclick="replaySwitch()">Übersicht</button></div>
 <p id="replayInfo"></p><p class="fine">Gelände © Mapzen Terrain Tiles (AWS), Höhen überhöht.</p></dialog>
 <script>let townData=""</script><script src="towns0.js"></script><script src="towns1.js"></script><script src="towns2.js"></script>
-<script src="geo-lib.js"></script><script src="codes.js"></script><script src="profiles.js"></script><script src="jurisdictions.js"></script><script src="atlas.js"></script><script src="layers.js"></script><script src="services.js"></script><script src="places.js"></script><script src="tour.js"></script><script src="maps.js"></script><script src="measure.js"></script><script src="survey.js"></script><script src="history.js"></script><script src="report.js"></script><script src="search.js"></script><script src="landprices.js"></script><script src="parcel.js"></script><script src="room.js"></script><script src="sensors.js"></script><script src="tools.js"></script><script src="live.js"></script><script src="tunnel.js"></script><script src="replay.js"></script><script src="leaflet.js"></script><script src="at.js"></script><script src="states.js"></script><script src="colors.js"></script><script src="sheet.js"></script><script src="borders.js"></script><script src="districts.js"></script><script>
+<script src="geo-lib.js"></script><script src="codes.js"></script><script src="profiles.js"></script><script src="jurisdictions.js"></script><script src="atlas.js"></script><script src="layers.js"></script><script src="services.js"></script><script src="places.js"></script><script src="tour.js"></script><script src="maps.js"></script><script src="measure.js"></script><script src="survey.js"></script><script src="history.js"></script><script src="report.js"></script><script src="search.js"></script><script src="landprices.js"></script><script src="parcel.js"></script><script src="room.js"></script><script src="sensors.js"></script><script src="tools.js"></script><script src="live.js"></script><script src="tunnel.js"></script><script src="replay.js"></script><script src="share.js"></script><script src="theme.js"></script><script src="leaflet.js"></script><script src="at.js"></script><script src="states.js"></script><script src="colors.js"></script><script src="sheet.js"></script><script src="borders.js"></script><script src="districts.js"></script><script>
 const el=id=>document.getElementById(id),set=(id,t)=>el(id).textContent=t;
 const map=L.map('surface',{zoomControl:false,attributionControl:false}).fitBounds([[46.35,9.5],[49.05,17.2]],{padding:[10,10]});
 L.control.zoom({position:'topright'}).addTo(map);

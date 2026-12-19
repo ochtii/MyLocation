@@ -171,6 +171,6 @@ async function addressSearch(e){
   ...(hasNumber?[]:[safe(osmPlaces(q)).then(r=>{groups[1]=r})])
  ].map(t=>t.then(()=>{if(job===searchJob)renderHits(box,groups,true)}));
  await Promise.all(tasks);
- if(job===searchJob)renderHits(box,groups,false);
+ if(job===searchJob){renderHits(box,groups,false);sharedSearchDone(groups)}
  el('searchAT').disabled=false;
 }
