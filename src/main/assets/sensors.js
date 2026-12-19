@@ -83,8 +83,9 @@ function motionLive(on){
  try{motionOk=Native.motion(on)}catch(e){motionOk=false}
  if(on){gTrail=[];gNow=null}
 }
-function motionData(e,n){
+function motionData(e,n,turn){
  if(!live)return;
+ tunnelGyro(turn);
  const now=performance.now();
  if(course!==null&&now-courseAt<10000){
   const b=course*Math.PI/180;

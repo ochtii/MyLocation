@@ -29,7 +29,8 @@ public class Features implements SensorEventListener{
  volatile float correction;
  final float[] rotation=new float[9],motionSum=new float[2];
  boolean hasRotation,motion;
- long motionTick;
+ long motionTick,gyroTick;
+ double turn;
  Features(Main main){
   a=main;sensors=(SensorManager)a.getSystemService(Context.SENSOR_SERVICE);
   prefs=a.getSharedPreferences("tools",0);
@@ -129,9 +130,13 @@ public class Features implements SensorEventListener{
  }
  void pause(){sensors.unregisterListener(this);}
  void motionSensor(boolean on){
-  Sensor s=sensors.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION);
-  if(s==null)return;
-  if(on)sensors.registerListener(this,s,SensorManager.SENSOR_DELAY_GAME);else sensors.unregisterListener(this,s);
+  // Linear acceleration for driving dynamics, gyroscope for turns while GPS is lost (tunnel dead reckoning).
+  for(int type:new int[]{Sensor.TYPE_LINEAR_ACCELERATION,Sensor.TYPE_GYROSCOPE}){
+   Sensor s=sensors.getDefaultSensor(type);
+   if(s==null)continue;
+   if(on)sensors.registerListener(this,s,SensorManager.SENSOR_DELAY_GAME);else sensors.unregisterListener(this,s);
+  }
+  gyroTick=0;
  }
  // Horizontal acceleration in m/s², rotated to true north: [east, north]. Only while the tour view asks for it.
  @JavascriptInterface public boolean motion(final boolean on){
@@ -143,6 +148,14 @@ public class Features implements SensorEventListener{
  }
  public void onAccuracyChanged(Sensor s,int value){}
  public void onSensorChanged(SensorEvent event){
+  if(event.sensor.getType()==Sensor.TYPE_GYROSCOPE){
+   if(!motion||!hasRotation)return;
+   // Rotation rate about the world's vertical axis, integrated to a running turn angle (counterclockwise positive).
+   float[] r=rotation,v=event.values;
+   if(gyroTick!=0){double dt=(event.timestamp-gyroTick)/1e9;if(dt<.5)turn+=(r[6]*v[0]+r[7]*v[1]+r[8]*v[2])*dt;}
+   gyroTick=event.timestamp;
+   return;
+  }
   if(event.sensor.getType()==Sensor.TYPE_LINEAR_ACCELERATION){
    if(!motion||!hasRotation)return;
    float[] r=rotation,v=event.values;
@@ -152,7 +165,7 @@ public class Features implements SensorEventListener{
    motionSum[0]+=.2f*(te-motionSum[0]);motionSum[1]+=.2f*(tn-motionSum[1]);
    if(event.timestamp-motionTick<100000000L)return;
    motionTick=event.timestamp;
-   a.js("window.motionData && motionData("+motionSum[0]+","+motionSum[1]+")");
+   a.js("window.motionData && motionData("+motionSum[0]+","+motionSum[1]+","+Math.toDegrees(turn)+")");
    return;
   }  if(event.sensor.getType()==Sensor.TYPE_PRESSURE){
    if(event.timestamp-pressureTick<500000000L)return;pressureTick=event.timestamp;
