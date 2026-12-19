@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.27 · 19.12.2026
+
+Android-VersionCode 28. „In der Nähe“: Neben jeder Kategorie zeigt „Alle auf Karte“ sofort alle Treffer im eingestellten Umkreis auf der Karte. Der Umkreis ist gestrichelt eingezeichnet.
+
+SHA-256 von `MyLocation-1.27.apk`
+
+```
+83cf82651c6e6cba2c4d8c8392e41c007652a795f8f33226401dc257781eefe9
+```
+
 ## 1.26 · 19.12.2026
 
 Android-VersionCode 27. Gemeindegrenzen auf Stand 1.1.2026 (Statistik Austria). Der Gemeinde-Steckbrief passt damit zu allen 2.092 Gemeinden. Gleicher Signaturschlüssel wie 1.25, Update ohne Deinstallation.
