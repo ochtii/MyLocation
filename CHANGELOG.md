@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.35 · 19.12.2026
+
+Android-VersionCode 36. Der Grundstücksbericht zeigt den durchschnittlichen Baugrundpreis der Gemeinde und des Bezirks (Statistik Austria, Immobilien-Durchschnittspreise 2025, offline in der App) und daraus einen groben Grundwert als Bauland, Durchschnitt mal Fläche. Für die inneren Wiener Bezirke gibt es keinen veröffentlichten Wert. Euro-Zeichen im PDF. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.35.apk`
+
+```
+4c69b47d821696e7378247e8904aa3ef5f302248663a89912fae528611e0635e
+```
+
 ## 1.34 · 19.12.2026
 
 Android-VersionCode 35. Die Orts- und Adresssuche findet Grundstücke über Katastralgemeinde und Grundstücksnummer, zum Beispiel „31005 100“, „KG 31005 Gst .12“ oder „Deutsch Tschantschendorf 100“, und öffnet dazu direkt den Grundstücksbericht. Im Bericht schlägt die Hochwasser-Erkennung jetzt am Punkt richtig an, dazu kommen die roten und gelben Gefahrenzonen der Wildbach- und Lawinenverbauung. Der Bericht zeigt die Adresse und bricht lange Bezeichnungen im PDF um. Gleicher Signaturschlüssel wie 1.25.
