@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.34 · 19.12.2026
+
+Android-VersionCode 35. Die Orts- und Adresssuche findet Grundstücke über Katastralgemeinde und Grundstücksnummer, zum Beispiel „31005 100“, „KG 31005 Gst .12“ oder „Deutsch Tschantschendorf 100“, und öffnet dazu direkt den Grundstücksbericht. Im Bericht schlägt die Hochwasser-Erkennung jetzt am Punkt richtig an, dazu kommen die roten und gelben Gefahrenzonen der Wildbach- und Lawinenverbauung. Der Bericht zeigt die Adresse und bricht lange Bezeichnungen im PDF um. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.34.apk`
+
+```
+27dcb1b70429561347a4f4a0ee49cfb15ed7819c415adbc9212eab46a335cd61
+```
+
 ## 1.33 · 19.12.2026
 
 Android-VersionCode 34. Neuer Grundstücksbericht unter Werkzeuge → Karte und in den Ortsdetails beim Kataster. Er zeigt für den Punkt das Grundstück aus dem BEV-Kataster mit Grenze und berechneter Fläche, Katastralgemeinde und Nummer, Gemeinde, Bezirk, Bundesland, Gerichtsbezirk, die Flächenwidmung (Wien), die Hochwasserflächen HQ30, HQ100 und HQ300 (INSPIRE-Daten des Landwirtschaftsministeriums), Geländehöhe und Hangneigung sowie ein Luftbild mit Grenze. Alles als PDF. Gleicher Signaturschlüssel wie 1.25.
