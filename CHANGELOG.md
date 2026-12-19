@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.39 · 19.12.2026
+
+Android-VersionCode 40. Die Bezirks- und Staatsgrenzen in den Ortsdetails sind jetzt eine kompakte Liste mit Name links und Entfernung rechts statt großer Schaltflächen, auch im Dunkelmodus. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.39.apk`
+
+```
+3d0307555a6aaca0b3e90620a99231e34f46dc608e8f53e15a54fe2eed8cc07c
+```
+
 ## 1.38 · 19.12.2026
 
 Android-VersionCode 39. Der Höhenmesser zeigt die gespeicherte Eichung jetzt auch nach einem Neustart ohne Standort an (dann gilt der Ort der Eichung), merkt sich das gewählte Stockwerk und nennt Datum, Uhrzeit und Stockwerk der Eichung. Gleicher Signaturschlüssel wie 1.25.
