@@ -11,6 +11,7 @@ function widgetLocate(){
 function instrument(angle,air){
  if(Number.isFinite(air))pressure=air;
  if(Number.isFinite(angle))azimuth=angle;
+ if(el("compassView").open && Number.isFinite(angle))drawCompass();
  set('pressureText',unit(pressure,' hPa'));
  set('angle',unit(azimuth,'°',0));
  if(azimuth!==null){
@@ -126,4 +127,42 @@ function initTools(){
   d.addEventListener('close',()=>{if(d.contains(el('notice')))document.body.append(el('notice'))});
  }
  if(window.Native&&Native.fromWidget())widgetLocate();
+}
+
+function openCompass(){
+ el('compassView').showModal();
+ drawCompass();
+}
+function drawCompass(){
+ const ctx=el('rose').getContext('2d');
+ const valid=Number.isFinite(azimuth);
+ const heading=valid?Math.round(azimuth+360)%360:0;
+ const index=Math.round(heading/45)%8;
+ const names=['Norden','Nordosten','Osten','Südosten','Süden','Südwesten','Westen','Nordwesten'];
+ set('degrees',valid?heading+'°':'–');
+ set('cardinal',valid?names[index]:'Kein Messwert');
+ set('compassHint',valid?'Halte das Handy flach. Die Spitze oben zeigt deine Blickrichtung.':'Noch keine Sensordaten. Halte das Handy flach. Für die Anzeige wird ein Rotationssensor benötigt.');
+ const dark=document.body.classList.contains('night');
+ const accent=dark?'#83ead0':'#006e59',red=dark?'#ff8b76':'#dc4931';
+ ctx.save();ctx.scale(2,2);ctx.translate(160,160);
+ ctx.clearRect(-160,-160,320,320);
+ const ring=(radius,color)=>{ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()};
+ ring(146,dark?'#203c3d':'#edf6f3');
+ ring(80,dark?'#14282a':'white');
+ if(valid){
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  for(let i=0;i<360;i+=5){
+   const angle=(i-heading)*Math.PI/180,x=Math.sin(angle),y=-Math.cos(angle);
+   const major=i%45===0;
+   stroke(ctx,x*139,y*139,x*(major?120:130),y*(major?120:130),i===0?red:major?accent:'#8da7a3',major?3:1.3);
+   if(major){
+    ctx.fillStyle=i===0?red:ink();
+    ctx.font=i%90===0?'bold 21px Arial':'bold 13px Arial';
+    ctx.fillText(['N','NO','O','SO','S','SW','W','NW'][i/45],x*101,y*101);
+   }
+  }
+  ctx.beginPath();ctx.moveTo(-9,-156);ctx.lineTo(9,-156);ctx.lineTo(0,-137);ctx.closePath();
+  ctx.fillStyle=accent;ctx.fill();
+ }
+ ctx.restore();
 }

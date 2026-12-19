@@ -63,3 +63,10 @@
  .tracking #details{max-height:calc(100vh - 152px)}
  .tracking #bearingBtn{margin-top:5px}
 }
+#compassView{width:min(92vw,390px)}
+.rose{position:relative;width:min(100%,56vh,320px);margin:auto}
+.rose>div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:2px}
+#degrees{font-size:clamp(28px,10vw,44px);font-variant-numeric:tabular-nums;letter-spacing:-1px}
+#cardinal{font-size:15px;font-weight:bold;color:#00735d}
+.night #cardinal{color:#8ce4c7}
+#compassHint{text-align:center;margin:10px auto 0;max-width:290px}

@@ -12,6 +12,8 @@ MyLocation zeigt dir auf Android, in welchem politischen Bezirk Österreichs du 
 
 Das Menü oben rechts öffnet die Werkzeuge. Nach der Standortabfrage oder dem Antippen der Karte erscheint außerdem **Details** im Infofeld.
 
+Das Kompasssymbol auf der Karte öffnet eine eigene Kompassrose. Die feste Spitze oben zeigt in Blickrichtung. Gradzahl und Himmelsrichtung folgen der Drehung des Geräts. Halte das Handy flach. Die Kartenansicht und eine laufende Messung bleiben erhalten.
+
 | Funktion | Bedienung |
 | --- | --- |
 | Grenzabstand | **Details** zeigt die geschätzte Luftlinie zur nächsten Kante des Bezirks in Metern. In Wien zählt die Gemeindebezirksgrenze. |
