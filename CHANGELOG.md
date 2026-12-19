@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.22 · 19.12.2026
+
+Android-VersionCode 23. Die Ortsdetails zeigen die kopierbare Adresse des gewählten Punkts. In Österreich lädt der Kataster automatisch zusammen mit dem Wetter. Bei einem Fehler lässt sich der Abruf wiederholen.
+
+SHA-256 von `MyLocation-1.22.apk`
+
+```
+5991134e304fdf6da3d8f8af27342d21fbda2f5ab85952da36a14e4fe57f366b
+```
+
 ## 1.21 · 19.12.2026
 
 Android-VersionCode 22. Ein Tipp auf einen Nachbarbezirk in den Ortsdetails zeigt die gestrichelte Luftlinie vom Standort zum nächsten Punkt der gemeinsamen Grenze mit Entfernungsangabe. Die Karte zeigt beide Endpunkte. Im Live-Modus aktualisiert sich der Abstand mit der Position.

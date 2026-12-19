@@ -36,6 +36,7 @@ Tippe direkt beim Kompass auf die separate Kartentaste **Nord**, um auf **Auto**
 
 | Funktion | Bedienung |
 | --- | --- |
+| Adresse | Die Ortsdetails zeigen oben Straße, Hausnummer, PLZ und Ort, soweit der Android-Adressdienst sie liefert. **Kopieren** übernimmt die Adresse in die Zwischenablage. |
 | Grenzabstand | **Details** zeigt je direkt angrenzendem Bezirk die geschätzte kürzeste Luftlinie zur gemeinsamen Grenze in Metern, aufsteigend sortiert. In Wien zählt die Gemeindebezirksgrenze. |
 | Grenze auf der Karte | Tippe in den Ortsdetails einen Nachbarbezirk an. Die gestrichelte Luftlinie führt zum nächsten Punkt der gemeinsamen Grenze. **Bezirke** öffnet die Auswahl erneut, **Fertig** schließt die Ansicht. Im Live-Modus wird die Entfernung bei neuen Positionen aktualisiert. Beim Bezirkswechsel endet die Anzeige. |
 | Bundeslandgrenzen | Die dickeren violetten Linien lassen sich im Menü unabhängig von den Bezirkslinien umschalten. |
@@ -44,7 +45,7 @@ Tippe direkt beim Kompass auf die separate Kartentaste **Nord**, um auf **Auto**
 | Kennzahlen | **Details** nennt Gemeinde, Bezirk, Kennzahlen und Kfz-Kürzel. Lokale Daten sind vereinfacht und können seit 2021 überholt sein. |
 | Koordinaten | Dezimalgrad, Grad/Minuten/Sekunden und UTM nach WGS 84 lassen sich einzeln kopieren. |
 | Sonne und Wetter | Auf- und Untergang werden lokal für den aktuellen Tag in der Zeitzone des Handys berechnet. Beim Öffnen der Ortsdetails werden die Koordinaten auf drei Dezimalstellen gerundet und automatisch an Open-Meteo gesendet. Bei einem Fehler kannst du die Abfrage im Wetterabschnitt wiederholen. |
-| Kataster | **Grundstück laden · BEV** unten in den Ortsdetails wertet die BEV-Kachel am gewählten Punkt aus. Grundstück, Katastralgemeinde und die amtliche Gemeindekennzahl dienen zur Orientierung. GPS-Abweichungen können zum Nachbargrundstück führen. |
+| Kataster | Beim Öffnen der Ortsdetails für einen österreichischen Bezirk lädt die App automatisch die zugehörige BEV-Kachel. Bei einem Fehler kannst du die Abfrage im Katasterabschnitt wiederholen. Grundstück, Katastralgemeinde und die amtliche Gemeindekennzahl dienen zur Orientierung. GPS-Abweichungen können zum Nachbargrundstück führen. |
 | QR und Foto | Der QR-Code enthält einen OpenStreetMap-Link. Beim Standortfoto wird der ausgewählte Punkt vor der Aufnahme festgehalten. Android 10 und neuer speichern das Bild nach Möglichkeit unter Pictures/MyLocation. Alternativ über die Teilen-Auswahl sichern. |
 | Widget | Startbildschirm lange drücken, **Widgets → MyLocation** wählen. Das Widget zeigt den letzten am Gerät gemessenen Bezirk mit Zeitpunkt. Antippen öffnet die App zur Aktualisierung. Manuell gesetzte Kartenpunkte ändern es nicht. |
 | Anzeige | Dunkler Modus, Blickrichtung und Wachhalten im Live-Modus sind im Menü einstellbar. Der Kompass nutzt den Rotationssensor. Das Handy möglichst flach halten. Luftdruck ist der lokale Sensorwert in hPa. |
@@ -133,7 +134,7 @@ Die gebündelten Dateien sind im Repository enthalten. Für die App ist kein npm
 - [NASA GIBS](https://www.earthdata.nasa.gov/) für Blue Marble Next Generation.
 - [Google ARCore Depth](https://developers.google.com/ar/develop/java/depth/developer-guide) für die optionale Messung.
 
-- [BEV – Katasterservice](https://www.bev.gv.at/Services/Geoinformationsdienste/Services/Katasterservice.html) für Grundstücke und Katastralgemeinden. Erst beim Abruf geht die Kachelnummer an das BEV.
+- [BEV – Katasterservice](https://www.bev.gv.at/Services/Geoinformationsdienste/Services/Katasterservice.html) für Grundstücke und Katastralgemeinden. Beim Öffnen der Ortsdetails in Österreich geht die Kachelnummer an das BEV.
 - [Open-Meteo](https://open-meteo.com/) für Wetterdaten, CC BY 4.0. Beim Abruf werden auf drei Dezimalstellen gerundete Koordinaten übertragen.
 - [Kfz-Kürzel in Österreich](https://www.oesterreich.gv.at/de/themen/mobilitaet/kfz/5/1.html).
 - [Bibliothekslizenzen](src/main/assets/NOTICE.txt) für die lokal eingebundenen Komponenten.

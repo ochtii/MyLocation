@@ -47,8 +47,7 @@ function stopLive(){
  const refresh=fix && lastAddress && map.distance(point,lastAddress)>20;
  endLive();
  if(refresh){
-  const id=++seq;clearTimeout(timer);timer=setTimeout(()=>result(id,[]),12000);
-  Device.address(point[0],point[1],id);
+  requestAddress(point[0],point[1],++seq);
  }
 }
 function tick(){
@@ -96,14 +95,13 @@ function liveFix(d){
   set('coords',d.lat.toFixed(6)+', '+d.lon.toFixed(6));
   if(changed || moved>30){
    if(addressText || changed){
-    ++seq;clearTimeout(timer);addressText='';el('copyAddress').hidden=true;
+    ++seq;addressText='';el('copyAddress').hidden=true;
     set('street','Adresse wird gesucht …');set('zip','–');set('city','');
    }
   }
   if(now-lastLookup>=8000 && (moved>=20 || changed || (!addressText && now-lastLookup>=20000))){
    lastAddress=pos;lastLookup=now;
-   const id=++seq;clearTimeout(timer);timer=setTimeout(()=>result(id,[]),12000);
-   Device.address(d.lat,d.lon,id);
+   requestAddress(d.lat,d.lon,++seq);
   }
  }
  el('share').disabled=false;

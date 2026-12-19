@@ -112,7 +112,7 @@ const requests=new Map();
 function queryData(weather){
  const id=++lookupId,[lat,lon]=selected;
  const target=weather?'weatherInfo':'parcelInfo';
- if(weather)el('retryWeather').hidden=true;
+ el(weather?'retryWeather':'retryParcel').hidden=true;
  requests.set(id,{target,weather,lat,lon});
  set(target,'Wird geladen …');
  try{Native.fetch(id,weather,weather?+lat.toFixed(3):lat,weather?+lon.toFixed(3):lon)}
@@ -132,11 +132,12 @@ function receivedData(id,data){
    set(target,unit(w.temperature_2m,' °C')+' · '+label+'\nWind '+unit(w.wind_speed_10m,' km/h')+' · Feuchte '+unit(w.relative_humidity_2m,' %')+'\nModellzeit '+clock(typeof w.time==='number'?w.time*1000:Date.parse(w.time+'Z')));
   }else{
    const r=parcel(bytes(data),lat,lon);
+   if(!r.kg&&!r.nr&&!r.gst&&!r.pg){set(target,'Kein Katastereintrag für diesen Punkt gefunden.');return}
    set(target,'Katastralgemeinde: '+(r.kg||'–')+' ('+(r.nr||'–')+')\nGrundstück: '+(r.gst||'–')+'\nGemeinde: '+(r.pg||'–')+' · GKZ '+(r.gkz||'–'));
   }
  }catch(e){
   set(target,weather?'Wetter derzeit nicht verfügbar.':'Abfrage fehlgeschlagen. Bitte erneut versuchen.');
-  if(weather)el('retryWeather').hidden=false;
+  el(weather?'retryWeather':'retryParcel').hidden=false;
  }
 }
 function field(name,value,copy=false){
@@ -158,7 +159,8 @@ function locationDetails(){
  const sun=Geo.sun.getTimes(noon,y,x);
  const hour=t=>isNaN(t)?'–':t.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
  const list=el('placeFields');list.textContent='';
- list.append(neighborList(y,x,name),
+ const address=document.createElement('div');address.id='detailAddress';
+ list.append(address,neighborList(y,x,name),
   field('Gemeinde · Gemeindekennzahl',city+' · '+id),
   field(code?.startsWith('9')?'Wien · Gemeindebezirkskennzahl':'Bezirk · Kennzahl',name+' · '+(code||'–')),
   field('Kfz-Kennzeichen',registration(code,city,plate)),
@@ -167,10 +169,12 @@ function locationDetails(){
   field('Grad, Minuten, Sekunden',dms(y,'N','S')+'\n'+dms(x,'E','W'),true),
   field('UTM · WGS 84',utm(y,x),true));
 
- set('parcelInfo','Lädt den Kartenausschnitt vom BEV. Keine rechtsverbindliche Auskunft.');
+ set('parcelInfo','');
  el('parcelBox').hidden=!code;
  el('place').showModal();el('place').scrollTop=0;
+ loadDetailAddress(y,x);
  queryData(true);
+ if(code)queryData(false);
 }
 
 let boundary=null;
