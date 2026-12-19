@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.4 · 19.12.2026
+
+Android-VersionCode 5. Während der Standortsuche erscheinen ein pulsierender Punkt auf der Karte und ein Ladekreis im Button. Nach erfolgreicher Ortung zoomt die Karte sanft zum Marker. Die App berücksichtigt die Einstellung für reduzierte Bewegung.
+
+SHA-256 von `MyLocation-1.4.apk`
+
+```
+e664b41a8ba1fff60c9d7e161aa65b2895c317b6bee603adaf744c2058091896
+```
+
 ## 1.3 · 19.12.2026
 
 Android-VersionCode 4. Adresse und Koordinaten haben eigene Kopierbuttons. Über „Teilen“ lässt sich der angezeigte Standort samt Bezirk und Kartenlink an eine andere App übergeben.

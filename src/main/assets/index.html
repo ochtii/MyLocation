@@ -65,16 +65,27 @@ main{padding:0;flex:none;transform:translateY(var(--slide,0px));user-select:none
  .grid{margin:10px 0}
  h1{font-size:20px;margin-top:6px}
 }
+#searching{position:absolute;z-index:850;left:50%;top:54%;transform:translate(-50%,-50%);pointer-events:none;display:flex;align-items:center;gap:12px;padding:12px 18px;border-radius:28px;box-shadow:0 3px 16px #103c3540;background:white;color:#075d50;font:bold 14px Arial,sans-serif;white-space:nowrap}
+.radar{position:relative;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#dbf6ed}
+.radar:before,.radar:after{content:"";position:absolute;background:#008367;width:10px;height:10px;border-radius:50%}
+.radar:after{animation:signal 1.4s ease-out infinite}
+@keyframes signal{from{transform:scale(1);opacity:.7}to{transform:scale(3.4);opacity:0}}
+#loc[aria-busy=true]{opacity:1;background:#075d50}
+#loc[aria-busy=true] svg{display:none}
+#loc[aria-busy=true]:before{content:"";width:16px;height:16px;border:2px solid #ffffff55;border-top-color:white;border-radius:50%;animation:spin .85s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(min-width:760px),(max-height:500px){body:not(.fullmap) #searching{left:73%}}
+@media(prefers-reduced-motion:reduce){.radar:after,#loc[aria-busy=true]:before{animation:none}}
 </style>
 <header><svg viewBox="0 0 24 24"><path d="M20 10Q20 15 12 22Q4 15 4 10A8 8 0 1 1 20 10Z"/><circle cx="12" cy="10" r="3"/></svg>MyLocation<button aria-label="Info" onclick="document.querySelector('dialog').showModal()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-4v.3"/></svg></button></header>
-<div id="map"><span id="offline" hidden>Karte nicht verfügbar</span></div>
+<div id="map"><div id="searching" hidden aria-hidden="true"><span class="radar"></span>Standort wird ermittelt …</div><span id="offline" hidden>Karte nicht verfügbar</span></div>
 <main><button type="button" id="grip" aria-label="Vollbildkarte anzeigen" aria-expanded="true" aria-controls="details"><span></span></button><div id="details"><div id="status" role="status">Österreich · Übersicht</div>
 <div class="row address"><div><h1 id="street">Wo bin ich?</h1><div id="city">Standort ermitteln oder auf die Karte tippen.</div></div><button hidden class="copy" id="copyAddress" aria-label="Adresse kopieren" onclick="copyValue(this,addressText)"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4Q15 2 13 2H5Q2 2 2 5V13Q2 15 5 15"/></svg></button></div>
 <div class="grid"><div><small>Politischer Bezirk</small><b id="district">–</b></div><div><small>PLZ</small><b id="zip">–</b></div></div>
 <div class="row coordinates" id="coordinateRow" hidden><div id="coords"></div><button class="copy" id="copyCoords" aria-label="Koordinaten kopieren" onclick="copyValue(this,el('coords').textContent)"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4Q15 2 13 2H5Q2 2 2 5V13Q2 15 5 15"/></svg></button></div>
 <div class="row"><button id="loc" onclick="locate()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg><span id="label">Standort ermitteln</span></button>
 <button id="share" disabled onclick="sharePoint()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Teilen</button></div></div></main>
-<dialog><strong>MyLocation · 1.3</strong><p>Ziehe das Infofeld nach unten für die Vollbildkarte. Ziehe den Griff hoch oder tippe ihn an, um das Feld wieder einzublenden.</p><p>Beim Antippen von „Standort ermitteln“ fragt die App deine Position einmalig ab. Für Hausnummern den genauen Standort erlauben. Die Adresse kann zum nächstgelegenen Gebäude gehören.</p>
+<dialog><strong>MyLocation · 1.4</strong><p>Ziehe das Infofeld nach unten für die Vollbildkarte. Ziehe den Griff hoch oder tippe ihn an, um das Feld wieder einzublenden.</p><p>Beim Antippen von „Standort ermitteln“ fragt die App deine Position einmalig ab. Für Hausnummern den genauen Standort erlauben. Die Adresse kann zum nächstgelegenen Gebäude gehören.</p>
 <p>Der Android-Adressdienst kann Koordinaten online verarbeiten. OpenStreetMap erhält den angezeigten Kartenausschnitt und deine IP-Adresse. Die App speichert keinen Standortverlauf.</p>
 <p>„Grenzen“ und „Farben“ lassen sich einzeln umschalten. Die Einstellung bleibt gespeichert. Bezirke werden lokal bestimmt. Grenzen vereinfacht, Stand 2021, Abweichungen möglich. Wien wird mit Gemeindebezirk angezeigt.</p>
 <p>Geodaten © Statistik Austria und <a href="https://github.com/ginseng666/GeoJSON-TopoJSON-Austria">Flooh Perlot</a>, gerundet, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Karte © OpenStreetMap-Mitwirkende, Leaflet.</p><button onclick="this.parentNode.close()">Schließen</button></dialog>
@@ -99,11 +110,22 @@ function district(y,x){
  return '–'}
 let addressText="";
 let marker,circle,seq=0,timer,point,caption;
-function locate(){el('loc').disabled=true;set('status','Standort wird ermittelt …');Device.locate()}
-function fail(t){el('loc').disabled=false;set('status',t+(point?' Voriger Punkt bleibt sichtbar.':''))}
+function searching(active){
+ el('searching').hidden=!active;
+ el('loc').disabled=active;
+ el('loc').setAttribute('aria-busy',String(active));
+ set('label',active?'Suche …':point?'Aktualisieren':'Standort ermitteln');
+}
+function locate(){
+ if(el('loc').disabled)return;
+ searching(true);
+ set('status','Standort wird ermittelt …');
+ try{Device.locate()}catch(e){fail('Standortabfrage nicht verfügbar.')}
+}
+function fail(t){searching(false);set('status',t+(point?' Voriger Punkt bleibt sichtbar.':''))}
 map.on('click',e=>{if(!el('loc').disabled)showFix(e.latlng.lat,e.latlng.lng,null)});
 function showFix(y,x,acc){
- el('loc').disabled=false;addressText='';
+ searching(false);addressText='';
  el('copyAddress').hidden=false;
  el('copyAddress').disabled=true;
  el('share').disabled=true;
@@ -114,7 +136,15 @@ function showFix(y,x,acc){
  if(marker)marker.remove();if(circle)circle.remove();
  if(acc)circle=L.circle(point,{radius:acc,color:'#008367',weight:1,fillOpacity:.12}).addTo(map);
  marker=L.marker(point,{icon:L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[38,44],iconAnchor:[19,45]})}).addTo(map);
- map.setView(point,acc===null?Math.max(map.getZoom(),14):acc>500?12:17,{animate:false});
+ map.stop();
+ const zoom=acc===null?Math.max(map.getZoom(),14):acc>500?12:17;
+ const distance=map.getCenter().distanceTo(point);
+ if(acc===null || window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+    (zoom===map.getZoom() && distance<5)){
+   map.setView(point,zoom,{animate:false});
+ }else{
+   map.flyTo(point,zoom,{duration:Math.abs(zoom-map.getZoom())>3 || distance>3000 ? 1.45 : .75});
+ }
  set('district',district(y,x));set('zip','–');set('street','Adresse wird gesucht …');set('city','');el('coordinateRow').hidden=false;set('coords',y.toFixed(6)+', '+x.toFixed(6));
  clearTimeout(timer);timer=setTimeout(()=>result(id,[]),12000);Device.address(y,x,id)
 }

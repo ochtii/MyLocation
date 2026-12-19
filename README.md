@@ -4,7 +4,7 @@ MyLocation zeigt dir auf Android, in welchem politischen Bezirk Österreichs du 
 
 ## Bedienung
 
-1. Tippe auf **Standort ermitteln** und erlaube den Standortzugriff. Für eine möglichst genaue Adresse wähle den genauen Standort.
+1. Tippe auf **Standort ermitteln** und erlaube den Standortzugriff. Für eine möglichst genaue Adresse wähle den genauen Standort. Während der Suche pulsiert ein Punkt auf der Karte und im Button dreht sich ein Ladekreis. Sobald die Position vorliegt, zoomt die Karte zum Marker. Bei aktivierter Bewegungsreduktion wechselt die Ansicht direkt.
 2. Lies Straße, Hausnummer, PLZ, Ort und Bezirk unter der Karte ab. In Wien erscheint zusätzlich der Gemeindebezirk.
 3. Mit **Aktualisieren** setzt du den Marker auf deinen aktuellen Standort.
 
