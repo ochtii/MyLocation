@@ -126,6 +126,7 @@ function updateTour(force=false){
  set('maximum',unit(peak,' km/h'));set('elevation',unit(live?currentHeight:tail.length?tail[tail.length-1].elev:null,' m'));
  set('barometer',unit(pressure,' hPa'));set('direction',unit(azimuth,'°',0));
  profile(trip);el('saveTrip').disabled=!trip.length;
+ dynamicsTiles();
 }
 function exportGpx(){
  if(!trip.length)return;

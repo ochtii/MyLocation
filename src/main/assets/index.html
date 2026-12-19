@@ -100,7 +100,7 @@ main{padding:0;flex:none;transform:translateY(var(--slide,0px));user-select:none
 <div class="row coordinates" id="coordinateRow" hidden><div id="coords"></div><button class="copy" id="copyCoords" aria-label="Koordinaten kopieren" onclick="copyValue(this,el('coords').textContent)"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="normal"><rect x="8" y="8" width="13" height="14" rx="2.5"/><path d="M15 5a2.5 2.5 0 0 0-2.5-2.5h-7A2.5 2.5 0 0 0 3 5v8a2.5 2.5 0 0 0 2.5 2.5"/></g><path class="success" d="M4 13l5 5L20 6"/></svg><span class="normal">Kopieren</span><span class="success">Kopiert</span></button></div>
 <div class="row"><button id="centerLive" hidden onclick="centerLive()">Zentrieren</button><button id="loc" onclick="locate()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg><span id="label">Standort ermitteln</span></button>
 <button id="share" disabled onclick="sharePoint()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Teilen</button></div></div></main>
-<dialog><strong>MyLocation · 1.28</strong><p>Ziehe das Infofeld nach unten für die Vollbildkarte. Ziehe den Griff hoch oder tippe ihn an, um das Feld wieder einzublenden.</p><p>Beim Antippen von „Standort ermitteln“ fragt die App deine Position einmalig ab. Für Hausnummern den genauen Standort erlauben. Die Adresse kann zum nächstgelegenen Gebäude gehören.</p>
+<dialog><strong>MyLocation · 1.29</strong><p>Ziehe das Infofeld nach unten für die Vollbildkarte. Ziehe den Griff hoch oder tippe ihn an, um das Feld wieder einzublenden.</p><p>Beim Antippen von „Standort ermitteln“ fragt die App deine Position einmalig ab. Für Hausnummern den genauen Standort erlauben. Die Adresse kann zum nächstgelegenen Gebäude gehören.</p>
 <p>„Live“ aktualisiert die Position im Vordergrund. Tippe auf die Messwerte für GPS-Details. Verschiebe die Karte zum freien Erkunden. „Zentrieren“ folgt wieder deiner Position. „Stopp“ oder ein App-Wechsel beendet die Messung. Teilen übermittelt eine Momentaufnahme.</p><p>Der Android-Adressdienst kann Koordinaten online verarbeiten. Je nach Ansicht erhält OpenStreetMap, basemap.at oder NASA GIBS den angezeigten Kartenausschnitt und deine IP-Adresse. Live-Touren bleiben bis zur nächsten Tour oder dem Beenden der App im Arbeitsspeicher. GPX-Exporte und Standortfotos können genaue Koordinaten enthalten. Das Widget speichert den letzten Bezirk mit Uhrzeit. Für die Aktualisierung antippen.</p>
 <p>Wetter automatisch beim Öffnen der Ortsdetails mit auf drei Dezimalstellen gerundeten Koordinaten © Open-Meteo (CC BY 4.0), Kataster © BEV. Für österreichische Standorte fragt die App beim Öffnen der Ortsdetails automatisch die passende BEV-Kachel ab. Der Grenzabstand ist eine Schätzung, kein Vermessungsergebnis. Weitere Bibliotheken siehe NOTICE.txt. Homescreen-Widget über die Widget-Auswahl von Android hinzufügen. Es zeigt die letzte Messung mit Zeitpunkt.</p><p>Ab Zoomstufe 13 stehen die Bezirksnamen beidseits der Grenze, wenn genug Platz ist. „Grenzen“ und „Farben“ lassen sich einzeln umschalten. Die Einstellung bleibt gespeichert. Bezirke werden lokal bestimmt. Grenzen vereinfacht, Stand 2021, Abweichungen möglich. Wien wird mit Gemeindebezirk angezeigt.</p>
 <p>Geodaten © Statistik Austria und <a href="https://github.com/ginseng666/GeoJSON-TopoJSON-Austria">Flooh Perlot</a>, gerundet, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Karten © OpenStreetMap-Mitwirkende, basemap.at, NASA GIBS Blue Marble. Darstellung mit Leaflet.</p>
@@ -169,6 +169,31 @@ Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <p>Die Messung ist eine Schätzung. MyLocation speichert keine Kamerabilder. Diese Funktion verwendet <a href="https://play.google.com/store/apps/details?id=com.google.ar.core">Google Play-Dienste für AR</a> gemäß der <a href="https://policies.google.com/privacy">Datenschutzerklärung von Google</a>.</p>
 <p id="rangeWarning" hidden>Beende zuerst die Live-Tour.</p>
 <button id="startRange" onclick="this.closest('dialog').close();Native.range()">Kamera starten</button></dialog>
+<dialog class="extra" id="roomInfo">
+<div class="title"><h2>Raum scannen</h2><button aria-label="Schließen" onclick="this.closest('dialog').close()">×</button></div>
+<p>Filme zuerst langsam den Boden ab, bis er erkannt ist. Dann das Fadenkreuz nacheinander auf jede Raumecke am Boden richten und „Ecke setzen“ tippen. Ecken hinter Möbeln anvisieren, wo die Wände zusammenlaufen würden. Nach mindestens drei Ecken mit „Fertig“ den Grundriss erstellen.</p>
+<p>Die Maße sind Schätzwerte der AR-Kamera, meist auf wenige Zentimeter pro Meter genau. MyLocation speichert keine Kamerabilder. Diese Funktion verwendet Google Play-Dienste für AR.</p>
+<p id="roomWarning" hidden>Beende zuerst die Live-Tour.</p>
+<button id="startRoom" onclick="this.closest('dialog').close();Native.roomScan()">Kamera starten</button></dialog>
+<dialog class="extra" id="roomView"><div class="title"><h2>Grundriss</h2><button aria-label="Schließen" onclick="el('roomView').close()">×</button></div>
+<canvas id="roomPlan" width="640" height="480" class="plan"></canvas>
+<div class="pair tiles"><div><small>Fläche</small><b id="roomArea"></b></div><div><small>Umfang</small><b id="roomPerimeter"></b></div>
+<div><small>Ecken</small><b id="roomCorners"></b></div><div><small>Längste Wand</small><b id="roomLongest"></b></div></div>
+<h3>Wände</h3><div id="roomWalls" class="pair"></div>
+<button onclick="roomPDF()">Grundriss als PDF</button>
+<button onclick="el('roomView').close();el('roomInfo').showModal()">Neuen Raum scannen</button></dialog>
+<dialog class="extra" id="baroView"><div class="title"><h2>Höhenmesser</h2><button aria-label="Schließen" onclick="el('baroView').close()">×</button></div>
+<div class="pair tiles"><div><small>Barometrische Höhe</small><b id="baroAlt">–</b></div><div><small>Stockwerk</small><b id="baroFloorNow">–</b></div>
+<div><small>Über Gelände</small><b id="baroAbove">–</b></div><div><small>Gelände (Laserscan)</small><b id="baroGroundText">–</b></div>
+<div><small>Luftdruck</small><b id="baroAir">–</b></div></div>
+<p id="baroInfo"></p>
+<label for="baroFloor" class="select"><span>Ich stehe gerade</span><select id="baroFloor">
+<option value="0" selected>im Freien / Erdgeschoss</option><option value="-2">2. Untergeschoss</option><option value="-1">1. Untergeschoss</option>
+<option value="1">1. Stock</option><option value="2">2. Stock</option><option value="3">3. Stock</option><option value="4">4. Stock</option><option value="5">5. Stock</option>
+<option value="6">6. Stock</option><option value="7">7. Stock</option><option value="8">8. Stock</option><option value="9">9. Stock</option><option value="10">10. Stock</option>
+</select></label>
+<button id="baroCalibrate" onclick="calibrateBaro()">Hier eichen</button>
+<p>Beim Eichen holt die App die exakte Geländehöhe am angezeigten Punkt aus dem österreichischen Laserscan-Geländemodell und rechnet den Luftdruck darauf um. Danach misst der Luftdrucksensor Höhenänderungen auf etwa einen Meter genau. Stockwerke sind mit 3 m geschätzt, das Handy mit 1 m über dem Boden. Nur in Österreich.</p></dialog>
 <dialog id="tools" class="extra">
 <div class="title"><h2>Werkzeuge</h2><button aria-label="Schließen" onclick="this.closest('dialog').close()">×</button></div>
 <div class="tiles3">
@@ -197,6 +222,8 @@ Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <button class="tile" id="walkTool" onclick="specialMeasure('walk')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M9 21l3-7 3 3v4M8 11l3-4 4 3 3 1"/></svg><span>GPS-Fläche abgehen</span></button>
 <button class="tile" id="heightTool" onclick="specialMeasure('height')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l6-10 4 6 3-4 5 8z"/><path d="M18 3v6M16 5l2-2 2 2"/></svg><span>Höhe &amp; Profil</span></button>
 <button class="tile" id="rangeTool" onclick="el('rangeInfo').showModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Kamera-Entfernung</span></button>
+<button class="tile" id="roomTool" onclick="el('tools').close();el('roomInfo').showModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h10v6h6v10H4z"/><path d="M9 4v4M4 14h4"/></svg><span>Raum scannen</span></button>
+<button class="tile" id="baroTool" onclick="openBaro()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V9l8-6 8 6v12z"/><path d="M9 21v-4h6v4M9 13h6M9 9h6"/></svg><span>Höhenmesser &amp; Stockwerk</span></button>
 </div>
 <h3>Teilen &amp; Tour</h3>
 <div class="tiles3">
@@ -231,11 +258,17 @@ Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <div><small>Höchsttempo</small><b id="maximum"></b></div><div><small>Höhe</small><b id="elevation"></b></div>
 <div><small>Luftdruck</small><b id="barometer"></b></div><div><small>Kompass</small><b id="direction"></b></div></div>
 <h3>Höhenprofil · Strecke</h3><canvas width="320" height="128" id="profile"></canvas>
+<h3>Fahrdynamik</h3><canvas width="320" height="230" id="gforce"></canvas>
+<div class="pair tiles"><div><small>0–50 km/h</small><b id="sprint50">–</b></div><div><small>0–100 km/h</small><b id="sprint100">–</b></div>
+<div><small>Max. Gas / Bremse</small><b id="gLong">–</b></div><div><small>Max. links / rechts</small><b id="gLat">–</b></div>
+<div><small>Letzte Bremsung</small><b id="brakeText">–</b></div><div><small>Baro-Höhe</small><b id="baroTour">–</b></div></div>
+<button onclick="resetDynamics()">Fahrwerte zurücksetzen</button>
+<p>Die Zeiten starten automatisch, wenn du aus dem Stand losfährst, und werden aus der GPS-Geschwindigkeit berechnet. Die G-Kraft kommt vom Beschleunigungssensor und wird an der Fahrtrichtung ausgerichtet. Das Handy sollte fest im Auto sitzen. Nur auf abgesperrten Strecken ausprobieren.</p>
 
 <button id="saveTrip" onclick="exportGpx()">GPX speichern</button>
 <p>Die Tour bleibt nur im Arbeitsspeicher. Vor dem Schließen oder einer neuen Tour exportieren. Nur Messungen mit höchstens 60 m gemeldeter Ungenauigkeit werden übernommen. Die Dateiauswahl beendet die Live-Messung.</p></dialog>
 <script>let townData=""</script><script src="towns0.js"></script><script src="towns1.js"></script><script src="towns2.js"></script>
-<script src="geo-lib.js"></script><script src="codes.js"></script><script src="profiles.js"></script><script src="jurisdictions.js"></script><script src="atlas.js"></script><script src="layers.js"></script><script src="services.js"></script><script src="places.js"></script><script src="tour.js"></script><script src="maps.js"></script><script src="measure.js"></script><script src="survey.js"></script><script src="history.js"></script><script src="report.js"></script><script src="tools.js"></script><script src="live.js"></script><script src="leaflet.js"></script><script src="at.js"></script><script src="states.js"></script><script src="colors.js"></script><script src="sheet.js"></script><script src="borders.js"></script><script src="districts.js"></script><script>
+<script src="geo-lib.js"></script><script src="codes.js"></script><script src="profiles.js"></script><script src="jurisdictions.js"></script><script src="atlas.js"></script><script src="layers.js"></script><script src="services.js"></script><script src="places.js"></script><script src="tour.js"></script><script src="maps.js"></script><script src="measure.js"></script><script src="survey.js"></script><script src="history.js"></script><script src="report.js"></script><script src="room.js"></script><script src="sensors.js"></script><script src="tools.js"></script><script src="live.js"></script><script src="leaflet.js"></script><script src="at.js"></script><script src="states.js"></script><script src="colors.js"></script><script src="sheet.js"></script><script src="borders.js"></script><script src="districts.js"></script><script>
 const el=id=>document.getElementById(id),set=(id,t)=>el(id).textContent=t;
 const map=L.map('surface',{zoomControl:false,attributionControl:false}).fitBounds([[46.35,9.5],[49.05,17.2]],{padding:[10,10]});
 L.control.zoom({position:'topright'}).addTo(map);

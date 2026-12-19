@@ -10,6 +10,7 @@ import android.widget.*;
 import com.google.ar.core.*;
 import com.google.ar.core.exceptions.NotYetAvailableException;
 import java.nio.*;
+import java.util.ArrayList;
 import java.util.Locale;
 import javax.microedition.khronos.egl.EGLConfig;
 import javax.microedition.khronos.opengles.GL10;
@@ -19,9 +20,12 @@ import static android.opengl.GLES11Ext.GL_TEXTURE_EXTERNAL_OES;
 public final class RangeActivity extends Activity implements GLSurfaceView.Renderer {
  private GLSurfaceView preview;
  private TextView reading,hint,target;
- private Button hold,reset,single,pair;
+ private Button hold,reset,single,pair,room,finishRoom;
  private RangeOverlay overlay;
- private volatile boolean twoPoints;
+ private volatile boolean twoPoints,roomMode,undoCorner,closeRoom;
+ private boolean depthOk=true;
+ // Room corners on the floor, relative to the first corner's anchor (metres, y up).
+ private final ArrayList<float[]> roomPoints=new ArrayList<>();
  private volatile int generation;
  private volatile long request;
  private int renderGeneration,step;
@@ -54,9 +58,11 @@ public final class RangeActivity extends Activity implements GLSurfaceView.Rende
   modes.setBackgroundColor(0xec103c35);
   single=new Button(this);single.setText("Zum Ziel");
   pair=new Button(this);pair.setText("Zwei Punkte");
-  single.setOnClickListener(new View.OnClickListener(){public void onClick(View v){if(twoPoints)choose(false);}});
-  pair.setOnClickListener(new View.OnClickListener(){public void onClick(View v){if(!twoPoints)choose(true);}});
-  modes.addView(single);modes.addView(pair);
+  room=new Button(this);room.setText("Raum");
+  room.setOnClickListener(new View.OnClickListener(){public void onClick(View v){if(!roomMode)chooseRoom();}});
+  single.setOnClickListener(new View.OnClickListener(){public void onClick(View v){if(twoPoints||roomMode)choose(false);}});
+  pair.setOnClickListener(new View.OnClickListener(){public void onClick(View v){if(!twoPoints||roomMode)choose(true);}});
+  modes.addView(single);modes.addView(pair);modes.addView(room);
   root.addView(modes,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));
   target=label("⊕",36);
   root.addView(target,new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));
@@ -68,6 +74,10 @@ public final class RangeActivity extends Activity implements GLSurfaceView.Rende
   LinearLayout actions=new LinearLayout(this);
   hold=new Button(this);hold.setText("Wert halten");hold.setEnabled(false);
   hold.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
+   if(roomMode){
+    if(SystemClock.elapsedRealtime()-lastGood<=300){hold.setEnabled(false);request=SystemClock.elapsedRealtime();}
+    return;
+   }
    if(twoPoints){
     if(step==2){choose(true);return;}
     if(SystemClock.elapsedRealtime()-lastGood<=250){
@@ -82,22 +92,42 @@ public final class RangeActivity extends Activity implements GLSurfaceView.Rende
   }});
   Button done=new Button(this);done.setText("Zurück");done.setOnClickListener(new View.OnClickListener(){public void onClick(View v){finish();}});
   reset=new Button(this);reset.setText("Neu");
-  reset.setOnClickListener(new View.OnClickListener(){public void onClick(View v){choose(true);}});
-  for(Button btt:new Button[]{hold,reset,done}){
+  reset.setOnClickListener(new View.OnClickListener(){public void onClick(View v){if(roomMode)undoCorner=true;else choose(true);}});
+  finishRoom=new Button(this);finishRoom.setText("Fertig");finishRoom.setVisibility(View.GONE);
+  finishRoom.setOnClickListener(new View.OnClickListener(){public void onClick(View v){if(roomMode){finishRoom.setEnabled(false);closeRoom=true;}}});
+  for(Button btt:new Button[]{hold,reset,finishRoom,done}){
    btt.setAllCaps(false);btt.setMinWidth(0);btt.setMinimumWidth(0);btt.setTextSize(14);
    actions.addView(btt);
   }
   panel.addView(actions);choose(false);
+  if(getIntent().getBooleanExtra("room",false))chooseRoom();
   root.addView(panel,new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM));setContentView(root);
  }
  private void choose(boolean pairMode){
   if(failed)return;
-  twoPoints=pairMode;request=0;frozen=false;generation++;
-  step=0;overlay.show(null,null,false);target.setVisibility(View.VISIBLE);
-  reset.setVisibility(View.GONE);
-  single.setText(pairMode?"Zum Ziel":"✓ Zum Ziel");pair.setText(pairMode?"✓ Zwei Punkte":"Zwei Punkte");
+  if(!depthOk){chooseRoom();return;}
+  twoPoints=pairMode;roomMode=false;request=0;frozen=false;generation++;
+  step=0;overlay.show(null,null,false);overlay.room(null,null,false);target.setVisibility(View.VISIBLE);
+  reset.setVisibility(View.GONE);finishRoom.setVisibility(View.GONE);reset.setText("Neu");
+  labels();
   hold.setText(pairMode?"A setzen":"Wert halten");
   display(0,pairMode?"Startpunkt A anvisieren":"Ziel anvisieren");
+ }
+ private void labels(){
+  single.setText(!roomMode&&!twoPoints?"✓ Zum Ziel":"Zum Ziel");
+  pair.setText(!roomMode&&twoPoints?"✓ Zwei Punkte":"Zwei Punkte");
+  room.setText(roomMode?"✓ Raum":"Raum");
+ }
+ private void chooseRoom(){
+  if(failed)return;
+  roomMode=true;twoPoints=false;request=0;frozen=false;undoCorner=closeRoom=false;generation++;
+  step=0;overlay.show(null,null,false);overlay.room(null,null,false);target.setVisibility(View.VISIBLE);
+  labels();
+  hold.setText("Ecke setzen");hold.setEnabled(false);
+  reset.setText("Rückgängig");reset.setVisibility(View.GONE);
+  finishRoom.setVisibility(View.GONE);finishRoom.setEnabled(true);
+  reading.setText("–");
+  hint.setText("Boden langsam abfilmen, bis er erkannt ist");
  }
  private void display(int mm,String status){
   if(mm>0)lastGood=SystemClock.elapsedRealtime();
@@ -119,14 +149,14 @@ public final class RangeActivity extends Activity implements GLSurfaceView.Rende
    if(session==null){
     if(ArCoreApk.getInstance().requestInstall(this,!installing)==ArCoreApk.InstallStatus.INSTALL_REQUESTED){installing=true;return;}
     session=new Session(this);
-    if(!session.isDepthModeSupported(Config.DepthMode.AUTOMATIC)){
-     fail("Keine AR-Tiefendaten auf diesem Gerät. Nutze die Streckenmessung auf der Karte.");return;
-    }
-    Config config=session.getConfig();config.setDepthMode(Config.DepthMode.AUTOMATIC);
+    depthOk=session.isDepthModeSupported(Config.DepthMode.AUTOMATIC);
+    Config config=session.getConfig();config.setDepthMode(depthOk?Config.DepthMode.AUTOMATIC:Config.DepthMode.DISABLED);
+    config.setPlaneFindingMode(Config.PlaneFindingMode.HORIZONTAL);
     config.setFocusMode(Config.FocusMode.AUTO);session.configure(config);
    }
    filter.reset();lastFrame=0;rotation=-1;bindTexture=true;
-   if(!frozen)display(0,"Handy langsam seitlich bewegen");
+   if(!depthOk){single.setVisibility(View.GONE);pair.setVisibility(View.GONE);if(!roomMode)chooseRoom();}
+   else if(!frozen&&!roomMode)display(0,"Handy langsam seitlich bewegen");
    session.resume();running=true;preview.onResume();
   }catch(Exception e){fail("AR-Kamera nicht verfügbar. Prüfe Gerät, Kamera und Google Play-Dienste für AR.");}
   catch(LinkageError e){fail("ARCore wird auf diesem Gerät nicht unterstützt.");}
@@ -170,6 +200,7 @@ public final class RangeActivity extends Activity implements GLSurfaceView.Rende
    glDrawArrays(GL_TRIANGLE_STRIP,0,4);
    final int gen=generation;
    if(gen!=renderGeneration){renderGeneration=gen;clearPoints();filter.reset();lastUpdate=0;}
+   if(roomMode){updateRoom(frame,SystemClock.elapsedRealtime(),gen);return;}
    if(frozen){filter.reset();return;}
    long stamp=frame.getTimestamp();
    long frameNow=SystemClock.elapsedRealtime();
@@ -198,7 +229,107 @@ public final class RangeActivity extends Activity implements GLSurfaceView.Rende
  }
  private void clearPoints(){
   if(origin!=null)origin.detach();
-  origin=null;endpoint=null;
+  origin=null;endpoint=null;roomPoints.clear();
+ }
+ // Lowest tracked upward plane = floor. Later corners intersect the view ray with the
+ // horizontal plane through the first corner, so corners outside the scanned patch still work.
+ private float floorHeight(){
+  float y=Float.NaN;
+  for(Plane plane:session.getAllTrackables(Plane.class)){
+   if(plane.getTrackingState()!=TrackingState.TRACKING||plane.getSubsumedBy()!=null||plane.getType()!=Plane.Type.HORIZONTAL_UPWARD_FACING)continue;
+   float h=plane.getCenterPose().ty();
+   if(Float.isNaN(y)||h<y)y=h;
+  }
+  return y;
+ }
+ private void updateRoom(Frame frame,long now,final int gen){
+  Camera camera=frame.getCamera();
+  long tap=request;
+  if(tap!=0)request=0;
+  boolean capture=tap!=0 && now-tap<=300;
+  if(undoCorner){
+   undoCorner=false;
+   if(roomPoints.size()>1)roomPoints.remove(roomPoints.size()-1);else clearPoints();
+  }
+  if(origin!=null && origin.getTrackingState()==TrackingState.STOPPED)clearPoints();
+  boolean tracked=camera.getTrackingState()==TrackingState.TRACKING &&
+   (origin==null || origin.getTrackingState()==TrackingState.TRACKING);
+  float[] aim=null,local=null;
+  float[][] marks=new float[roomPoints.size()][];
+  float[] aimMark=null;
+  String status="Handy langsam bewegen · Orientierung wird gesucht";
+  if(tracked){
+   camera.getProjectionMatrix(projection,0,.01f,100f);
+   Pose view=camera.getDisplayOrientedPose();
+   float floor=origin!=null?origin.getPose().ty():floorHeight();
+   if(Float.isNaN(floor))status="Boden langsam abfilmen, bis er erkannt ist";
+   else{
+    aim=RangeGeometry.floorHit(view,projection,floor);
+    status=aim==null?"Fadenkreuz auf den Boden richten":origin==null?"Erste Ecke am Boden anvisieren":"Nächste Ecke anvisieren";
+   }
+   if(aim!=null && capture){
+    if(origin==null){
+     origin=session.createAnchor(Pose.makeTranslation(aim));
+     roomPoints.add(new float[]{0,0,0});
+    }else if(roomPoints.size()<40){
+     float[] p=origin.getPose().inverse().transformPoint(aim);p[1]=0;
+     float[] last=roomPoints.get(roomPoints.size()-1);
+     if(Math.hypot(p[0]-last[0],p[2]-last[2])>=0.05)roomPoints.add(p);
+    }
+   }
+   Pose inverse=view.inverse();
+   if(origin!=null){
+    Pose base=origin.getPose();
+    marks=new float[roomPoints.size()][];
+    for(int i=0;i<marks.length;i++)marks[i]=RangeGeometry.screen(projection,inverse.transformPoint(base.transformPoint(roomPoints.get(i))));
+    if(aim!=null){local=base.inverse().transformPoint(aim);local[1]=0;}
+   }
+   if(aim!=null)aimMark=RangeGeometry.screen(projection,inverse.transformPoint(aim));
+  }
+  if(closeRoom){
+   closeRoom=false;
+   if(roomPoints.size()>=3){finishWithRoom();return;}
+  }
+  if(now-lastUpdate<60 && tap==0)return;
+  lastUpdate=now;
+  final int count=roomPoints.size();
+  String text;
+  if(local!=null && count>0){
+   float[] last=roomPoints.get(count-1);
+   double side=Math.hypot(local[0]-last[0],local[2]-last[2]);
+   text=String.format(Locale.GERMAN,"Wand %d · %.2f m",count,side);
+   if(count>=2){
+    ArrayList<float[]> preview=new ArrayList<>(roomPoints);preview.add(local);
+    status=String.format(Locale.GERMAN,"%s · Fläche mit Ziel ≈ %.1f m²",status,RangeGeometry.area(preview));
+   }
+  }else text=count==0?"–":count+(count==1?" Ecke":" Ecken");
+  final String reading2=text,hint2=status;
+  final boolean valid=aim!=null;
+  final float[][] dots=marks;final float[] cross=aimMark;
+  runOnUiThread(new Runnable(){public void run(){
+   if(gen!=generation||failed||!roomMode)return;
+   overlay.room(dots,cross,count>=2);
+   reading.setText(reading2);hint.setText(hint2);
+   if(valid)lastGood=SystemClock.elapsedRealtime();
+   hold.setEnabled(valid&&count<40);
+   target.setTextColor(valid?0xff78ffd9:0xffffffff);
+   hold.setText(count==0?"Erste Ecke":"Ecke setzen");
+   reset.setVisibility(count>0?View.VISIBLE:View.GONE);
+   finishRoom.setVisibility(count>=3?View.VISIBLE:View.GONE);
+  }});
+ }
+ private void finishWithRoom(){
+  final StringBuilder json=new StringBuilder("[");
+  for(int i=0;i<roomPoints.size();i++){
+   float[] p=roomPoints.get(i);
+   if(i>0)json.append(',');
+   json.append(String.format(Locale.US,"[%.3f,%.3f]",p[0],-p[2]));
+  }
+  json.append(']');
+  runOnUiThread(new Runnable(){public void run(){
+   setResult(RESULT_OK,new android.content.Intent().putExtra("room",json.toString()));
+   finish();
+  }});
  }
  // Only the GL thread reads AR poses. Both endpoints share the same anchor
  // so later tracking corrections move the segment without stretching it.

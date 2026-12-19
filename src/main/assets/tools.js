@@ -10,7 +10,7 @@ function widgetLocate(){
  else if(!el('loc').disabled){finishMeasure();locate()}
 }
 function instrument(angle,air){
- if(Number.isFinite(air))pressure=air;
+ if(Number.isFinite(air)){pressure=air;baroSample(air)}
  if(Number.isFinite(angle))azimuth=angle;
  if(Number.isFinite(angle))updateRotation();
  if(el("compassView").open && Number.isFinite(angle))drawCompass();
@@ -40,6 +40,7 @@ function refreshExtras(isDevice){
 }
 function openTools(){
  el("startRange").disabled=live;el("rangeWarning").hidden=!live;
+ el("startRoom").disabled=live;el("roomWarning").hidden=!live;
  if(measuring)finishMeasure();
  for(const id of ['showQR','takePhoto','openPlace'])el(id).disabled=!point || (live&&!fix);
  el('loadTrack').disabled=live;

@@ -8,7 +8,17 @@ final class RangeOverlay extends View {
  private final Paint pen=new Paint(Paint.ANTI_ALIAS_FLAG);
  private final float scale;
  private float[] a,b;
- private boolean fixed;
+ private boolean fixed,ring;
+ private float[][] corners;
+ private float[] aim;
+ void room(float[][] points,float[] target,boolean preview){corners=points;aim=target;ring=preview;invalidate();}
+ private void line(Canvas c,float[] p,float[] q,boolean thin){
+  if(p==null||q==null)return;
+  for(int i=0;i<2;i++){
+   pen.setColor(i==0?0xff103c35:thin?0xccffffff:0xff87ffdb);pen.setStrokeWidth((i==0?(thin?3:5):(thin?1.5f:2))*scale);
+   c.drawLine(p[0]*getWidth(),p[1]*getHeight(),q[0]*getWidth(),q[1]*getHeight(),pen);
+  }
+ }
  RangeOverlay(Context c){
   super(c);scale=getResources().getDisplayMetrics().density;
   pen.setTextAlign(Paint.Align.CENTER);pen.setTextSize(15*scale);pen.setFakeBoldText(true);
@@ -24,6 +34,12 @@ final class RangeOverlay extends View {
   pen.setColor(0xffffffff);c.drawText(name,x,y-18*scale,pen);
  }
  protected void onDraw(Canvas c){
+  if(corners!=null && corners.length>0){
+   int n=corners.length;
+   for(int i=1;i<n;i++)line(c,corners[i-1],corners[i],false);
+   if(aim!=null){line(c,corners[n-1],aim,false);if(ring)line(c,aim,corners[0],true);}
+   for(int i=0;i<n;i++)if(corners[i]!=null)dot(c,corners[i],String.valueOf(i+1));
+  }
   if(a!=null && b!=null){
    for(int i=0;i<2;i++){
     pen.setColor(i==0?0xff103c35:0xff87ffdb);pen.setStrokeWidth((i==0?5:2)*scale);

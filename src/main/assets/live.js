@@ -28,11 +28,13 @@ function startLive(){
  set('sourceHint','');set('status','Live · Warte auf Position …');
  el('searching').hidden=false;
  tick();heartbeat=setInterval(tick,1000);
+ motionLive(true);
  try{Device.tracking(true)}catch(e){endLive('Live-Modus nicht verfügbar')}
 }
 function endLive(message){
  if(!live)return;
  document.body.classList.remove('tracking');live=false;clearInterval(heartbeat);
+ motionLive(false);
  el('liveBar').hidden=true;el('startLive').hidden=false;
  el('loc').hidden=false;el('centerLive').hidden=true;
  if(el('gps').open)el('gps').close();
@@ -75,7 +77,7 @@ function centerLive(){
 function liveFix(d){
  if(!live)return;
  const first=!fix;
- sampleTrip(d);fix=d;received=performance.now();
+ sampleTrip(d);motionFix(d);fix=d;received=performance.now();
  const pos=[d.lat,d.lon],now=performance.now();
  if(first){
   showFix(d.lat,d.lon,d.acc||0);

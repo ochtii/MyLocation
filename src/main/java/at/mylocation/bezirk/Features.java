@@ -27,6 +27,9 @@ public class Features implements SensorEventListener{
  long compassTick,widgetTick,pressureTick;
  String place="",stamp,photo,gpx;
  volatile float correction;
+ final float[] rotation=new float[9],motionSum=new float[2];
+ boolean hasRotation,motion;
+ long motionTick;
  Features(Main main){
   a=main;sensors=(SensorManager)a.getSystemService(Context.SENSOR_SERVICE);
   prefs=a.getSharedPreferences("tools",0);
@@ -49,7 +52,7 @@ public class Features implements SensorEventListener{
     if(!ok||url.length()>2048||url.contains(".."))throw new IOException();
     c=(HttpURLConnection)new URL(url).openConnection();
     c.setInstanceFollowRedirects(false);c.setConnectTimeout(6000);c.setReadTimeout(18000);
-    c.setRequestProperty("User-Agent","MyLocationAT/1.28 (github.com/ochtii/MyLocation)");
+    c.setRequestProperty("User-Agent","MyLocationAT/1.29 (github.com/ochtii/MyLocation)");
     if(c.getResponseCode()!=200)throw new IOException();
     byte[] data=read(c.getInputStream(),4000000);
     if(data.length>2 && data[0]==31 && data[1]==(byte)139)data=read(new GZIPInputStream(new ByteArrayInputStream(data)),6000000);
@@ -95,19 +98,45 @@ public class Features implements SensorEventListener{
    Sensor s=sensors.getDefaultSensor(type);
    if(s!=null)sensors.registerListener(this,s,SensorManager.SENSOR_DELAY_UI);
   }
+  if(motion)motionSensor(true);
   screen(a.live);
  }
  void pause(){sensors.unregisterListener(this);}
+ void motionSensor(boolean on){
+  Sensor s=sensors.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION);
+  if(s==null)return;
+  if(on)sensors.registerListener(this,s,SensorManager.SENSOR_DELAY_GAME);else sensors.unregisterListener(this,s);
+ }
+ // Horizontal acceleration in m/s², rotated to true north: [east, north]. Only while the tour view asks for it.
+ @JavascriptInterface public boolean motion(final boolean on){
+  a.h.post(new Runnable(){public void run(){
+   if(motion==on)return;
+   motion=on;motionSum[0]=motionSum[1]=0;motionSensor(on);
+  }});
+  return sensors.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION)!=null;
+ }
  public void onAccuracyChanged(Sensor s,int value){}
  public void onSensorChanged(SensorEvent event){
-  if(event.sensor.getType()==Sensor.TYPE_PRESSURE){
+  if(event.sensor.getType()==Sensor.TYPE_LINEAR_ACCELERATION){
+   if(!motion||!hasRotation)return;
+   float[] r=rotation,v=event.values;
+   float e=r[0]*v[0]+r[1]*v[1]+r[2]*v[2],n=r[3]*v[0]+r[4]*v[1]+r[5]*v[2];
+   double d=Math.toRadians(correction);
+   float te=(float)(e*Math.cos(d)+n*Math.sin(d)),tn=(float)(-e*Math.sin(d)+n*Math.cos(d));
+   motionSum[0]+=.2f*(te-motionSum[0]);motionSum[1]+=.2f*(tn-motionSum[1]);
+   if(event.timestamp-motionTick<100000000L)return;
+   motionTick=event.timestamp;
+   a.js("window.motionData && motionData("+motionSum[0]+","+motionSum[1]+")");
+   return;
+  }  if(event.sensor.getType()==Sensor.TYPE_PRESSURE){
    if(event.timestamp-pressureTick<500000000L)return;pressureTick=event.timestamp;
    a.js("window.instrument && instrument(null,"+event.values[0]+")");return;
   }
+  if(event.sensor.getType()!=Sensor.TYPE_ROTATION_VECTOR)return;
+  SensorManager.getRotationMatrixFromVector(rotation,event.values);hasRotation=true;
   if(event.timestamp-compassTick<125000000)return;
   compassTick=event.timestamp;
-  float[] r=new float[9],remap=new float[9],orientation=new float[3];
-  SensorManager.getRotationMatrixFromVector(r,event.values);
+  float[] r=rotation.clone(),remap=new float[9],orientation=new float[3];
   int rot=a.getWindowManager().getDefaultDisplay().getRotation();
   int[] axes={SensorManager.AXIS_X,SensorManager.AXIS_Y,SensorManager.AXIS_MINUS_X,SensorManager.AXIS_MINUS_Y};
   SensorManager.remapCoordinateSystem(r,axes[rot],axes[(rot+1)%4],remap);
@@ -131,7 +160,7 @@ public class Features implements SensorEventListener{
     String url=weather?"https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&timeformat=unixtime":
      "https://kataster.bev.gv.at/tiles/kataster/16/"+x+"/"+y+".pbf";
     c=(HttpURLConnection)new URL(url).openConnection();
-    c.setRequestProperty("User-Agent","MyLocationAT/1.28 (at.mylocation.bezirk)");
+    c.setRequestProperty("User-Agent","MyLocationAT/1.29 (at.mylocation.bezirk)");
     c.setConnectTimeout(8500);c.setReadTimeout(10000);c.setInstanceFollowRedirects(false);
     byte[] data=read(c.getInputStream(),3000000);
     if(data.length>2 && data[0]==31 && data[1]==(byte)139)data=read(new GZIPInputStream(new ByteArrayInputStream(data)),5000000);
@@ -146,7 +175,7 @@ public class Features implements SensorEventListener{
    try{
     String url="https://voibos.rechenraum.com/voibos/voibos?name=hoehenservice&Koordinate="+lon+","+lat+"&CRS=4326";
     c=(HttpURLConnection)new URL(url).openConnection();
-    c.setRequestProperty("User-Agent","MyLocationAT/1.28 (at.mylocation.bezirk)");
+    c.setRequestProperty("User-Agent","MyLocationAT/1.29 (at.mylocation.bezirk)");
     c.setConnectTimeout(8000);c.setReadTimeout(10000);c.setInstanceFollowRedirects(false);
     JSONObject data=new JSONObject(new String(read(c.getInputStream(),65536),"UTF-8"));
     if(!"erfolgreich".equals(data.optString("abfragestatus"))||data.isNull("hoeheDTM"))throw new IOException();
@@ -163,7 +192,7 @@ public class Features implements SensorEventListener{
    try{
     String url="https://api.open-meteo.com/v1/elevation?latitude="+lat1+","+lat2+"&longitude="+lon1+","+lon2;
     c=(HttpURLConnection)new URL(url).openConnection();
-    c.setRequestProperty("User-Agent","MyLocationAT/1.28 (at.mylocation.bezirk)");
+    c.setRequestProperty("User-Agent","MyLocationAT/1.29 (at.mylocation.bezirk)");
     c.setConnectTimeout(8000);c.setReadTimeout(10000);c.setInstanceFollowRedirects(false);
     JSONArray values=new JSONObject(new String(read(c.getInputStream(),65536),"UTF-8")).getJSONArray("elevation");
     if(values.length()!=2||values.isNull(0)||values.isNull(1))throw new IOException();
@@ -204,8 +233,10 @@ public class Features implements SensorEventListener{
    try{a.startActivityForResult(i,load?81:82);}catch(Exception e){toast("Dateiauswahl nicht verfügbar");}
   }});
  }
- @JavascriptInterface public void range(){a.h.post(new Runnable(){public void run(){
-  if(!a.live&&!a.isFinishing())a.startActivity(new Intent(a,RangeActivity.class));
+ @JavascriptInterface public void range(){scan(false);}
+ @JavascriptInterface public void roomScan(){scan(true);}
+ void scan(final boolean room){a.h.post(new Runnable(){public void run(){
+  if(!a.live&&!a.isFinishing())a.startActivityForResult(new Intent(a,RangeActivity.class).putExtra("room",room),86);
  }});}
  String pendingCaption;
  void photoPermission(boolean granted){
@@ -242,6 +273,11 @@ public class Features implements SensorEventListener{
  }
  void result(final int request,int code,final Intent data){
   if(request==85){if(code==Activity.RESULT_OK)writeReport(data);else report=null;return;}
+  if(request==86){
+   String room=code==Activity.RESULT_OK&&data!=null?data.getStringExtra("room"):null;
+   if(room!=null&&room.matches("\\[[-0-9.,\\[\\]]{0,2000}\\]"))send("roomResult("+room+")");
+   return;
+  }
   if(code!=Activity.RESULT_OK){if(request==83&&photo!=null)new File(a.getCacheDir(),photo).delete();return;}
   if(request<81||request>83)return;
   pool.execute(new Runnable(){public void run(){
