@@ -13,6 +13,7 @@ function addDistricts(map) {
   controls.onAdd = () => panel;
   controls.addTo(map);
   let flags = window.Device && Device.layers ? Device.layers() : 3;
+  const drawNames = borderNames(map, () => !!(flags & 1));
   function paint() {
     const z = map.getZoom();
     for (const shape of shapes) {
@@ -21,6 +22,7 @@ function addDistricts(map) {
     }
     if(flags) group.addTo(map);
     else group.remove();
+    drawNames();
     for(const button of panel.children)
       button.setAttribute('aria-pressed',String(!!(flags & Number(button.dataset.bit))));
   }

@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.9 · 19.12.2026
+
+Android-VersionCode 10. Gemeinsame Bezirksgrenzen erhalten beim Hineinzoomen beidseitige Beschriftungen, auch für die Wiener Gemeindebezirke.
+
+SHA-256 von `MyLocation-1.9.apk`
+
+```
+7413e5ff8c26f26daa1cb4106e16164bf276853a5bbfe11839b763dd64081346
+```
+
 ## 1.8 · 19.12.2026
 
 Android-VersionCode 9. Der Button „Live starten“ hat ein weißes Play-Symbol, eine dunkelgrüne Fläche und reagiert sichtbar auf Antippen.
