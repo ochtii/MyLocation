@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.37 · 19.12.2026
+
+Android-VersionCode 38. Teilen an MyLocation: Google-Maps-Links (auch kurze maps.app.goo.gl-Links), WhatsApp-Standorte, geo:-Links, OpenStreetMap-Links, Koordinaten oder eine Adresse aus einer anderen App an MyLocation teilen öffnet den Ort und direkt den Grundstücksbericht. Adressen laufen über die Ortssuche und öffnen den besten Treffer. Material You: Auf Android 12 und neuer übernimmt die App die Farben des Handys und folgt dem System-Dunkelmodus, Statusleiste und Navigationsleiste passen sich an. Abschaltbar unter Anzeige & Einstellungen. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.37.apk`
+
+```
+31a893cb91b1dd84e8937a2a9a955881a4671f086549b58a26e113753316c24f
+```
+
 ## 1.36 · 19.12.2026
 
 Android-VersionCode 37. Neues 3D-Replay für die Live-Tour und geladene GPX-Dateien: Die Strecke fährt über ein Geländemodell (Mapzen Terrain Tiles), wahlweise mit Verfolgerkamera oder als drehbare Übersicht, mit Zeitleiste, Tempo, Geschwindigkeit und Höhe. GPX-Zeiten werden jetzt mit eingelesen. Neue Tunnel-Navigation: Fällt GPS während der Fahrt aus, schätzt die App die Position mit Gyroskop und Beschleunigungssensor weiter, zeigt den geschätzten Weg gestrichelt und meldet beim GPS-Empfang die Abweichung. Gleicher Signaturschlüssel wie 1.25.
