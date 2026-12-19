@@ -10,7 +10,7 @@ MyLocation zeigt dir auf Android, in welchem politischen Bezirk Österreichs du 
 
 **Staatsgrenzen**: Die Ortsdetails listen alle acht Nachbarstaaten mit Luftlinie zur jeweiligen gemeinsamen Grenze. Antippen zeigt die Linie auf der Karte, im Live-Modus mitlaufend.
 
-**In der Nähe** hat einen Regler für den Umkreis von 100 m bis 5 km, der gespeichert bleibt. Neben jeder Kategorie zeigt **Alle auf Karte** sofort sämtliche Treffer im Umkreis (bis zu 800) auf der Karte, der Umkreis ist gestrichelt eingezeichnet. Ein Tipp auf den Kategorienamen öffnet die Liste der nächsten 40.
+**In der Nähe** hat einen Regler für den Umkreis von 100 m bis 5 km, der gespeichert bleibt. Nach dem Antippen einer Kategorie erscheint **Alle auf der Karte anzeigen**. Der Knopf zeigt sämtliche Treffer im Umkreis (bis zu 800) auf der Karte, der Umkreis ist gestrichelt eingezeichnet. Darunter steht die Liste der nächsten 40.
 
 ## Kartenebenen und Suche ab 1.24
 
