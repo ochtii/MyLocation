@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.17 · 19.12.2026
+
+Android-VersionCode 18. Strecke und Fläche messen mit kleinen Punkten, gestrichelten Linien, Teilstrecken und Gesamtlänge oder Umfang. Das Fadenkreuz erleichtert das genaue Platzieren. Der letzte Punkt lässt sich zurücknehmen. Die Größe der Kartengrafiken wird jetzt unabhängig von den Schaltflächensymbolen gesetzt.
+
+SHA-256 von `MyLocation-1.17.apk`
+
+```
+ecffa1fe975b91ed0ef441ecd871baf9c556010f07762fb2a15ec374bf54791d
+```
+
 ## 1.16 · 19.12.2026
 
 Android-VersionCode 17. Bezirksgrenzen und Bezirksfarben lassen sich unter Werkzeuge → Anzeige getrennt umschalten. Die beiden Tasten auf der Karte entfallen. Die bisherige Auswahl bleibt erhalten.

@@ -20,7 +20,8 @@ Tippe direkt beim Kompass auf die separate Kartentaste **Nord**, um auf **Auto**
 | --- | --- |
 | Grenzabstand | **Details** zeigt die geschätzte Luftlinie zur nächsten Kante des Bezirks in Metern. In Wien zählt die Gemeindebezirksgrenze. |
 | Bundeslandgrenzen | Die dickeren violetten Linien lassen sich im Menü unabhängig von den Bezirkslinien umschalten. |
-| Zwei Punkte | **Strecke messen** wählen und auf A und B tippen. Erneutes Tippen beginnt eine neue Messung. **Fertig** schließt den Modus. |
+| Strecke messen | Tippe nacheinander Punkte an. Gestrichelte Linien zeigen die Teilstrecken, unten steht die Gesamtlänge. **Teilstrecken** listet alle Abschnitte in der gesetzten Reihenfolge auf. |
+| Fläche messen | Setze die Eckpunkte der Reihe nach am Rand entlang. Ab drei Punkten schließt sich die Fläche automatisch. Jeder weitere Punkt aktualisiert Fläche und Umfang. Die letzte Teilstrecke führt zum Start zurück. Kreuzende Kanten lösen einen Hinweis aus. |
 | Kennzahlen | **Details** nennt Gemeinde, Bezirk, Kennzahlen und Kfz-Kürzel. Lokale Daten sind vereinfacht und können seit 2021 überholt sein. |
 | Koordinaten | Dezimalgrad, Grad/Minuten/Sekunden und UTM nach WGS 84 lassen sich einzeln kopieren. |
 | Sonne und Wetter | Auf- und Untergang werden lokal für den aktuellen Tag in der Zeitzone des Handys berechnet. **Wetter laden** ruft aktuelle Modellwerte für den Punkt ab. |
@@ -36,6 +37,8 @@ Tippe direkt beim Kompass auf die separate Kartentaste **Nord**, um auf **Auto**
 Die App filtert kleine Positionssprünge und ungenaue Punkte. Empfangspausen über 30 Sekunden beginnen einen neuen Abschnitt. Die Strecke wird aus Positionsänderungen ermittelt, das Höchsttempo bevorzugt Geschwindigkeitsmessungen. Die Werte sind Näherungen. Höhen können je nach Gerät unterschiedliche Bezugssysteme verwenden.
 
 Nach **Stopp** bleibt die Tour unter **Werkzeuge → Tour & Export** verfügbar. Vor einer neuen Tour oder dem Verlassen der App **GPX speichern** wählen. Android kann den Prozess im Hintergrund beenden. Die Dateiauswahl und Kamera können eine Live-Messung beenden. **GPX laden** zeigt Tracks und Routen orange auf der Karte. Importgrenzen sind 5 MB und 50.000 Punkte, für reine Wegpunktdateien 2.000 Punkte. Der Import ersetzt die eigene Tour nicht.
+
+**Präzise messen** – Verschiebe die Karte unter dem Fadenkreuz und tippe auf **+ Mitte**. Der gebogene Pfeil nimmt den letzten Punkt zurück. **Fertig** beendet und löscht die Messung. Bei engen Abständen hilft Hineinzoomen. Alle Längen stehen auch unter **Teilstrecken**. Die Werte beruhen auf einem Kugelmodell der Erde ohne Geländehöhen und sind Näherungen.
 
 ## Live-Modus
 

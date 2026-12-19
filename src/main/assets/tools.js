@@ -1,4 +1,4 @@
-let ownPoint=false,compass,measureLayer,measuring=false,taps=[],stateLayer,noticeTimer;
+let ownPoint=false,compass,stateLayer,noticeTimer;
 const option=(key,defaultValue)=>window.Native?Native.option(key,defaultValue):defaultValue;
 function notice(message){
  const n=el('notice');(overlays[overlays.length-1]||document.body).append(n);
@@ -36,33 +36,6 @@ function refreshExtras(isDevice){
    })}).addTo(map);
   }
  }
-}
-function measureTap(p){
- if(taps.length===2){measureLayer.clearLayers();taps=[]}
- taps.push(p);
- L.marker(p,{interactive:false,icon:L.divIcon({className:'endPoint',iconSize:[28,28],html:taps.length===1?'A':'B'})}).addTo(measureLayer);
- if(taps.length===1)set('measureText','Jetzt Ziel B antippen');
- else{
-  const dist=map.distance(...taps);
-  L.polyline(taps,{weight:4,dashArray:'6 5',color:'#bc430c',interactive:false}).addTo(measureLayer);
-  set('measureText','A – B · '+unit(dist,' m',0)+(dist>=1000?' / '+unit(dist/1000,' km',2):''));
- }
-}
-function finishMeasure(){
- measuring=false;taps=[];map.doubleClickZoom.enable();
- if(measureLayer)measureLayer.remove();
- el('measurement').hidden=true;
- if(document.body.classList.contains('measuring')){
-  document.body.classList.remove('measuring');
-  if(!document.body.classList.contains('fullmap'))el('details').scrollTop=0;
-  map.invalidateSize();
- }
-}
-function beginMeasure(){
- if(live){follow=false;set('centerLive','Wieder folgen')}
- measuring=true;taps=[];map.doubleClickZoom.disable();measureLayer=L.layerGroup().addTo(map);
- el('measurement').hidden=false;document.body.classList.add('measuring');map.invalidateSize();
- set('measureText','Startpunkt A antippen');
 }
 function openTools(){
  if(measuring)finishMeasure();
