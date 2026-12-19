@@ -10,7 +10,7 @@ MyLocation zeigt dir auf Android, in welchem politischen Bezirk Österreichs du 
 
 ## Live-Modus
 
-Tippe oben auf **Live** und erlaube den genauen Standort. Die App fordert ungefähr einmal pro Sekunde eine Position an. Das tatsächliche Intervall hängt vom Gerät und Empfang ab. Die Leiste zeigt Tempo, Höhe und horizontale Genauigkeit auch im Vollbild. Verschiebe die Karte, um die automatische Zentrierung auszusetzen. **Wieder folgen** stellt sie wieder her. Für die manuelle Punktwahl beende den Modus mit **Stopp**.
+Tippe oben auf **Live starten** und erlaube den genauen Standort. Die App fordert ungefähr einmal pro Sekunde eine Position an. Das tatsächliche Intervall hängt vom Gerät und Empfang ab. Die Leiste zeigt Tempo, Höhe und horizontale Genauigkeit auch im Vollbild. Verschiebe die Karte, um die automatische Zentrierung auszusetzen. **Wieder folgen** stellt sie wieder her. Für die manuelle Punktwahl beende den Modus mit **Stopp**.
 
 Tippe auf **GPS-Details**, um die Messwerte zu öffnen.
 

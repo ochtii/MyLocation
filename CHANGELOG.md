@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.8 · 19.12.2026
+
+Android-VersionCode 9. Der Button „Live starten“ hat ein weißes Play-Symbol, eine dunkelgrüne Fläche und reagiert sichtbar auf Antippen.
+
+SHA-256 von `MyLocation-1.8.apk`
+
+```
+f88c5d80b177259179a1dcb0b5d28e926289dc452f6da293fec5ab5ffd29efb5
+```
+
 ## 1.7 · 19.12.2026
 
 Android-VersionCode 8. Live-Modus mit automatischer Kartenverfolgung, Messwertleiste, GPS-Details und Satellitenübersicht. Die Messung endet beim Wechsel in den Hintergrund.
