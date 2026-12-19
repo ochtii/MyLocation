@@ -1,5 +1,6 @@
 let measureLayer,measuring=false,taps=[],areaMode=false,legs=[];
 function finishMeasure(){
+ stopSurvey();
  measuring=false;taps=[];map.doubleClickZoom.enable();
  map.off("zoomend",drawMeasurement);
  if(measureLayer)measureLayer.remove();
@@ -12,6 +13,7 @@ function finishMeasure(){
  }
 }
 function beginMeasure(area=false){
+ resetSurveyUI();
  if(live){follow=false;set('centerLive','Wieder folgen')}
  areaMode=area;measuring=true;taps=[];
  map.stop();map.doubleClickZoom.disable();
@@ -21,13 +23,14 @@ function beginMeasure(area=false){
  drawMeasurement();
 }
 function measureTap(p){
+ if(surveyMode==="height"&&taps.length===2)return;
  if(!measuring)return;
  if(taps.length && p.equals(taps[taps.length-1]))return;
  if(areaMode && taps.some(q=>p.equals(q)))return;
- taps.push(p);drawMeasurement();
+ taps.push(p);drawMeasurement();if(surveyMode==="height"&&taps.length===2)requestTerrain();
 }
 function removeLastPoint(){
- taps.pop();drawMeasurement();
+ taps.pop();clearTerrain();drawMeasurement();
 }
 function distanceLabel(m){
  return m>=1000?unit(m/1000,' km',3):unit(m,' m',m<10?2:1);
@@ -80,6 +83,7 @@ function drawMeasurement(){
   interactive:false,keyboard:false,zIndexOffset,icon:L.divIcon({className,iconSize:[size,size],html})
  }).addTo(measureLayer);
  taps.forEach(p=>add(p,'measureDot',10,'',3000));
+ if(surveyMode==='height')taps.forEach((p,i)=>add(p,'elevationPin',0,'<span>'+(i?'B':'A')+'</span>',3100));
  const labels=[];
  let total=0;
  for(let i=0;i<(closed?n:n-1);i++){
@@ -105,8 +109,11 @@ function drawMeasurement(){
   !closed?(areaMode?'Noch ein Eckpunkt · ':'Gesamt ')+sum:
   invalid?'Kanten kreuzen sich':surfaceLabel(sphericalArea(taps)));
  set('distanceSum',(closed?'Umfang ':'Gesamt ')+sum);
+ updateSurvey(invalid);
 }
 function showSegments(){
+ el("reportHint").textContent=(live?"Speichern beendet die laufende Live-Tour. ":"")+"Nur gesetzte Punkte mit Koordinaten. Für die Karte wird in Österreich ein Luftbild von basemap.at geladen.";
+ set("reportSummary",reportHeading());
  const list=el('segmentRows');list.textContent='';
  for(const leg of legs){
   const row=document.createElement('div'),value=document.createElement('strong');

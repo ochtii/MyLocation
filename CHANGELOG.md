@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.23 · 19.12.2026
+
+Android-VersionCode 24. GPS-Flächen mit bestätigten Eckpunkten und Live-Vorschau, Luftbildvergleich mit Regler, Höhenvergleich über das österreichische Laserscan-Geländemodell und mehrseitige PDF-Messprotokolle.
+
+SHA-256 von `MyLocation-1.23.apk`
+
+```
+35d53698f59384b99f93ff5bc016e32861f0e061e1b53ec346c5c773953bee71
+```
+
 ## 1.22 · 19.12.2026
 
 Android-VersionCode 23. Die Ortsdetails zeigen die kopierbare Adresse des gewählten Punkts. In Österreich lädt der Kataster automatisch zusammen mit dem Wetter. Bei einem Fehler lässt sich der Abruf wiederholen.

@@ -6,6 +6,22 @@ MyLocation zeigt dir auf Android, in welchem politischen Bezirk Österreichs du 
 
 Unter **Werkzeuge → Karte** bleibt die ausgewählte Ansicht auf dem Gerät gespeichert. Standard ist OpenStreetMap. Satellit und Hybrid zeigen bis Zoomstufe 8 das NASA-Mosaik Blue Marble, ab Stufe 9 in Österreich ein Luftbild von basemap.at. Hybrid ergänzt Straßennamen und Hausnummern. Gelände zeigt ein schattiertes Relief mit Straßen. Daneben stehen die österreichische Straßenkarte und eine graue Ansicht zur Wahl. Außerhalb Österreichs fällt die Detailansicht auf OpenStreetMap zurück. Die Bilder sind keine Live-Aufnahmen.
 
+## Luftbilder vergleichen
+
+Unter **Werkzeuge → Luftbilder vergleichen** zeigt der Regler links das Archiv und rechts das aktuelle Mosaik von basemap.at. Beide Kartenteile bewegen sich zusammen. Für Wien sind 1938, 1956, 1976, 1992, 2014, 2017, 2019 und 2021 auswählbar. Wer außerhalb Wiens ein Wiener Archivjahr wählt, springt nach Wien. Für andere Regionen Österreichs gibt es gröbere Landsat-Jahresmosaike ab Dezember 1984, 1999 und 2000 mit möglichen Lücken. Die Bilder können lagebedingt leicht versetzt sein.
+
+## GPS-Fläche abgehen
+
+**Werkzeuge → GPS-Fläche abgehen** benötigt den genauen Standort und GPS im Vordergrund. An jeder Ecke **+ GPS-Punkt** drücken. Es gibt keine feste Obergrenze für die Punktzahl. Die App akzeptiert nur frische GPS-Positionen und zeigt die gemeldete horizontale Genauigkeit an. Der blaue Punkt bewegt sich mit dir. Die Vorschau schließt die Fläche über deine aktuelle Position, die orange Linie verbindet die bestätigten Punkte. Der Pfeil nimmt die letzte Ecke zurück. Bei gekreuzten Seiten den Verlauf korrigieren. Die App speichert diese Messung nicht dauerhaft. Bei schlechtem Empfang oder kurzen Seiten können große Flächenfehler entstehen.
+
+## Höhenunterschied in Österreich
+
+In **Werkzeuge → Höhenunterschied** die Bodenpunkte A und B antippen oder mit **+ Mitte** unter dem Fadenkreuz setzen. Bis Zoom 22 ist eine vergrößerte Ansicht möglich. Der Höhenservice von geoland.at (voibos) erhält beide Koordinaten und interpoliert die Geländehöhen aus dem Laserscan-Modell. Die Anzeige nennt Meter über Adria und das Flugjahr, soweit verfügbar. Die Nachkommastelle beschreibt die Ausgabeauflösung. Punktwahl, Erfassungsjahr, Hangneigung und Modellfehler beeinflussen die Genauigkeit. Gemessen wird das Gelände unter Gebäuden oder Vegetation. Bei fehlenden Werten ist eine Wiederholung möglich.
+
+## Messprotokoll
+
+Über **Details / PDF → Messprotokoll als PDF** vor **Fertig** speichern. Strecken, Flächen, GPS-Flächen und Höhenvergleiche enthalten eine nordorientierte Skizze, WGS-84-Koordinaten und Seitenlängen. GPS-Protokolle enthalten nur bestätigte Punkte und deren Messzeiten und Genauigkeiten. Für die Karte werden in Österreich Luftbildkacheln von basemap.at angefordert. Bei fehlender Verbindung bleibt die Skizze erhalten. Der Android-Dateidialog kann eine parallele Live-Tour beenden.
+
 ## Entfernung mit Kamera
 
 Unter **Werkzeuge → Entfernung mit Kamera** kannst du mit **Zum Ziel** den Kameraabstand oder mit **Zwei Punkte** eine direkte räumliche Strecke messen. Eine laufende Live-Tour zuvor beenden. Google Play-Dienste für AR, ein Gerät mit ARCore Depth und Kamerazugriff sind erforderlich. Die Kartenfunktionen bleiben ohne Kamera nutzbar.
@@ -40,7 +56,7 @@ Tippe direkt beim Kompass auf die separate Kartentaste **Nord**, um auf **Auto**
 | Grenzabstand | **Details** zeigt je direkt angrenzendem Bezirk die geschätzte kürzeste Luftlinie zur gemeinsamen Grenze in Metern, aufsteigend sortiert. In Wien zählt die Gemeindebezirksgrenze. |
 | Grenze auf der Karte | Tippe in den Ortsdetails einen Nachbarbezirk an. Die gestrichelte Luftlinie führt zum nächsten Punkt der gemeinsamen Grenze. **Bezirke** öffnet die Auswahl erneut, **Fertig** schließt die Ansicht. Im Live-Modus wird die Entfernung bei neuen Positionen aktualisiert. Beim Bezirkswechsel endet die Anzeige. |
 | Bundeslandgrenzen | Die dickeren violetten Linien lassen sich im Menü unabhängig von den Bezirkslinien umschalten. |
-| Strecke messen | Tippe nacheinander Punkte an. Gestrichelte Linien zeigen die Teilstrecken, unten steht die Gesamtlänge. **Teilstrecken** listet alle Abschnitte in der gesetzten Reihenfolge auf. |
+| Strecke messen | Tippe nacheinander Punkte an. Gestrichelte Linien zeigen die Teilstrecken, unten steht die Gesamtlänge. **Details / PDF** listet alle Abschnitte in der gesetzten Reihenfolge auf. |
 | Fläche messen | Setze die Eckpunkte der Reihe nach am Rand entlang. Ab drei Punkten schließt sich die Fläche automatisch. Jeder weitere Punkt aktualisiert Fläche und Umfang. Die letzte Teilstrecke führt zum Start zurück. Kreuzende Kanten lösen einen Hinweis aus. |
 | Kennzahlen | **Details** nennt Gemeinde, Bezirk, Kennzahlen und Kfz-Kürzel. Lokale Daten sind vereinfacht und können seit 2021 überholt sein. |
 | Koordinaten | Dezimalgrad, Grad/Minuten/Sekunden und UTM nach WGS 84 lassen sich einzeln kopieren. |
@@ -58,7 +74,7 @@ Die App filtert kleine Positionssprünge und ungenaue Punkte. Empfangspausen üb
 
 Nach **Stopp** bleibt die Tour unter **Werkzeuge → Tour & Export** verfügbar. Vor einer neuen Tour oder dem Verlassen der App **GPX speichern** wählen. Android kann den Prozess im Hintergrund beenden. Die Dateiauswahl und Kamera können eine Live-Messung beenden. **GPX laden** zeigt Tracks und Routen orange auf der Karte. Importgrenzen sind 5 MB und 50.000 Punkte, für reine Wegpunktdateien 2.000 Punkte. Der Import ersetzt die eigene Tour nicht.
 
-**Präzise messen** – Verschiebe die Karte unter dem Fadenkreuz und tippe auf **+ Mitte**. Der gebogene Pfeil nimmt den letzten Punkt zurück. **Fertig** beendet und löscht die Messung. Bei engen Abständen hilft Hineinzoomen. Alle Längen stehen auch unter **Teilstrecken**. Die Werte beruhen auf einem Kugelmodell der Erde ohne Geländehöhen und sind Näherungen.
+**Präzise messen** – Verschiebe die Karte unter dem Fadenkreuz und tippe auf **+ Mitte**. Der gebogene Pfeil nimmt den letzten Punkt zurück. **Fertig** beendet und löscht die Messung. Bei engen Abständen hilft Hineinzoomen. Alle Längen stehen auch unter **Details / PDF**. Die Werte beruhen auf einem Kugelmodell der Erde ohne Geländehöhen und sind Näherungen.
 
 ## Live-Modus
 
@@ -129,6 +145,9 @@ Das Skript prüft Signatur und Versionsangaben, schützt vorhandene Dateien vor 
 Die gebündelten Dateien sind im Repository enthalten. Für die App ist kein npm-Schritt nötig. Zum Neubauen des JS-Pakets im Ordner `scripts/geo` die Befehle `npm install` und `npm run build` ausführen. `scripts/geo/data.py` beschreibt die Erzeugung der lokalen Tabellen. Die Zuordnung der Kennzeichen bezieht sich auf den enthaltenen Bezirksstand. Bei einem Datenwechsel die Zuordnung vor der Freigabe prüfen.
 
 ## Quellen
+
+- [Stadt Wien – data.wien.gv.at](https://www.wien.gv.at/stadtplanung/geodatenviewer-produktinformation) für historische Luftbilder und [NASA GIBS](https://www.earthdata.nasa.gov/) für Landsat WELD.
+- [Höhenservice geoland.at / voibos](https://cdn.basemap.at/voibos_handbuch_user.pdf) für interpolierte Geländehöhen.
 
 - [basemap.at](https://basemap.at/) für österreichische Luftbilder, Straßen, Relief und Beschriftung, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - [NASA GIBS](https://www.earthdata.nasa.gov/) für Blue Marble Next Generation.

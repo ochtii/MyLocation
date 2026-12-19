@@ -93,13 +93,67 @@ public class Features implements SensorEventListener{
     String url=weather?"https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&timeformat=unixtime":
      "https://kataster.bev.gv.at/tiles/kataster/16/"+x+"/"+y+".pbf";
     c=(HttpURLConnection)new URL(url).openConnection();
-    c.setRequestProperty("User-Agent","MyLocationAT/1.22 (at.mylocation.bezirk)");
+    c.setRequestProperty("User-Agent","MyLocationAT/1.23 (at.mylocation.bezirk)");
     c.setConnectTimeout(8500);c.setReadTimeout(10000);c.setInstanceFollowRedirects(false);
     byte[] data=read(c.getInputStream(),3000000);
     if(data.length>2 && data[0]==31 && data[1]==(byte)139)data=read(new GZIPInputStream(new ByteArrayInputStream(data)),5000000);
     send("receivedData("+id+",'"+Base64.encodeToString(data,Base64.NO_WRAP)+"')");
    }catch(Exception e){send("receivedData("+id+",null)");}
    finally{if(c!=null)c.disconnect();}
+  }});
+ }
+ @JavascriptInterface public void terrain(final int id,final int index,final double lat,final double lon){
+  pool.execute(new Runnable(){public void run(){
+   HttpURLConnection c=null;
+   try{
+    String url="https://voibos.rechenraum.com/voibos/voibos?name=hoehenservice&Koordinate="+lon+","+lat+"&CRS=4326";
+    c=(HttpURLConnection)new URL(url).openConnection();
+    c.setRequestProperty("User-Agent","MyLocationAT/1.23 (at.mylocation.bezirk)");
+    c.setConnectTimeout(8000);c.setReadTimeout(10000);c.setInstanceFollowRedirects(false);
+    JSONObject data=new JSONObject(new String(read(c.getInputStream(),65536),"UTF-8"));
+    if(!"erfolgreich".equals(data.optString("abfragestatus"))||data.isNull("hoeheDTM"))throw new IOException();
+    double h=data.getDouble("hoeheDTM");
+    if(!(h>0 && h<4000))throw new IOException();
+    send("terrainResult("+id+","+index+","+h+","+JSONObject.quote(data.optString("flugjahr",""))+")");
+   }catch(Exception e){send("terrainResult("+id+","+index+")");}
+   finally{if(c!=null)c.disconnect();}
+  }});
+ }
+ @JavascriptInterface public void heights(final int id,final double lat1,final double lon1,final double lat2,final double lon2){
+  pool.execute(new Runnable(){public void run(){
+   HttpURLConnection c=null;
+   try{
+    String url="https://api.open-meteo.com/v1/elevation?latitude="+lat1+","+lat2+"&longitude="+lon1+","+lon2;
+    c=(HttpURLConnection)new URL(url).openConnection();
+    c.setRequestProperty("User-Agent","MyLocationAT/1.23 (at.mylocation.bezirk)");
+    c.setConnectTimeout(8000);c.setReadTimeout(10000);c.setInstanceFollowRedirects(false);
+    JSONArray values=new JSONObject(new String(read(c.getInputStream(),65536),"UTF-8")).getJSONArray("elevation");
+    if(values.length()!=2||values.isNull(0)||values.isNull(1))throw new IOException();
+    send("heightResult("+id+","+values.getDouble(0)+","+values.getDouble(1)+")");
+   }catch(Exception e){send("heightResult("+id+")");}
+   finally{if(c!=null)c.disconnect();}
+  }});
+ }
+ private volatile String report;
+ @JavascriptInterface public void saveReport(final String content){
+  a.h.post(new Runnable(){public void run(){
+   if(report!=null)return;
+   report=content;
+   Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE);
+   i.setType("application/pdf").putExtra(Intent.EXTRA_TITLE,"Messprotokoll-"+System.currentTimeMillis()+".pdf");
+   try{a.startActivityForResult(i,85);}catch(Exception e){report=null;toast("Dateiauswahl nicht verfügbar");}
+  }});
+ }
+ void writeReport(final Intent data){
+  final String pdf=report;report=null;
+  if(pdf==null||data==null||data.getData()==null||!"content".equals(data.getData().getScheme()))return;
+  pool.execute(new Runnable(){public void run(){
+   try{
+    try(OutputStream out=a.getContentResolver().openOutputStream(data.getData(),"wt")){
+     out.write(Base64.decode(pdf,Base64.DEFAULT));
+    }
+    toast("Messprotokoll gespeichert");
+   }catch(Exception e){toast("PDF konnte nicht gespeichert werden");}
   }});
  }
  @JavascriptInterface public void document(final String content){
@@ -149,6 +203,7 @@ public class Features implements SensorEventListener{
   }});
  }
  void result(final int request,int code,final Intent data){
+  if(request==85){if(code==Activity.RESULT_OK)writeReport(data);else report=null;return;}
   if(code!=Activity.RESULT_OK){if(request==83&&photo!=null)new File(a.getCacheDir(),photo).delete();return;}
   if(request<81||request>83)return;
   pool.execute(new Runnable(){public void run(){

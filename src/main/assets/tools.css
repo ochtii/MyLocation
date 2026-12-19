@@ -115,3 +115,32 @@
 #boundaryLength{display:block;color:#b1f4dd;font-size:15px;margin-top:3px}
 .boundaryLabel.shortLine span{transform:rotate(var(--upright,0deg)) translate(-50%,18px)}
 #placeFields #detailAddress strong{display:block;font-size:16px;line-height:1.4;padding-right:6px;overflow:hidden}
+#surveyInfo{font-size:13px;line-height:1.35;color:#cff7eb;white-space:pre-line}
+#surveyControls{max-width:520px;display:flex;margin:0 auto 6px;gap:6px}
+#surveyControls button{flex:1;font-size:14px}
+#surveyControls #capture,#segmentView #pdfSave{background:#80edd0;color:#113e34}
+.walking #map:after,.walking .pin,.walking .cone{display:none}
+.walking .measureSummary{padding-bottom:5px}
+.walking #measurement{display:block}
+.surveyDot{background:#0576dd;border:3px solid white;box-shadow:0 1px 5px #00305288;border-radius:50%}
+#history{max-width:none;max-height:none;width:100%;height:100%;padding:0 12px 12px}
+#history[open]{display:flex;flex-direction:column;gap:5px}
+.historyChoice{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:6px}
+#archiveYear{max-width:57%;font:inherit;border:1px solid #87bdb2;background:#eff8f5;color:#103c35;border-radius:10px;padding:8px;min-height:44px}
+#compareFrame{position:relative;flex:1;min-height:130px;overflow:hidden;border-radius:12px}
+#recentMap,#archiveMap{position:absolute;inset:0}
+#archiveMap{pointer-events:none;clip-path:inset(0 50% 0 0)}
+#divider{position:absolute;top:0;bottom:0;left:50%;width:3px;background:white;box-shadow:0 0 4px #123;pointer-events:none}
+#history #swipe{width:100%;height:40px;margin:0;touch-action:none}
+#archiveInfo{font-size:12px;line-height:1.4}
+#compareTool{margin:5px 0}
+#segmentView #reportHint{font-size:12px}
+#reportSummary{white-space:pre-line}
+@media(max-height:500px){.walking #measurement{display:grid;grid-template-columns:1fr 1fr}.walking .measureActions{grid-column:1/-1}.walking #surveyControls{width:100%}}
+#recentMap{z-index:0}
+#archiveMap{z-index:1}
+#divider{z-index:2}
+#historyZoom{position:absolute;top:10px;right:10px;z-index:3;display:grid;gap:4px}
+#historyZoom button{width:44px;font-size:21px}
+#historyLoading{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;pointer-events:none;background:#103c35;color:white;border-radius:20px;padding:8px 14px;white-space:nowrap}
+.elevationPin span{position:absolute;top:50%;left:50%;transform:rotate(var(--upright,0deg)) translate(-50%,-125%);transform-origin:0 0;background:#103c35;color:white;border-radius:8px;padding:3px 7px;font-weight:bold}

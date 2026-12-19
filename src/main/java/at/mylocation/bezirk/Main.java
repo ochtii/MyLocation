@@ -8,6 +8,7 @@ import android.Manifest.permission;
 import java.util.*;
 import org.json.*;
 public class Main extends Activity implements LocationListener {
+ final Survey survey=new Survey(this);
  WebView w; LocationManager lm; Handler h=new Handler(Looper.getMainLooper());
  Location best; boolean active; long started;
  void js(String s){if(!isDestroyed())w.evaluateJavascript(s,null);}
@@ -16,7 +17,7 @@ public class Main extends Activity implements LocationListener {
  getWindow().setStatusBarColor(0xff103c35);
  lm=(LocationManager)getSystemService(LOCATION_SERVICE);
  w=new WebView(this);setContentView(w);
- WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.22 (at.mylocation.bezirk)");
+ WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.23 (at.mylocation.bezirk)");
  w.setWebChromeClient(new WebChromeClient());
  w.setWebViewClient(new WebViewClient(){
  public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
@@ -24,6 +25,7 @@ public class Main extends Activity implements LocationListener {
  return true;}});
  features=new Features(this);w.addJavascriptInterface(features,"Native");
  w.addJavascriptInterface(new Bridge(),"Device");
+ w.addJavascriptInterface(survey,"Survey");
  w.loadUrl("file:///android_asset/index.html");
  }
  public class Bridge{
@@ -145,7 +147,7 @@ public class Main extends Activity implements LocationListener {
  protected void onPause(){features.pause();super.onPause();}
  protected void onNewIntent(Intent i){super.onNewIntent(i);if("at.mylocation.UPDATE".equals(i.getAction()))js("widgetLocate()");}
  protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);features.result(request,result,data);}
- protected void onStart(){super.onStart();visible=true;}
+ protected void onStart(){super.onStart();visible=true;survey.resume();}
  void start(){
  if(!visible){live=false;js("fail('App nicht sichtbar.')");return;}
  if(checkSelfPermission(permission.ACCESS_COARSE_LOCATION)!=0){requesting=true;requestPermissions(new String[]{permission.ACCESS_FINE_LOCATION,permission.ACCESS_COARSE_LOCATION},7);return;}
@@ -162,6 +164,7 @@ public class Main extends Activity implements LocationListener {
  }else h.postDelayed(timeout,20000);
  }
  public void onRequestPermissionsResult(int code,String[] p,int[] g){
+ if(code==91){survey.resume();return;}
  if(code==84){features.photoPermission(g.length>0&&g[0]==0);return;}
  if(code!=7||!requesting)return;requesting=false;
  if(checkSelfPermission(permission.ACCESS_COARSE_LOCATION)==0)start();
@@ -183,7 +186,7 @@ public class Main extends Activity implements LocationListener {
  else if(checkSelfPermission(permission.ACCESS_FINE_LOCATION)!=0){h.removeCallbacks(timeout);h.postDelayed(timeout,2000);}
  }
  public void onProviderDisabled(String p){}public void onProviderEnabled(String p){}public void onStatusChanged(String p,int s,Bundle b){}
- protected void onStop(){visible=false;requesting=false;super.onStop();if(live){live=false;stopFix();js("endLive('Live beendet · App im Hintergrund')");}
+ protected void onStop(){survey.pause();visible=false;requesting=false;super.onStop();if(live){live=false;stopFix();js("endLive('Live beendet · App im Hintergrund')");}
  else if(active){stopFix();js("fail('Abfrage pausiert. Bitte erneut starten.')");}}
  public void onBackPressed(){w.evaluateJavascript("closeOverlay()",new ValueCallback<String>(){public void onReceiveValue(String v){if(!"true".equals(v))moveTaskToBack(true);}});}
  protected void onDestroy(){features.pool.shutdownNow();w.destroy();super.onDestroy();}

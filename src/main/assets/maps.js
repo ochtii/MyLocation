@@ -6,7 +6,7 @@ function initMaps(map){
  if([...select.options].some(o=>o.value===saved))select.value=saved;
  let current='',layers=[];
  function add(url,attribution,maxNativeZoom=19,overlay=false){
-  const layer=L.tileLayer(url,{attribution,maxZoom:19,maxNativeZoom,zIndex:overlay?2:1});
+  const layer=L.tileLayer(url,{attribution,maxZoom:22,maxNativeZoom,zIndex:overlay?2:1});
   layer.on('loading',()=>{layer.failed=false});
   layer.on('tileerror',()=>{layer.failed=true});
   layer.on('load',()=>{
