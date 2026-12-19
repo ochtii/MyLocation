@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.19 · 19.12.2026
+
+Android-VersionCode 20. Die Kameramessung bietet zusätzlich den Modus „Zwei Punkte“. A setzen, B anvisieren, Live-Abstand ablesen und mit B bestätigen. Eine Linie verbindet die Punkte im Kamerabild. Die Geometrie wurde mit simulierten Kamerapositionen geprüft. Ein Gerätetest steht aus.
+
+SHA-256 von `MyLocation-1.19.apk`
+
+```
+50fd249f6eaa565b1022848bfe53d4202b7b97df8bb60092468ae0fd537481bc
+```
+
 ## 1.18 · 19.12.2026
 
 Android-VersionCode 19. Sechs Kartenansichten mit gespeicherter Auswahl. Die optionale ARCore-Kameramessung schätzt Abstände zum Fadenkreuz zwischen 0,5 und 5 m. Der Messfilter wurde mit synthetischen Tiefenwerten geprüft. Ein Gerätetest steht aus.

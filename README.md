@@ -8,11 +8,15 @@ Unter **Werkzeuge → Karte** bleibt die ausgewählte Ansicht auf dem Gerät ges
 
 ## Entfernung mit Kamera
 
-Unter **Werkzeuge → Entfernung mit Kamera** kannst du den Abstand von der Kamera zum Ziel im Fadenkreuz schätzen. Eine laufende Live-Tour zuvor beenden. Google Play-Dienste für AR, ein Gerät mit ARCore Depth und Kamerazugriff sind erforderlich. Die Kartenfunktionen bleiben ohne Kamera nutzbar.
+Unter **Werkzeuge → Entfernung mit Kamera** kannst du mit **Zum Ziel** den Kameraabstand oder mit **Zwei Punkte** eine direkte räumliche Strecke messen. Eine laufende Live-Tour zuvor beenden. Google Play-Dienste für AR, ein Gerät mit ARCore Depth und Kamerazugriff sind erforderlich. Die Kartenfunktionen bleiben ohne Kamera nutzbar.
 
 1. Bei gutem Licht einen strukturierten Gegenstand in 0,5 bis 5 m Entfernung anvisieren. Das Gerät zunächst langsam seitlich bewegen.
 2. Fadenkreuz ruhig auf die Oberfläche richten. Die App prüft die mittleren 5 × 5 Tiefenpixel und fünf aufeinanderfolgende Messungen. Fehlende, springende und außerhalb des Bereichs liegende Werte werden ausgeblendet.
-3. **Wert halten** friert die Anzeige ein. **Weiter** misst erneut. **Zurück** beendet die Kameraansicht.
+3. Im Modus **Zum Ziel** hältst du mit **Wert halten** den aktuellen Wert fest. **Weiter** misst erneut. **Zurück** beendet die Kameraansicht.
+4. Wähle **Zwei Punkte** und bestätige den Start mit **A setzen**. Visiere dann B an. Die App zeigt die direkte Entfernung von A zum aktuellen Ziel. **B setzen** fixiert das Ergebnis. **Neu** verwirft den Startpunkt, **Neu messen** beginnt eine neue Strecke. Beide Ziele sollten beim jeweiligen Setzen 0,5 bis 5 m von der Kamera entfernt sein.
+
+Der Modus **Zwei Punkte** nutzt einen gemeinsamen AR-Anker und die Kameraposition im Raum. Bei unsicherer Orientierung pausiert die Live-Anzeige. Die fertige Länge bleibt sichtbar, auch wenn die Punkte aus dem Bild wandern.
+
 
 Der Wert kann auch bei stabiler Anzeige falsch sein, insbesondere bei Glas, Spiegeln oder Flächen ohne Struktur. Vor dem Einsatz mit bekannten Abständen prüfen. Die Kameramessung speichert keine Fotos. Hinweise zu [ARCore und Datenschutz](https://developers.google.com/ar/develop/privacy-requirements) und [unterstützten Geräten](https://developers.google.com/ar/devices).
 

@@ -19,7 +19,15 @@ import static android.opengl.GLES11Ext.GL_TEXTURE_EXTERNAL_OES;
 public final class RangeActivity extends Activity implements GLSurfaceView.Renderer {
  private GLSurfaceView preview;
  private TextView reading,hint,target;
- private Button hold;
+ private Button hold,reset,single,pair;
+ private RangeOverlay overlay;
+ private volatile boolean twoPoints;
+ private volatile int generation;
+ private volatile long request;
+ private int renderGeneration,step;
+ private Anchor origin;
+ private float[] endpoint;
+ private final float[] projection=new float[16];
  private Session session;
  private boolean asked,installing,running;
  private volatile boolean failed,frozen;
@@ -41,6 +49,15 @@ public final class RangeActivity extends Activity implements GLSurfaceView.Rende
   FrameLayout root=new FrameLayout(this);
   preview=new GLSurfaceView(this);preview.setEGLContextClientVersion(2);preview.setRenderer(this);
   root.addView(preview);
+  overlay=new RangeOverlay(this);root.addView(overlay);
+  LinearLayout modes=new LinearLayout(this);modes.setGravity(Gravity.CENTER);
+  modes.setBackgroundColor(0xec103c35);
+  single=new Button(this);single.setText("Zum Ziel");
+  pair=new Button(this);pair.setText("Zwei Punkte");
+  single.setOnClickListener(new View.OnClickListener(){public void onClick(View v){if(twoPoints)choose(false);}});
+  pair.setOnClickListener(new View.OnClickListener(){public void onClick(View v){if(!twoPoints)choose(true);}});
+  modes.addView(single);modes.addView(pair);
+  root.addView(modes,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));
   target=label("⊕",36);
   root.addView(target,new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));
   LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
@@ -51,14 +68,36 @@ public final class RangeActivity extends Activity implements GLSurfaceView.Rende
   LinearLayout actions=new LinearLayout(this);
   hold=new Button(this);hold.setText("Wert halten");hold.setEnabled(false);
   hold.setOnClickListener(new View.OnClickListener(){public void onClick(View v){
+   if(twoPoints){
+    if(step==2){choose(true);return;}
+    if(SystemClock.elapsedRealtime()-lastGood<=250){
+     hold.setEnabled(false);request=SystemClock.elapsedRealtime();
+    }
+    return;
+   }
    if(!frozen && SystemClock.elapsedRealtime()-lastGood>400)return;
    frozen=!frozen;hold.setText(frozen?"Weiter":"Wert halten");
    if(frozen){hint.setText("Gespeicherter Messwert · Kamera läuft weiter");target.setVisibility(View.INVISIBLE);}
    else{target.setVisibility(View.VISIBLE);display(0,"Ziel ruhig anvisieren");}
   }});
   Button done=new Button(this);done.setText("Zurück");done.setOnClickListener(new View.OnClickListener(){public void onClick(View v){finish();}});
-  actions.addView(hold);actions.addView(done);panel.addView(actions);
+  reset=new Button(this);reset.setText("Neu");
+  reset.setOnClickListener(new View.OnClickListener(){public void onClick(View v){choose(true);}});
+  for(Button btt:new Button[]{hold,reset,done}){
+   btt.setAllCaps(false);btt.setMinWidth(0);btt.setMinimumWidth(0);btt.setTextSize(14);
+   actions.addView(btt);
+  }
+  panel.addView(actions);choose(false);
   root.addView(panel,new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM));setContentView(root);
+ }
+ private void choose(boolean pairMode){
+  if(failed)return;
+  twoPoints=pairMode;request=0;frozen=false;generation++;
+  step=0;overlay.show(null,null,false);target.setVisibility(View.VISIBLE);
+  reset.setVisibility(View.GONE);
+  single.setText(pairMode?"Zum Ziel":"✓ Zum Ziel");pair.setText(pairMode?"✓ Zwei Punkte":"Zwei Punkte");
+  hold.setText(pairMode?"A setzen":"Wert halten");
+  display(0,pairMode?"Startpunkt A anvisieren":"Ziel anvisieren");
  }
  private void display(int mm,String status){
   if(mm>0)lastGood=SystemClock.elapsedRealtime();
@@ -67,7 +106,7 @@ public final class RangeActivity extends Activity implements GLSurfaceView.Rende
  }
  private void fail(final String message){
   failed=true;
-  runOnUiThread(new Runnable(){public void run(){target.setVisibility(View.GONE);display(0,message);}});
+  runOnUiThread(new Runnable(){public void run(){overlay.show(null,null,false);target.setVisibility(View.GONE);reset.setVisibility(View.GONE);display(0,message);}});
  }
  protected void onResume(){
   super.onResume();
@@ -93,10 +132,10 @@ public final class RangeActivity extends Activity implements GLSurfaceView.Rende
   catch(LinkageError e){fail("ARCore wird auf diesem Gerät nicht unterstützt.");}
  }
  protected void onPause(){
-  if(running){preview.onPause();session.pause();running=false;}
+  if(running){preview.onPause();request=0;session.pause();running=false;}
   super.onPause();
  }
- protected void onDestroy(){if(session!=null)session.close();super.onDestroy();}
+ protected void onDestroy(){if(session!=null){clearPoints();session.close();}super.onDestroy();}
  private static int shader(int type,String src){
   int id=glCreateShader(type);glShaderSource(id,src);glCompileShader(id);return id;
  }
@@ -129,6 +168,8 @@ public final class RangeActivity extends Activity implements GLSurfaceView.Rende
    glEnableVertexAttribArray(0);glEnableVertexAttribArray(1);
    glVertexAttribPointer(0,2,GL_FLOAT,false,0,quad);glVertexAttribPointer(1,2,GL_FLOAT,false,0,tex);
    glDrawArrays(GL_TRIANGLE_STRIP,0,4);
+   final int gen=generation;
+   if(gen!=renderGeneration){renderGeneration=gen;clearPoints();filter.reset();lastUpdate=0;}
    if(frozen){filter.reset();return;}
    long stamp=frame.getTimestamp();
    long frameNow=SystemClock.elapsedRealtime();
@@ -136,18 +177,87 @@ public final class RangeActivity extends Activity implements GLSurfaceView.Rende
    if(stamp!=lastFrame)frameTime=frameNow;
    int mm=0;String status="Handy langsam seitlich bewegen · gutes Licht hilft";
    boolean fresh=stamp>lastFrame;lastFrame=stamp;
-   if(fresh && frame.getCamera().getTrackingState()==TrackingState.TRACKING){
+   Camera camera=frame.getCamera();
+   boolean tracked=fresh && camera.getTrackingState()==TrackingState.TRACKING;
+   if(tracked && endpoint==null){
     try(Image depth=frame.acquireDepthImage16Bits()){
      mm=sample(depth,stamp);
      status=mm>0?"Abstand zum Fadenkreuz · Schätzwert":"Ziel ruhig anvisieren · 0,5 bis 5 m";
     }catch(NotYetAvailableException e){filter.reset();}
    }else filter.reset();
    long now=SystemClock.elapsedRealtime();
+   if(twoPoints){
+    updatePair(camera,tracked,mm,now,gen);
+    return;
+   }
    if(now-lastUpdate>=100){
     lastUpdate=now;final int value=mm;final String msg=status;
-    runOnUiThread(new Runnable(){public void run(){if(!frozen&&!failed)display(value,msg);}});
+    runOnUiThread(new Runnable(){public void run(){if(!frozen&&!failed&&generation==gen)display(value,msg);}});
    }
   }catch(Exception e){fail("Messung unterbrochen. Bitte Kamera erneut öffnen.");}
+ }
+ private void clearPoints(){
+  if(origin!=null)origin.detach();
+  origin=null;endpoint=null;
+ }
+ // Only the GL thread reads AR poses. Both endpoints share the same anchor
+ // so later tracking corrections move the segment without stretching it.
+ private void updatePair(Camera camera,boolean tracked,int depth,long now,final int gen){
+  long tap=request;
+  if(tap!=0)request=0;
+  boolean capture=tap!=0 && now-tap<=250;
+  if(origin!=null && origin.getTrackingState()==TrackingState.STOPPED && endpoint==null){
+   clearPoints();capture=false;depth=0;
+  }
+  boolean ready=tracked && (origin==null || origin.getTrackingState()==TrackingState.TRACKING);
+  float[] a=null,b=null;
+  int distance=endpoint==null?0:RangeGeometry.lengthMm(endpoint);
+  boolean valid=false;
+  String status="Handy langsam bewegen · Orientierung wird gesucht";
+  if(ready){
+   camera.getProjectionMatrix(projection,0,.01f,100f);
+   Pose view=camera.getDisplayOrientedPose();
+   float[] aim=depth>0?view.transformPoint(RangeGeometry.center(projection,depth)):null;
+   if(origin==null){
+    valid=aim!=null;
+    status=valid?"Startpunkt A bestätigen":"A anvisieren · ruhig halten · 0,5 bis 5 m";
+    if(capture && valid){
+     origin=session.createAnchor(Pose.makeTranslation(aim));
+     filter.reset();aim=null;valid=false;
+    }
+   }
+   if(origin!=null){
+    Pose base=origin.getPose(),inverse=view.inverse();
+    a=RangeGeometry.screen(projection,inverse.transformPoint(base.getTranslation()));
+    float[] local=endpoint!=null?endpoint:aim==null?null:base.inverse().transformPoint(aim);
+    if(local!=null){
+     distance=RangeGeometry.lengthMm(local);
+     valid=distance>0;
+     if(capture && valid && endpoint==null)endpoint=local;
+     b=RangeGeometry.screen(projection,inverse.transformPoint(base.transformPoint(local)));
+    }
+    status=valid?"A – B · Endpunkt bestätigen":"Punkt B anvisieren · ruhig halten";
+   }
+  }
+  final int phase=endpoint!=null?2:origin==null?0:1;
+  if(phase==2)status="A – B · direkte Strecke · Schätzwert";
+  if(now-lastUpdate<40 && tap==0)return;
+  lastUpdate=now;
+  final int result=distance;
+  final boolean enabled=valid;
+  final String text=status;
+  final float[] start=a,end=b;
+  runOnUiThread(new Runnable(){public void run(){
+   if(gen!=generation||failed||!twoPoints||request!=0)return;
+   step=phase;overlay.show(start,end,phase==2);
+   display(result,text);
+   if(enabled)lastGood=SystemClock.elapsedRealtime();
+   target.setVisibility(phase==2?View.INVISIBLE:View.VISIBLE);
+   target.setTextColor(enabled?0xff78ffd9:0xffffffff);
+   hold.setText(phase==0?"A setzen":phase==1?"B setzen":"Neu messen");
+   hold.setEnabled(enabled||phase==2);
+   reset.setVisibility(phase==1?View.VISIBLE:View.GONE);
+  }});
  }
  private int sample(Image image,long stamp){
   // The center of a transformed full-screen quad is halfway between opposite corners.
