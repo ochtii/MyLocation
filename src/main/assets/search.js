@@ -64,7 +64,7 @@ function resultButton(box,r){
 }
 function openHit(r){
  for(const id of ['lookup','tools'])el(id).close();
- if(!live&&!el('loc').disabled){showFix(r.lat,r.lon,null);map.setView([r.lat,r.lon],r.zoom||17,{animate:false})}
+ if(!live&&!el('loc').disabled){showFix(r.lat,r.lon,null);map.setView([r.lat,r.lon],r.zoom||17,{animate:false});if(r.parcel)parcelReportOpen();return}
  else{map.fire('dragstart');map.setView([r.lat,r.lon],r.zoom||17);L.popup().setLatLng([r.lat,r.lon]).setContent(document.createTextNode(r.name)).openOn(map)}
 }
 function renderHits(box,groups,pending){
@@ -109,13 +109,51 @@ function geocodeResult(id,rows){
  done((rows||[]).filter(r=>Number.isFinite(r[1])&&Number.isFinite(r[2])&&district(r[1],r[2])!=='–').map(([name,lat,lon,street])=>({
   name,kind:street?'Adresse':'Ort',detail:district(lat,lon).replace(/^Wien /,'Wien · '),lat,lon,zoom:street?18:15})));
 }
+// BEV search: objectType 3 Gemeinde, 4 Katastralgemeinde, 5 Grundstück, 11 Adresse, 12 Straße.
+// Parcels are found with "KG-Nummer Grundstücksnummer" (e.g. "31005 100" or "31005 .12").
+const bevCentre=g=>{
+ if(!g)return null;
+ if(g.type==='Point')return [g.coordinates[1],g.coordinates[0]];
+ const pts=(g.type==='Polygon'?g.coordinates:g.coordinates.flat()).flat();
+ if(!pts.length)return null;
+ const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+ return [(Math.min(...ys)+Math.max(...ys))/2,(Math.min(...xs)+Math.max(...xs))/2];
+};
+async function bevQuery(term){
+ const result=await jsonAt(addressURL+encodeURIComponent(term));
+ return result.data?.features||[];
+}
+function bevHit(f,kgNames){
+ const p=f.properties,c=bevCentre(f.geometry);
+ if(!c||!c.every(Number.isFinite))return null;
+ const [lat,lon]=c,type=Number(p.objectType);
+ if(type===5)return {name:'Grundstück '+p.gnr,kind:'Grundstück',detail:'KG '+(kgNames[p.kg]?kgNames[p.kg]+' ('+p.kg+')':p.kg)+(p.ez?' · EZ '+p.ez:''),lat,lon,zoom:18,parcel:true};
+ if(type===4)return {name:p.kg,kind:'Katastralgemeinde',detail:p.kg_nr+' · '+(p.bl||''),lat,lon,zoom:13};
+ if(type===3)return {name:p.pg||p.name,kind:'Gemeinde',detail:'BEV',lat,lon,zoom:13};
+ if(type===11)return {name:p.name,kind:'Adresse',detail:'BEV-Adressregister',lat,lon,zoom:18};
+ if(type===12)return {name:p.name,kind:'Straße',detail:'BEV-Adressregister',lat,lon,zoom:17};
+ return null;
+}
 async function bevAddresses(q){
- if(!/\d/.test(q)&&q.split(/\s+/).length<2)return [];
- const result=await jsonAt(addressURL+encodeURIComponent(q)+'&layers=ADR');
- return result.data.features.filter(f=>f.geometry&&Number.isFinite(f.geometry.coordinates[0])).map(f=>{
-  const [x,y]=f.geometry.coordinates;
-  return {name:f.properties.name,kind:'Adresse',detail:'BEV-Adressregister',lat:y,lon:x,zoom:18};
- });
+ const term=q.replace(/\b(kg|gst|grundst(ü|ue)ck|nr|gst-nr|gst\.-nr)\.?\b/gi,' ').replace(/\s+/g,' ').trim();
+ const kgNames={},out=[];
+ const parcel=term.match(/^(\d{4,5})\s*[-\s]\s*\.?(\d+(\/\d+)?)$/);
+ const named=!parcel&&term.match(/^(.*\D)\s+\.?(\d+(\/\d+)?)$/);
+ const plain=await bevQuery(parcel?parcel[1].padStart(5,'0')+' '+parcel[2]:term);
+ for(const f of plain)if(Number(f.properties.objectType)===4)kgNames[f.properties.kg_nr]=f.properties.kg;
+ // "KG-Name Grundstücksnummer": resolve the KG name, then ask for the parcel in each matching KG.
+ if(named){
+  const kgs=(await bevQuery(named[1].trim())).filter(f=>Number(f.properties.objectType)===4).slice(0,4);
+  for(const k of kgs)kgNames[k.properties.kg_nr]=k.properties.kg;
+  const found=await Promise.all(kgs.map(k=>bevQuery(k.properties.kg_nr+' '+named[2]).catch(()=>[])));
+  for(const list of found)for(const f of list)if(Number(f.properties.objectType)===5)out.push(f);
+ }
+ if(parcel&&!kgNames[parcel[1].padStart(5,'0')]){
+  const kg=(await bevQuery(parcel[1].padStart(5,'0')).catch(()=>[])).find(f=>Number(f.properties.objectType)===4);
+  if(kg)kgNames[kg.properties.kg_nr]=kg.properties.kg;
+ }
+ out.push(...plain);
+ return out.filter(f=>[3,4,5,11,12].includes(Number(f.properties.objectType))).map(f=>bevHit(f,kgNames)).filter(Boolean);
 }
 async function addressSearch(e){
  e.preventDefault();
@@ -128,7 +166,7 @@ async function addressSearch(e){
  el('searchAT').disabled=true;
  const safe=p=>p.catch(()=>[]);
  const tasks=[
-  safe(bevAddresses(q)).then(r=>{groups[hasNumber?0:3]=r}),
+  safe(bevAddresses(q)).then(r=>{const parcels=r.filter(x=>x.parcel);groups[0]=parcels.concat(hasNumber?r.filter(x=>!x.parcel):groups[0]);if(!hasNumber)groups[3]=r.filter(x=>!x.parcel)}),
   safe(geocode(q)).then(r=>{groups[2]=r}),
   ...(hasNumber?[]:[safe(osmPlaces(q)).then(r=>{groups[1]=r})])
  ].map(t=>t.then(()=>{if(job===searchJob)renderHits(box,groups,true)}));

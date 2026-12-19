@@ -99,29 +99,39 @@ async function floodLayerList(){
  const out=[];
  for(const layer of doc.getElementsByTagName('Layer')){
   const name=[...layer.children].find(c=>c.localName==='Name')?.textContent,title=[...layer.children].find(c=>c.localName==='Title')?.textContent||name;
-  if(name&&/HQ\s?(30|100|300)|überflut|hochwasser|flood/i.test(title+' '+name))out.push({name,title});
+  if(name)out.push({name,title});
  }
- floodLayers=out.slice(0,4);
+ // Flood areas HQ30/100/300 and the torrent and avalanche service's red and yellow hazard zones.
+ const wanted=[[/^Hochwasserueberflutungsflaechen HQ30$/,'Hochwasser HQ30 (häufig)'],[/^Hochwasserueberflutungsflaechen HQ100$/,'Hochwasser HQ100'],
+  [/^Hochwasserueberflutungsflaechen HQ300$/,'Hochwasser HQ300 (selten)'],[/^Rote Gefahrenzonen/,'Rote Gefahrenzone (WLV/BWV)'],[/^Gelbe Gefahrenzonen/,'Gelbe Gefahrenzone (WLV/BWV)']];
+ floodLayers=wanted.map(([re,title])=>{const l=out.find(o=>re.test(o.name));return l&&{name:l.name,title}}).filter(Boolean);
  return floodLayers;
 }
 function decodeImage(data){
  return new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src='data:image/png;base64,'+data});
 }
-// One transparent map per flood layer over the report image; the pixel at the parcel point says inside/outside.
+// One transparent map per flood layer; the pixel at the parcel point says inside/outside.
+// The service draws nothing closer than about 1:25 000, so the map is requested at ~9 m per pixel
+// around the report image and the matching part is scaled onto it.
 async function floodAt(lat,lon,box){
  const layers=await floodLayerList();
  if(!layers.length)return {rows:[],images:[]};
- const [s,w,n,e]=box,W=512,H=240;
+ const [s0,w0,n0,e0]=box,cLat=(s0+n0)/2,cLon=(w0+e0)/2,res=8e-5;
+ const hLat=Math.max(.008,(n0-s0)/2),hLon=Math.max(.012,(e0-w0)/2);
+ const s=cLat-hLat,n=cLat+hLat,w=cLon-hLon,e=cLon+hLon;
+ const W=Math.min(1024,Math.round(2*hLon/(res*1.5))),H=Math.min(1024,Math.round(2*hLat/res));
  const results=await Promise.all(layers.map(async l=>{
   try{
    const url=floodURL+'service=WMS&version=1.3.0&request=GetMap&format=image/png&transparent=true&styles=&crs=EPSG:4326&width='+W+'&height='+H+
     '&layers='+encodeURIComponent(l.name)+'&bbox='+[s,w,n,e].join(',');
    const img=await decodeImage(await download(url));
    const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,W,H);
-   const x=Math.round((lon-w)/(e-w)*(W-1)),y=Math.round((n-lat)/(n-s)*(H-1));
+   const px=(la,lo)=>[(lo-w)/(e-w)*W,(n-la)/(n-s)*H];
+   const [x,y]=px(lat,lon).map(Math.floor);
    let hit=false;
    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const a=ctx.getImageData(Math.max(0,Math.min(W-1,x+dx)),Math.max(0,Math.min(H-1,y+dy)),1,1).data[3];if(a>40)hit=true}
-   return {title:l.title,hit,img};
+   const [sx,sy]=px(n0,w0),[ex,ey]=px(s0,e0);
+   return {title:l.title,hit,img:{img:c,sx,sy,sw:ex-sx,sh:ey-sy}};
   }catch(e){return {title:l.title,hit:null,img:null}}
  }));
  return {rows:results,images:results.map(r=>r.img).filter(Boolean)};
@@ -162,7 +172,7 @@ async function parcelImage(lat,lon,pieces){
  const box=[se.lat,nw.lng,nw.lat,se.lng];
  const draw=(path,color,width)=>{ctx.beginPath();path.forEach((p,i)=>{const q=map.project(p,19).subtract(origin).multiplyBy(scale);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});ctx.lineJoin='round';ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke()};
  return {canvas:c,ctx,box,photo,finish(flood){
-  for(const img of flood){ctx.globalAlpha=.55;ctx.drawImage(img,0,0,w,h);ctx.globalAlpha=1}
+  for(const f of flood){ctx.globalAlpha=.55;ctx.drawImage(f.img,f.sx,f.sy,f.sw,f.sh,0,0,w,h);ctx.globalAlpha=1}
   for(const p of pieces){draw(p,'white',8);draw(p,'#e4572e',4)}
   const q=map.project([lat,lon],19).subtract(origin).multiplyBy(scale);
   ctx.beginPath();ctx.arc(q.x,q.y,9,0,Math.PI*2);ctx.fillStyle='#073f38';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='white';ctx.stroke();
