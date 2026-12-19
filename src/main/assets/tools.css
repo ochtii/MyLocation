@@ -191,3 +191,4 @@
 #roomName{width:60%;height:auto;background:transparent;color:inherit;min-width:0;flex:1 1 60%;-webkit-appearance:none;appearance:none;font:inherit;padding:6px 8px;border-radius:8px;border:1px solid #9fbdb5}
 #flatRooms{display:grid;gap:6px;margin-bottom:8px}.roomRow{justify-content:flex-start!important;text-align:left}
 label[for=roomName]{gap:10px}
+#weatherBox p{margin:2px 0;font-weight:bold;font-size:14px}

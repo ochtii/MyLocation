@@ -185,6 +185,9 @@ function field(name,value,copy=false){
  }
  return box;
 }
+function heading(text){const h=document.createElement('h3');h.textContent=text;return h}
+// Order: where am I (address, administration), the municipality, land register,
+// weather and sun, borders and neighbours, coordinates, then links.
 function locationDetails(){
  if(!point)return;
  selected=point.slice();requests.clear();
@@ -195,16 +198,29 @@ function locationDetails(){
  const hour=t=>isNaN(t)?'–':t.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
  const list=el('placeFields');list.textContent='';
  const address=document.createElement('div');address.id='detailAddress';
- list.append(address,neighborList(y,x,name),
-  field('Gemeinde · Gemeindekennzahl',city+' · '+id),
-  ...townProfile(id),
-  ...(code?localDetails(y,x,id).concat(regionalPortal(stateByDistrict[name])):[]),
+ const [court,nearest,countries]=code?localDetails(y,x,id):[];
+ const state=stateByDistrict[name];
+ const profile=townProfile(id);
+ list.append(address,
+  heading('Verwaltung'),
+  ...(state?[field('Bundesland',state)]:[]),
   field(code?.startsWith('9')?'Wien · Gemeindebezirkskennzahl':'Bezirk · Kennzahl',name+' · '+(code||'–')),
   field('Kfz-Kennzeichen',registration(code,city,plate)),
+  field('Gemeinde · Gemeindekennzahl',city+' · '+id),
+  ...(court?[court]:[]));
+ if(profile.length)list.append(heading('Gemeinde in Zahlen'),...profile);
+ if(code)list.append(el('parcelBox'));
+ list.append(heading('Wetter & Sonne'),el('weatherBox'),
   field('Sonnenaufgang / Untergang · Handyzeit',hour(sun.sunrise)+' / '+hour(sun.sunset)),
+  heading('Grenzen & Nachbarn'),
+  ...(nearest?[nearest]:[]),
+  neighborList(y,x,name),
+  ...(countries?[countries]:[]),
+  heading('Koordinaten'),
   field('Dezimalgrad',y.toFixed(6)+', '+x.toFixed(6),true),
   field('Grad, Minuten, Sekunden',dms(y,'N','S')+'\n'+dms(x,'E','W'),true),
-  field('UTM · WGS 84',utm(y,x),true));
+  field('UTM · WGS 84',utm(y,x),true),
+  ...(code?[regionalPortal(state)]:[]));
 
  set('parcelInfo','');
  el('parcelBox').hidden=!code;

@@ -80,6 +80,13 @@ function closeOverlay(){
  if(measuring){finishMeasure();return true}
  return false;
 }
+// Version from the installed package, so the info never shows a stale number.
+function showVersion(){
+ let v=null;try{v=JSON.parse(Native.version())}catch(e){}
+ if(!v||!v.name)return;
+ set('appTitle','MyLocation · '+v.name);set('infoVersion',' · Version '+v.name);
+ set('appVersion','Version '+v.name+' · Build '+v.code+(v.updated?' · installiert '+new Date(v.updated).toLocaleDateString('de-AT'):''));
+}
 function initTools(){
  const setup=(id,key,fallback,apply)=>{
   const box=el(id);box.checked=option(key,fallback);
