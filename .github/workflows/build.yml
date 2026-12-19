@@ -3,6 +3,8 @@ on:
   push:
     branches: ['claude/**']
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -34,3 +36,11 @@ jobs:
             build/outputs/apk/release/*.apk
             src/main/assets/profiles.js
           if-no-files-found: error
+      - name: APK auf Build-Zweig ablegen
+        if: github.ref_name != 'main'
+        run: |
+          mkdir /tmp/out && cp build/outputs/apk/release/*.apk /tmp/out/
+          [ -f src/main/assets/profiles.js ] && cp src/main/assets/profiles.js /tmp/out/
+          cd /tmp/out && git init -q -b build && git add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -qm "Build $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" build:refs/heads/${{ github.ref_name }}-build
