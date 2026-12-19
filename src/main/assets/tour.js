@@ -158,7 +158,10 @@ function loadGpx(xml){
     for(const r of s)L.circleMarker(r.p,{radius:5,color:'#bc4d13'}).addTo(routeLayer);
    }else L.polyline(s.map(r=>r.p),{color:'#c34c18',weight:4,dashArray:'8 5',interactive:false}).addTo(routeLayer);
   }
-  map.fitBounds(routeLayer.getBounds(),{padding:[36,36],maxZoom:17});
+  const size=map.getSize(),frame=el("map");
+  const side=Math.min(frame.clientWidth,frame.clientHeight)/Math.SQRT2;
+  const padding=size.x>frame.clientWidth?[(size.x-side)/2+16,(size.y-side)/2+16]:[36,36];
+  map.fitBounds(routeLayer.getBounds(),{padding,maxZoom:17});
   set('routeStats',count+' Punkte · '+unit(length/1000,' km',2));el('imported').hidden=false;
   el('tools').close();notice('GPX auf der Karte · orange');
  }catch(e){notice('Ungültige GPX-Datei oder mehr als 50.000 Punkte.')}

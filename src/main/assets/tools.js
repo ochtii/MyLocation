@@ -11,6 +11,7 @@ function widgetLocate(){
 function instrument(angle,air){
  if(Number.isFinite(air))pressure=air;
  if(Number.isFinite(angle))azimuth=angle;
+ if(Number.isFinite(angle))updateRotation();
  if(el("compassView").open && Number.isFinite(angle))drawCompass();
  set('pressureText',unit(pressure,' hPa'));
  set('angle',unit(azimuth,'°',0));
@@ -117,7 +118,7 @@ function initTools(){
  });
  const ctrl=L.control({position:'topright'});
  ctrl.onAdd=()=>{
-  const b=el('bearingBtn');L.DomEvent.disableClickPropagation(b);return b;
+  const b=el('orientationControls');L.DomEvent.disableClickPropagation(b);return b;
  };
  ctrl.addTo(map);
  for(const d of document.querySelectorAll('dialog')){
@@ -165,4 +166,74 @@ function drawCompass(){
   ctx.fillStyle=accent;ctx.fill();
  }
  ctx.restore();
+}
+
+// Keep controls outside the rotating scene. Leaflet still projects north-up.
+let updateRotation=()=>{};
+function initRotation(map){
+ const frame=el('map'),surface=map.getContainer(),pane=map.getPane('mapPane');
+ frame.append(map.getContainer().querySelector('.leaflet-control-container'));
+ const scene=document.createElement('div');
+ scene.style.cssText='position:absolute;left:0;top:0;width:0;height:0';
+ pane.before(scene);scene.append(pane);
+ const button=el('rotateMap');
+ let enabled=option('rotateMap',false),degrees=0,expanded=false,frameId=0;
+ const fingers=new Set();
+ function resize(){
+  // A square covering the diagonal keeps tiles and vector layers in all corners.
+  const w=frame.clientWidth,h=frame.clientHeight,d=Math.ceil(Math.hypot(w,h));
+  const x=expanded?Math.ceil((d-w)/2):0,y=expanded?Math.ceil((d-h)/2):0;
+  surface.style.inset=(-y)+'px '+(-x)+'px';
+  scene.style.transformOrigin=(w/2+x)+'px '+(h/2+y)+'px';
+  map.invalidateSize({animate:false,pan:true});
+ }
+ function tick(){
+  frameId=0;
+  if(fingers.size)return;
+  const active=enabled && Number.isFinite(azimuth);
+  if(active!==expanded){expanded=active;paintMode();resize()}
+  const delta=((azimuth-degrees+540)%360)-180;
+  if(!active)degrees=0;
+  else if(Math.abs(delta)<0.2)degrees=azimuth;
+  else{
+   degrees=(degrees+delta*0.4+360)%360;
+   frameId=requestAnimationFrame(tick);
+  }
+  scene.style.transform='rotate('+(-degrees)+'deg)';
+  surface.style.setProperty('--upright',degrees+'deg');
+ }
+ updateRotation=()=>{if(!frameId&&(enabled||expanded))frameId=requestAnimationFrame(tick)};
+ function paintMode(){
+  button.setAttribute('aria-pressed',String(enabled));
+  set('orientationLabel',enabled?(Number.isFinite(azimuth)?'Auto':'Warte…'):'Nord');
+ }
+ paintMode();
+ button.onclick=()=>{
+  enabled=!enabled;
+  if(window.Native)Native.save('rotateMap',enabled);
+  paintMode();updateRotation();
+  notice(!enabled?'Norden ist oben.':Number.isFinite(azimuth)?'Karte dreht sich mit deiner Blickrichtung.':'Warte auf Kompassdaten. Bis dahin bleibt Norden oben.');
+ };
+ surface.addEventListener('pointerdown',e=>fingers.add(e.pointerId),true);
+ for(const name of ['pointerup','pointercancel'])window.addEventListener(name,e=>{
+  if(fingers.delete(e.pointerId))updateRotation();
+ },true);
+ window.addEventListener('blur',()=>{fingers.clear();updateRotation()});
+ // Invert the visual rotation for taps, pinch gestures and drag vectors.
+ function inverse(v){
+  const a=degrees*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+  return L.point(c*v.x-s*v.y,s*v.x+c*v.y);
+ }
+ const original=map.mouseEventToContainerPoint.bind(map);
+ map.mouseEventToContainerPoint=e=>{
+  const p=original(e),center=map.getSize().divideBy(2);
+  return degrees?center.add(inverse(p.subtract(center))):p;
+ };
+ const drag=map.dragging._draggable;
+ drag.on('predrag',()=>{
+  if(degrees)drag._newPos=drag._startPos.add(inverse(drag._newPos.subtract(drag._startPos)));
+ });
+ if(window.ResizeObserver)new ResizeObserver(resize).observe(frame);
+ window.addEventListener('resize',resize);
+ updateRotation();
 }

@@ -70,3 +70,11 @@
 #cardinal{font-size:15px;font-weight:bold;color:#00735d}
 .night #cardinal{color:#8ce4c7}
 #compassHint{text-align:center;margin:10px auto 0;max-width:290px}
+#map{position:relative;overflow:hidden}
+#surface{position:absolute;inset:0;background:transparent}
+#orientationControls{display:grid;gap:7px;justify-items:center}
+#orientationControls button{width:46px;min-height:46px}
+#rotateMap{background:white;border-radius:12px;box-shadow:0 2px 6px #0003;font-size:11px;display:grid;gap:1px;place-items:center;padding:5px 2px;color:#075d50}
+.night #rotateMap{background:#14282a;color:#ecf9f5}
+#rotateMap[aria-pressed=true]{background:#006854;color:white;box-shadow:0 0 0 2px white,0 2px 6px #0003}
+@media(max-height:650px){#orientationControls{display:flex;flex-direction:row-reverse}}

@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.15 · 19.12.2026
+
+Android-VersionCode 16. Die separate Kartentaste beim Kompass wechselt zwischen Nord und Auto. Im Automatikmodus dreht sich die Karte mit der Blickrichtung. Die Auswahl bleibt nach einem Neustart erhalten.
+
+SHA-256 von `MyLocation-1.15.apk`
+
+```
+3cba9f63af9964330936e3a134cbbf7a068203d591374c377df55d3af931eb38
+```
+
 ## 1.14 · 19.12.2026
 
 Android-VersionCode 15. Das Kompasssymbol öffnet eine eigene Kompassrose mit Gradzahl und Himmelsrichtung. Das Menü oben rechts öffnet die Werkzeuge.

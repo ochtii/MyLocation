@@ -14,6 +14,8 @@ Das Menü oben rechts öffnet die Werkzeuge. Nach der Standortabfrage oder dem A
 
 Das Kompasssymbol auf der Karte öffnet eine eigene Kompassrose. Die feste Spitze oben zeigt in Blickrichtung. Gradzahl und Himmelsrichtung folgen der Drehung des Geräts. Halte das Handy flach. Die Kartenansicht und eine laufende Messung bleiben erhalten.
 
+Tippe direkt beim Kompass auf die separate Kartentaste **Nord**, um auf **Auto** umzuschalten. Dann zeigt die Oberkante der Karte in Blickrichtung. Beim Verschieben und Zoomen pausiert die Drehung. Ohne Sensordaten oder bei ausgeschalteter Option bleibt Norden oben. Die Einstellung wird gespeichert.
+
 | Funktion | Bedienung |
 | --- | --- |
 | Grenzabstand | **Details** zeigt die geschätzte Luftlinie zur nächsten Kante des Bezirks in Metern. In Wien zählt die Gemeindebezirksgrenze. |
