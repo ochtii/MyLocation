@@ -194,3 +194,11 @@ label[for=roomName]{gap:10px}
 #weatherBox p{margin:2px 0;font-weight:bold;font-size:14px}
 .searchHit{display:grid!important;gap:2px}.searchHit small{font-weight:normal;opacity:.75}.searchPending{opacity:.7;margin:4px 0}
 #parcelRows>div{border-top:1px solid #809f962f;padding:9px 0;white-space:pre-line}#parcelRows small{display:block}#parcelPhoto{width:100%;display:block;margin:0 auto 8px}
+#replayView{width:min(96%,720px);max-height:96vh;padding:8px 14px 14px}
+#replayView .title{display:flex;align-items:center;justify-content:space-between;padding:4px 0 8px}#replayView .title h2{margin:0}#replayView .title button{width:44px;font-size:22px}
+#replayStage{position:relative;width:100%;height:min(62vh,520px);border-radius:14px;overflow:hidden;background:#c7dbe9}
+#replayGl,#replayHud{position:absolute;inset:0;width:100%;height:100%;display:block}
+#replayHud{touch-action:none}
+#replaySlider{width:100%;margin:10px 0 4px}
+.replayBar{display:flex;gap:8px}.replayBar button{flex:1;margin:0}
+#replayView .fine{font-size:12px;opacity:.75;margin:4px 0 0}

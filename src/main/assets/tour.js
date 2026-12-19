@@ -125,7 +125,7 @@ function updateTour(force=false){
  set('distance',unit(km,' km',2));set('average',total?unit(km*3600/total,' km/h'):'–');
  set('maximum',unit(peak,' km/h'));set('elevation',unit(live?currentHeight:tail.length?tail[tail.length-1].elev:null,' m'));
  set('barometer',unit(pressure,' hPa'));set('direction',unit(azimuth,'°',0));
- profile(trip);el('saveTrip').disabled=!trip.length;
+ profile(trip);el('saveTrip').disabled=!trip.length;el('replayTrip').disabled=trip.flat().length<2&&!imported.length;
  dynamicsTiles();
 }
 function exportGpx(){
@@ -148,7 +148,7 @@ function loadGpx(xml){
     const p=['lat','lon'].map(k=>parseFloat(n.getAttribute(k)));
     if(!p.every(Number.isFinite)||Math.abs(p[0])>90||Math.abs(p[1])>180||++count>50000)throw Error();
     if(prev&&g.localName!=='gpx')length+=map.distance(prev,p);prev=p;
-    return {p,elev:parseFloat(nodes(n,'ele')[0]?.textContent)};
+    return {p,elev:parseFloat(nodes(n,'ele')[0]?.textContent),t:Date.parse(nodes(n,'time')[0]?.textContent)};
    });
   }).filter(s=>s.length);
   if(!count || (groups[0]===doc.documentElement && count>2000))throw Error();
