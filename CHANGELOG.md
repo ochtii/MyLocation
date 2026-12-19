@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.2 · 19.12.2026
+
+Android-VersionCode 3. Das Infofeld lässt sich per Wischgeste oder Antippen des Griffs ausblenden und wieder öffnen. Im Vollbild verschwindet auch die Titelleiste.
+
+SHA-256 von `MyLocation-1.2.apk`
+
+```
+8f38f60bee17f4df525b24914c7c0bf0cc6c13148929091de8df952b9df9a85b
+```
+
 ## 1.1 · 19.12.2026
 
 Android-VersionCode 2. Die Karte zeigt Bezirksgrenzen und fünf Flächenfarben, inklusive der 23 Wiener Gemeindebezirke. Beide Schalter funktionieren unabhängig und behalten ihre Einstellung.

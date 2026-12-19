@@ -29,26 +29,50 @@ dialog{border:none;border-radius:22px;padding:24px;width:min(90%,420px);color:in
 .district-controls button[aria-pressed=false]:before{filter:grayscale(1)}
 #offline{position:absolute;top:63px;left:10px;z-index:700;background:white;padding:8px;font-size:12px;border-radius:10px}
 @media(min-width:760px){main{position:absolute;left:20px;bottom:40px;width:365px;border-radius:24px;box-shadow:0 6px 24px #1234}}
+
+body{overflow:hidden;overscroll-behavior:none}
+main{padding:0;flex:none;transform:translateY(var(--slide,0px));user-select:none;touch-action:none}
+#details{padding:0 20px 18px;max-height:calc(100vh - 285px);overflow-y:auto;overscroll-behavior:contain}
+#grip{height:40px;min-height:40px;width:100%;background:transparent;touch-action:none}
+#grip span{width:48px;height:5px;border-radius:10px;background:#819b96}
+.fullmap header{display:none}
+.fullmap main{position:fixed;left:calc(50% - 46px);bottom:8px;width:92px;margin:0;border-radius:24px;box-shadow:0 2px 12px #163a3650;z-index:1100}
+.fullmap #grip{min-height:44px}
+.fullmap #grip span{background:#00775e}
+.fullmap .leaflet-bottom{bottom:0}
+@media(min-width:760px),(max-height:500px){
+ body:not(.fullmap) main{position:absolute;left:10px;bottom:15px;width:min(365px,43vw);border-radius:24px;z-index:1050}
+ #details{max-height:calc(100vh - 134px)}
+ body:not(.fullmap) .leaflet-top.leaflet-left{left:auto;right:60px}
+ body:not(.fullmap) .district-controls button{padding:0 6px}
+}
+@media(max-height:650px){
+ #details{touch-action:pan-y;padding:0 14px 12px}
+ main{touch-action:pan-y}
+ .grid{margin:10px 0}
+ h1{font-size:20px;margin-top:6px}
+}
 </style>
 <header><svg viewBox="0 0 24 24"><path d="M20 10Q20 15 12 22Q4 15 4 10A8 8 0 1 1 20 10Z"/><circle cx="12" cy="10" r="3"/></svg>MyLocation<button aria-label="Info" onclick="document.querySelector('dialog').showModal()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-4v.3"/></svg></button></header>
 <div id="map"><span id="offline" hidden>Karte nicht verfügbar</span></div>
-<main><div id="status" role="status">Österreich · Übersicht</div>
+<main><button type="button" id="grip" aria-label="Vollbildkarte anzeigen" aria-expanded="true" aria-controls="details"><span></span></button><div id="details"><div id="status" role="status">Österreich · Übersicht</div>
 <h1 id="street">Wo bin ich?</h1><div id="city">Standort ermitteln oder auf die Karte tippen.</div>
 <div class="grid"><div><small>Politischer Bezirk</small><b id="district">–</b></div><div><small>PLZ</small><b id="zip">–</b></div></div>
 <div id="coords" hidden></div>
 <div class="row"><button id="loc" onclick="locate()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg><span id="label">Standort ermitteln</span></button>
-<button id="copy" disabled aria-label="Standort kopieren" onclick="copyPoint()"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4Q15 2 13 2H5Q2 2 2 5V13Q2 15 5 15"/></svg></button></div></main>
-<dialog><strong>MyLocation · 1.1</strong><p>Beim Antippen von „Standort ermitteln“ fragt die App deine Position einmalig ab. Für Hausnummern den genauen Standort erlauben. Die Adresse kann zum nächstgelegenen Gebäude gehören.</p>
+<button id="copy" disabled aria-label="Standort kopieren" onclick="copyPoint()"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4Q15 2 13 2H5Q2 2 2 5V13Q2 15 5 15"/></svg></button></div></div></main>
+<dialog><strong>MyLocation · 1.2</strong><p>Ziehe das Infofeld nach unten für die Vollbildkarte. Ziehe den Griff hoch oder tippe ihn an, um das Feld wieder einzublenden.</p><p>Beim Antippen von „Standort ermitteln“ fragt die App deine Position einmalig ab. Für Hausnummern den genauen Standort erlauben. Die Adresse kann zum nächstgelegenen Gebäude gehören.</p>
 <p>Der Android-Adressdienst kann Koordinaten online verarbeiten. OpenStreetMap erhält den angezeigten Kartenausschnitt und deine IP-Adresse. Die App speichert keinen Standortverlauf.</p>
 <p>„Grenzen“ und „Farben“ lassen sich einzeln umschalten. Die Einstellung bleibt gespeichert. Bezirke werden lokal bestimmt. Grenzen vereinfacht, Stand 2021, Abweichungen möglich. Wien wird mit Gemeindebezirk angezeigt.</p>
 <p>Geodaten © Statistik Austria und <a href="https://github.com/ginseng666/GeoJSON-TopoJSON-Austria">Flooh Perlot</a>, gerundet, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Karte © OpenStreetMap-Mitwirkende, Leaflet.</p><button onclick="this.parentNode.close()">Schließen</button></dialog>
-<script src="leaflet.js"></script><script src="at.js"></script><script src="colors.js"></script><script src="districts.js"></script><script>
+<script src="leaflet.js"></script><script src="at.js"></script><script src="colors.js"></script><script src="sheet.js"></script><script src="districts.js"></script><script>
 const el=id=>document.getElementById(id),set=(id,t)=>el(id).textContent=t;
 const map=L.map('map',{zoomControl:false,attributionControl:false}).fitBounds([[46.35,9.5],[49.05,17.2]],{padding:[10,10]});
 L.control.zoom({position:'topright'}).addTo(map);
 L.control.attribution({prefix:false}).addTo(map);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).on('tileerror',()=>el('offline').hidden=false).on('tileload',()=>el('offline').hidden=true).addTo(map);
 const districtLayer=addDistricts(map);
+setupSheet(map);
 if(window.ResizeObserver)new ResizeObserver(()=>map.invalidateSize({pan:true})).observe(el("map"));
 function inside(x,y,r){
  let hit=false;

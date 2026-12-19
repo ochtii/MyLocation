@@ -8,6 +8,10 @@ MyLocation zeigt dir auf Android, in welchem politischen Bezirk Österreichs du 
 2. Lies Straße, Hausnummer, PLZ, Ort und Bezirk unter der Karte ab. In Wien erscheint zusätzlich der Gemeindebezirk.
 3. Mit dem Kopiersymbol übernimmst du die Angaben samt Koordinaten und Kartenlink in die Zwischenablage. **Standort aktualisieren** setzt den Marker zurück auf deine aktuelle Position.
 
+## Vollbildkarte
+
+Ziehe den Griff am oberen Rand des Infofelds nach unten. Die Karte füllt dann den Bildschirm. Ziehe den Griff unten wieder nach oben oder tippe ihn an. Marker, Zoom und Bezirkseinstellungen bleiben beim Umschalten erhalten.
+
 ## Bezirke auf der Karte
 
 Oben links lassen sich **Grenzen** und **Farben** getrennt ein- und ausschalten. Beide sind beim ersten Start aktiv. Die App merkt sich die Auswahl auf dem Gerät. In Wien zeigt die Karte alle 23 Gemeindebezirke. Die Flächen sind halbtransparent und benachbarte Bezirke haben unterschiedliche Farben.
