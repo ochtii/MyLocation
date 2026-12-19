@@ -1,5 +1,5 @@
 <!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src https://tile.openstreetmap.org data:; style-src 'self' file: 'unsafe-inline'; script-src 'self' file: 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src https://tile.openstreetmap.org https://maps.wien.gv.at https://gibs.earthdata.nasa.gov data:; style-src 'self' file: 'unsafe-inline'; script-src 'self' file: 'unsafe-inline'">
 <link rel="stylesheet" href="leaflet.css">
 <style>
 *{box-sizing:border-box}body{margin:0;color:#122f2d;font:16px Arial,sans-serif;display:flex;flex-direction:column;height:100vh;background:white}
@@ -100,10 +100,10 @@ main{padding:0;flex:none;transform:translateY(var(--slide,0px));user-select:none
 <div class="row coordinates" id="coordinateRow" hidden><div id="coords"></div><button class="copy" id="copyCoords" aria-label="Koordinaten kopieren" onclick="copyValue(this,el('coords').textContent)"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="normal"><rect x="8" y="8" width="13" height="14" rx="2.5"/><path d="M15 5a2.5 2.5 0 0 0-2.5-2.5h-7A2.5 2.5 0 0 0 3 5v8a2.5 2.5 0 0 0 2.5 2.5"/></g><path class="success" d="M4 13l5 5L20 6"/></svg><span class="normal">Kopieren</span><span class="success">Kopiert</span></button></div>
 <div class="row"><button id="centerLive" hidden onclick="centerLive()">Zentrieren</button><button id="loc" onclick="locate()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg><span id="label">Standort ermitteln</span></button>
 <button id="share" disabled onclick="sharePoint()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Teilen</button></div></div></main>
-<dialog><strong>MyLocation · 1.17</strong><p>Ziehe das Infofeld nach unten für die Vollbildkarte. Ziehe den Griff hoch oder tippe ihn an, um das Feld wieder einzublenden.</p><p>Beim Antippen von „Standort ermitteln“ fragt die App deine Position einmalig ab. Für Hausnummern den genauen Standort erlauben. Die Adresse kann zum nächstgelegenen Gebäude gehören.</p>
-<p>„Live“ aktualisiert die Position im Vordergrund. Tippe auf die Messwerte für GPS-Details. Verschiebe die Karte zum freien Erkunden. „Zentrieren“ folgt wieder deiner Position. „Stopp“ oder ein App-Wechsel beendet die Messung. Teilen übermittelt eine Momentaufnahme.</p><p>Der Android-Adressdienst kann Koordinaten online verarbeiten. OpenStreetMap erhält den angezeigten Kartenausschnitt und deine IP-Adresse. Live-Touren bleiben bis zur nächsten Tour oder dem Beenden der App im Arbeitsspeicher. GPX-Exporte und Standortfotos können genaue Koordinaten enthalten. Das Widget speichert den letzten Bezirk mit Uhrzeit. Für die Aktualisierung antippen.</p>
+<dialog><strong>MyLocation · 1.18</strong><p>Ziehe das Infofeld nach unten für die Vollbildkarte. Ziehe den Griff hoch oder tippe ihn an, um das Feld wieder einzublenden.</p><p>Beim Antippen von „Standort ermitteln“ fragt die App deine Position einmalig ab. Für Hausnummern den genauen Standort erlauben. Die Adresse kann zum nächstgelegenen Gebäude gehören.</p>
+<p>„Live“ aktualisiert die Position im Vordergrund. Tippe auf die Messwerte für GPS-Details. Verschiebe die Karte zum freien Erkunden. „Zentrieren“ folgt wieder deiner Position. „Stopp“ oder ein App-Wechsel beendet die Messung. Teilen übermittelt eine Momentaufnahme.</p><p>Der Android-Adressdienst kann Koordinaten online verarbeiten. Je nach Ansicht erhält OpenStreetMap, basemap.at oder NASA GIBS den angezeigten Kartenausschnitt und deine IP-Adresse. Live-Touren bleiben bis zur nächsten Tour oder dem Beenden der App im Arbeitsspeicher. GPX-Exporte und Standortfotos können genaue Koordinaten enthalten. Das Widget speichert den letzten Bezirk mit Uhrzeit. Für die Aktualisierung antippen.</p>
 <p>Wetter auf Anfrage © Open-Meteo (CC BY 4.0), Kataster © BEV. Der Grenzabstand ist eine Schätzung, kein Vermessungsergebnis. Weitere Bibliotheken siehe NOTICE.txt. Homescreen-Widget über die Widget-Auswahl von Android hinzufügen. Es zeigt die letzte Messung mit Zeitpunkt.</p><p>Ab Zoomstufe 13 stehen die Bezirksnamen beidseits der Grenze, wenn genug Platz ist. „Grenzen“ und „Farben“ lassen sich einzeln umschalten. Die Einstellung bleibt gespeichert. Bezirke werden lokal bestimmt. Grenzen vereinfacht, Stand 2021, Abweichungen möglich. Wien wird mit Gemeindebezirk angezeigt.</p>
-<p>Geodaten © Statistik Austria und <a href="https://github.com/ginseng666/GeoJSON-TopoJSON-Austria">Flooh Perlot</a>, gerundet, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Karte © OpenStreetMap-Mitwirkende, Leaflet.</p><button onclick="this.parentNode.close()">Schließen</button></dialog>
+<p>Geodaten © Statistik Austria und <a href="https://github.com/ginseng666/GeoJSON-TopoJSON-Austria">Flooh Perlot</a>, gerundet, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Karten © OpenStreetMap-Mitwirkende, basemap.at, NASA GIBS Blue Marble. Darstellung mit Leaflet.</p><button onclick="this.parentNode.close()">Schließen</button></dialog>
 <dialog id="gps">
 <div class="row"><h2>GPS-Details</h2><button aria-label="Schließen" onclick="el('gps').close()">×</button></div>
 <div id="gpsStatus"></div><div id="sourceHint" style="color:#456560;font-size:13px;margin:6px 0"></div>
@@ -132,11 +132,27 @@ Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <div class="title"><h2 id="compassTitle">Kompass</h2><button aria-label="Schließen" onclick="el('compassView').close()">×</button></div>
 <div class="rose"><canvas id="rose" width="640" height="640" aria-hidden="true"></canvas><div><strong id="degrees">–</strong><span id="cardinal"></span></div></div>
 <p id="compassHint"></p></dialog>
+<dialog class="extra" id="rangeInfo">
+<div class="title"><h2>Kameramessung</h2><button aria-label="Schließen" onclick="this.closest('dialog').close()">×</button></div>
+<p>Richte das Fadenkreuz auf eine gut beleuchtete Oberfläche und bewege das Handy langsam seitlich. Gemessen wird von der Kamera zum Ziel. Ideal sind 0,5 bis 5 m. Glas, Spiegel und glatte Wände können falsche Werte liefern.</p>
+<p>Die Messung ist eine Schätzung. MyLocation speichert keine Kamerabilder. Diese Funktion verwendet <a href="https://play.google.com/store/apps/details?id=com.google.ar.core">Google Play-Dienste für AR</a> gemäß der <a href="https://policies.google.com/privacy">Datenschutzerklärung von Google</a>.</p>
+<p id="rangeWarning" hidden>Beende zuerst die Live-Tour.</p>
+<button id="startRange" onclick="this.closest('dialog').close();Native.range()">Kamera starten</button></dialog>
 <dialog id="tools" class="extra">
 <div class="title"><h2>Werkzeuge</h2><button aria-label="Schließen" onclick="this.closest('dialog').close()">×</button></div>
+<label for="mapStyle"><strong>Karte</strong><select id="mapStyle">
+<option value="osm">Standard · OpenStreetMap</option>
+<option value="sat">Satellit / Luftbild</option>
+<option value="hybrid">Hybrid · Bild und Straßen</option>
+<option value="terrain">Gelände · Relief</option>
+<option value="austria">Österreich · Straßen</option>
+<option value="gray">Österreich · Grau</option>
+</select></label>
+<p id="mapHint" hidden></p>
 <h3>Messen</h3>
 <div class="pair"><button id="lengthTool" onclick="el('tools').close();beginMeasure()">Strecke messen</button>
 <button id="areaTool" onclick="el('tools').close();beginMeasure(true)">Fläche messen</button></div>
+<button id="rangeTool" onclick="el('rangeInfo').showModal()">Entfernung mit Kamera</button>
 <h3>Standort</h3>
 <div class="pair"><button id="openPlace" onclick="locationDetails()">Ortsdetails</button>
 <button id="showQR" onclick="showQR()">QR-Code</button><button id="takePhoto" onclick="shoot()">Standortfoto</button></div>
@@ -172,12 +188,12 @@ Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <button id="saveTrip" onclick="exportGpx()">GPX speichern</button>
 <p>Die Tour bleibt nur im Arbeitsspeicher. Vor dem Schließen oder einer neuen Tour exportieren. Nur Messungen mit höchstens 60 m gemeldeter Ungenauigkeit werden übernommen. Die Dateiauswahl beendet die Live-Messung.</p></dialog>
 <script>let townData=""</script><script src="towns0.js"></script><script src="towns1.js"></script><script src="towns2.js"></script>
-<script src="geo-lib.js"></script><script src="codes.js"></script><script src="places.js"></script><script src="tour.js"></script><script src="measure.js"></script><script src="tools.js"></script><script src="live.js"></script><script src="leaflet.js"></script><script src="at.js"></script><script src="states.js"></script><script src="colors.js"></script><script src="sheet.js"></script><script src="borders.js"></script><script src="districts.js"></script><script>
+<script src="geo-lib.js"></script><script src="codes.js"></script><script src="places.js"></script><script src="tour.js"></script><script src="maps.js"></script><script src="measure.js"></script><script src="tools.js"></script><script src="live.js"></script><script src="leaflet.js"></script><script src="at.js"></script><script src="states.js"></script><script src="colors.js"></script><script src="sheet.js"></script><script src="borders.js"></script><script src="districts.js"></script><script>
 const el=id=>document.getElementById(id),set=(id,t)=>el(id).textContent=t;
 const map=L.map('surface',{zoomControl:false,attributionControl:false}).fitBounds([[46.35,9.5],[49.05,17.2]],{padding:[10,10]});
 L.control.zoom({position:'topright'}).addTo(map);
 L.control.attribution({prefix:false}).addTo(map);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).on('tileerror',()=>el('offline').hidden=false).on('tileload',()=>el('offline').hidden=true).addTo(map);
+initMaps(map);
 const districtLayer=addDistricts(map);
 setupSheet(map);
 initRotation(map);

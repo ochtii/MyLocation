@@ -33,7 +33,7 @@
 .night .grid div,.night .tiles>div,.night #readings div,.night button:not(#loc,#startLive,#metrics,#stopLive),.night #gps tr.used{background:#244041;color:#adf2dc}
 .night .extra p,.night small,.night #city,.night #coords,.night #sourceHint,.night #quality,.night #status,.night #gpsStatus,.night #satCount,.night a{color:#b4d5d0!important}
 .night #map{background:#243236}
-.night .leaflet-tile-pane{filter:invert(.94) hue-rotate(170deg) brightness(.83)}
+.night #map:not(.imagery) .leaflet-tile-pane{filter:invert(.94) hue-rotate(170deg) brightness(.83)}
 .night .leaflet-control-attribution,.night .leaflet-control-zoom a{background:#152526}
 .night #grip:not(#loc){background:transparent}
 .night #placeBtn:not(#loc){background:transparent}
@@ -94,3 +94,8 @@
 .night .measureLabel span{background:#43261e;color:#ffe1ce}
 @media(max-width:350px){.measureActions button{font-size:13px;padding:0 4px}}
 @media(max-height:460px){#measurement{display:flex;align-items:center;gap:10px}.measureSummary{padding:0}.measureActions{flex:1}#measureText{font-size:14px}}
+#mapStyle{max-width:76%;border:1px solid #80b4aa;border-radius:12px;padding:8px;min-height:44px;background:#eef5f3;color:#075d50;font:bold 14px Arial}
+.night #mapStyle{background:#244041;color:#adf2dc}
+#rangeTool{margin-top:7px}
+#startRange{background:#006854;color:white}
+#mapHint{margin:0 0 6px}

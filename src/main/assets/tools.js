@@ -38,6 +38,7 @@ function refreshExtras(isDevice){
  }
 }
 function openTools(){
+ el("startRange").disabled=live;el("rangeWarning").hidden=!live;
  if(measuring)finishMeasure();
  for(const id of ['showQR','takePhoto','openPlace'])el(id).disabled=!point || (live&&!fix);
  el('loadTrack').disabled=live;

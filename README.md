@@ -2,6 +2,20 @@
 
 MyLocation zeigt dir auf Android, in welchem politischen Bezirk Österreichs du gerade bist. Auf der Karte kannst du auch einen anderen Ort antippen. Der Marker zeigt dann den gewählten Punkt.
 
+## Kartenansicht
+
+Unter **Werkzeuge → Karte** bleibt die ausgewählte Ansicht auf dem Gerät gespeichert. Standard ist OpenStreetMap. Satellit und Hybrid zeigen bis Zoomstufe 8 das NASA-Mosaik Blue Marble, ab Stufe 9 in Österreich ein Luftbild von basemap.at. Hybrid ergänzt Straßennamen und Hausnummern. Gelände zeigt ein schattiertes Relief mit Straßen. Daneben stehen die österreichische Straßenkarte und eine graue Ansicht zur Wahl. Außerhalb Österreichs fällt die Detailansicht auf OpenStreetMap zurück. Die Bilder sind keine Live-Aufnahmen.
+
+## Entfernung mit Kamera
+
+Unter **Werkzeuge → Entfernung mit Kamera** kannst du den Abstand von der Kamera zum Ziel im Fadenkreuz schätzen. Eine laufende Live-Tour zuvor beenden. Google Play-Dienste für AR, ein Gerät mit ARCore Depth und Kamerazugriff sind erforderlich. Die Kartenfunktionen bleiben ohne Kamera nutzbar.
+
+1. Bei gutem Licht einen strukturierten Gegenstand in 0,5 bis 5 m Entfernung anvisieren. Das Gerät zunächst langsam seitlich bewegen.
+2. Fadenkreuz ruhig auf die Oberfläche richten. Die App prüft die mittleren 5 × 5 Tiefenpixel und fünf aufeinanderfolgende Messungen. Fehlende, springende und außerhalb des Bereichs liegende Werte werden ausgeblendet.
+3. **Wert halten** friert die Anzeige ein. **Weiter** misst erneut. **Zurück** beendet die Kameraansicht.
+
+Der Wert kann auch bei stabiler Anzeige falsch sein, insbesondere bei Glas, Spiegeln oder Flächen ohne Struktur. Vor dem Einsatz mit bekannten Abständen prüfen. Die Kameramessung speichert keine Fotos. Hinweise zu [ARCore und Datenschutz](https://developers.google.com/ar/develop/privacy-requirements) und [unterstützten Geräten](https://developers.google.com/ar/devices).
+
 ## Bedienung
 
 1. Tippe auf **Standort ermitteln** und erlaube den Standortzugriff. Für eine möglichst genaue Adresse wähle den genauen Standort. Während der Suche pulsiert ein Punkt auf der Karte und im Button dreht sich ein Ladekreis. Sobald die Position vorliegt, zoomt die Karte zum Marker. Bei aktivierter Bewegungsreduktion wechselt die Ansicht direkt.
@@ -80,7 +94,7 @@ Bei Änderungen der Bezirksdaten erzeugt `python3 scripts/colors.py` die Farbzuo
 
 Die App fragt den Standort auf Wunsch einmalig oder im Live-Modus fortlaufend ab und hält die Live-Tour bis zum Beenden des Prozesses oder einer neuen Tour im Arbeitsspeicher. Ein eingerichtetes Widget speichert den letzten Bezirk samt Messzeit. Fotos, GPX-Dateien und QR-Codes enthalten Standortdaten. Temporäre Bilddateien im App-Cache werden bei einem App-Start nach 24 Stunden entfernt. Der Kreis um den Marker zeigt die geschätzte Genauigkeit. Die Bezirksberechnung läuft lokal mit vereinfachten Grenzen von 2021. An Bezirksgrenzen und nach Gebietsänderungen kann das Ergebnis abweichen.
 
-Die Karte benötigt Internet. OpenStreetMap erhält den Kartenausschnitt und die IP-Adresse. Der Android-Geocoder kann die Koordinaten online verarbeiten. Je nach Gerät und Empfang kann eine Adresse fehlen oder zum nächstgelegenen Gebäude gehören.
+Die Karte benötigt Internet. Je nach Ansicht erhält OpenStreetMap, NASA GIBS oder basemap.at den Kartenausschnitt und die IP-Adresse. Der Android-Geocoder kann die Koordinaten online verarbeiten. Je nach Gerät und Empfang kann eine Adresse fehlen oder zum nächstgelegenen Gebäude gehören.
 
 ## Android-Build
 
@@ -109,6 +123,10 @@ Das Skript prüft Signatur und Versionsangaben, schützt vorhandene Dateien vor 
 Die gebündelten Dateien sind im Repository enthalten. Für die App ist kein npm-Schritt nötig. Zum Neubauen des JS-Pakets im Ordner `scripts/geo` die Befehle `npm install` und `npm run build` ausführen. `scripts/geo/data.py` beschreibt die Erzeugung der lokalen Tabellen. Die Zuordnung der Kennzeichen bezieht sich auf den enthaltenen Bezirksstand. Bei einem Datenwechsel die Zuordnung vor der Freigabe prüfen.
 
 ## Quellen
+
+- [basemap.at](https://basemap.at/) für österreichische Luftbilder, Straßen, Relief und Beschriftung, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- [NASA GIBS](https://www.earthdata.nasa.gov/) für Blue Marble Next Generation.
+- [Google ARCore Depth](https://developers.google.com/ar/develop/java/depth/developer-guide) für die optionale Messung.
 
 - [BEV – Katasterservice](https://www.bev.gv.at/Services/Geoinformationsdienste/Services/Katasterservice.html) für Grundstücke und Katastralgemeinden. Erst beim Abruf geht die Kachelnummer an das BEV.
 - [Open-Meteo](https://open-meteo.com/) für Wetterdaten, CC BY 4.0. Beim Abruf werden auf drei Dezimalstellen gerundete Koordinaten übertragen.

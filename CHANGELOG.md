@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.18 · 19.12.2026
+
+Android-VersionCode 19. Sechs Kartenansichten mit gespeicherter Auswahl. Die optionale ARCore-Kameramessung schätzt Abstände zum Fadenkreuz zwischen 0,5 und 5 m. Der Messfilter wurde mit synthetischen Tiefenwerten geprüft. Ein Gerätetest steht aus.
+
+SHA-256 von `MyLocation-1.18.apk`
+
+```
+c4dcaff5f3de235c5319d5b4ea453683baf24e9805a5d97919c2752d56083205
+```
+
 ## 1.17 · 19.12.2026
 
 Android-VersionCode 18. Strecke und Fläche messen mit kleinen Punkten, gestrichelten Linien, Teilstrecken und Gesamtlänge oder Umfang. Das Fadenkreuz erleichtert das genaue Platzieren. Der letzte Punkt lässt sich zurücknehmen. Die Größe der Kartengrafiken wird jetzt unabhängig von den Schaltflächensymbolen gesetzt.

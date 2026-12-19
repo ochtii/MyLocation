@@ -12,7 +12,7 @@ function addDistricts(map) {
   function paint() {
     const z = map.getZoom();
     for (const shape of shapes) {
-      shape.setStyle({stroke:!!(flags&1),fill:!!(flags&2),
+      shape.setStyle({fillOpacity:el('map').classList.contains('imagery') ? 0.10 : 0.27,stroke:!!(flags&1),fill:!!(flags&2),
         weight:z<8?0.8:z<12?1.5:2.4, opacity:z<8?0.62:0.87});
     }
     if(flags) group.addTo(map);
@@ -28,7 +28,7 @@ function addDistricts(map) {
       if(window.Device && Device.saveLayers) Device.saveLayers(flags);
     };
   }
-  map.on('zoomend',paint);
+  map.on('zoomend basestyle',paint);
   paint();
   return group;
 }

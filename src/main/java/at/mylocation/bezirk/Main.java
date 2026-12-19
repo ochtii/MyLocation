@@ -16,7 +16,7 @@ public class Main extends Activity implements LocationListener {
  getWindow().setStatusBarColor(0xff103c35);
  lm=(LocationManager)getSystemService(LOCATION_SERVICE);
  w=new WebView(this);setContentView(w);
- WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.17 (at.mylocation.bezirk)");
+ WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.18 (at.mylocation.bezirk)");
  w.setWebChromeClient(new WebChromeClient());
  w.setWebViewClient(new WebViewClient(){
  public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
@@ -27,6 +27,8 @@ public class Main extends Activity implements LocationListener {
  w.loadUrl("file:///android_asset/index.html");
  }
  public class Bridge{
+ @JavascriptInterface public String mapStyle(){return getSharedPreferences("map",0).getString("style","osm");}
+ @JavascriptInterface public void saveMapStyle(String style){getSharedPreferences("map",0).edit().putString("style",style).apply();}
  @JavascriptInterface public int layers(){return getSharedPreferences("map",0).getInt("layers",3);}
  @JavascriptInterface public void saveLayers(int flags){getSharedPreferences("map",0).edit().putInt("layers",flags&3).apply();}
  @JavascriptInterface public void tracking(final boolean enable){
@@ -160,6 +162,7 @@ public class Main extends Activity implements LocationListener {
  }else h.postDelayed(timeout,20000);
  }
  public void onRequestPermissionsResult(int code,String[] p,int[] g){
+ if(code==84){features.photoPermission(g.length>0&&g[0]==0);return;}
  if(code!=7||!requesting)return;requesting=false;
  if(checkSelfPermission(permission.ACCESS_COARSE_LOCATION)==0)start();
  else{live=false;js("fail('Standortzugriff fehlt. In den App-Einstellungen erlauben.')");}}

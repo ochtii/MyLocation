@@ -1,2 +1,3 @@
 pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
 rootProject.name = 'MyLocation'
+dependencyResolutionManagement { repositories { google(); mavenCentral() } }
