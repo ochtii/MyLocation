@@ -178,6 +178,17 @@ async function parcelImage(lat,lon,pieces){
   ctx.beginPath();ctx.arc(q.x,q.y,9,0,Math.PI*2);ctx.fillStyle='#073f38';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='white';ctx.stroke();
  }};
 }
+// Postal address of the point: reuse the main screen's or the details' lookup, otherwise ask again.
+async function parcelAddress(lat,lon){
+ const same=j=>j&&j.y===lat&&j.x===lon;
+ let job=[mapAddress,detailAddress].find(j=>same(j)&&j.lines?.length);
+ if(!job){
+  job=[mapAddress,detailAddress].find(j=>same(j)&&j.lines===null);
+  if(!job){requestAddress(lat,lon,--detailId);job=detailAddress}
+  for(let i=0;i<60&&job.lines===null;i++)await new Promise(r=>setTimeout(r,250));
+ }
+ return job.lines?.length?job.lines.join(', '):null;
+}
 function parcelRows(r){
  const rows=[];
  const add=(k,v)=>{if(v!==undefined&&v!==null&&v!=='')rows.push([k,String(v)])};
@@ -208,12 +219,13 @@ async function parcelReportOpen(){
  const [id,city]=town(lat,lon);bordersAT();
  const court=courts.find(([n,r,b])=>b.contains([lat,lon])&&r.reduce((h,line)=>h!==inside(lon,lat,line),false));
  const r=parcelReport={lat,lon,loading:true,town:city,district:name.replace(/^Wien /,'Wien · '),state:stateByDistrict[name],court:court?.[0],
-  address:detailAddress&&detailAddress.y===lat&&detailAddress.x===lon&&detailAddress.lines?.length?detailAddress.lines.join(', '):null};
+  address:null};
  el('parcelPhoto').hidden=true;
  if(el('place').open)el('place').close();
  el('parcelView').showModal();el('parcelView').scrollTop=0;
  showParcel(r);
  const safe=p=>p.catch(()=>null);
+ parcelAddress(lat,lon).then(a=>{if(job!==parcelJob||!a)return;r.address=a;showParcel(r)});
  const shape=await safe(parcelShape(lat,lon));
  if(job!==parcelJob)return;
  if(shape){r.kg=shape.kg.kg;r.kgNr=shape.kg.kg_nr||shape.gst.kg;r.gnr=shape.gst.gnr;r.area=shape.area;if(!r.town||r.town==='–')r.town=shape.pg.pg}
@@ -227,11 +239,11 @@ async function parcelReportOpen(){
 }
 function parcelPDF(){
  const r=parcelReport;if(!r||r.loading)return;
- const rows=parcelRows(r).map(([k,v])=>[k,v.length>62?v.slice(0,60)+'…':v,'']);
+ const rows=parcelRows(r).map(([k,v])=>[k,v,'']);
  plansPDF([{kind:'Grundstücksbericht',title:r.gnr?'Grundstück '+r.gnr+(r.kg?' · KG '+r.kg:''):'Standort '+r.lat.toFixed(5)+', '+r.lon.toFixed(5),
-  lines:[r.address||r.town+' · '+r.state,r.area?'Fläche aus der Katastergrenze ≈ '+unit(r.area,' m²',0)+' (nicht die Grundbuchsfläche)':'Kein Grundstück am Punkt gefunden'],
+  lines:[r.address,r.town+' · '+r.state,r.area?'Fläche aus der Katastergrenze ≈ '+unit(r.area,' m²',0)+' (nicht die Grundbuchsfläche)':'Kein Grundstück am Punkt gefunden'].filter(Boolean),
   image:atob(r.image.canvas.toDataURL('image/jpeg',.9).split(',')[1]),
   caption:(r.image.photo?'Luftbild © basemap.at':'Ohne Luftbild')+' · Kataster © BEV · Hochwasser © BML, blau · Norden oben',
-  head:['Angabe','Wert',''],rows,
+  head:['Angabe','Wert',''],rows,dense:true,
   footer:'Zur Orientierung, keine amtliche Auskunft · Grundbuch, Widmung und Gefahrenzonen bei Gemeinde und Land prüfen'}]);
 }

@@ -159,7 +159,15 @@ function plansPDF(entries){
    content+='0.88 0.94 0.92 rg 40 '+(842-y-8)+' 512 24 re f 0.05 0.22 0.2 rg\n';
    const cols=[46,230,390];
    e.head.forEach((h,i)=>text(cols[i],y,h,10,true));y+=25;
-   while(index<e.rows.length&&y<767){e.rows[index].forEach((v,i)=>text(cols[i],y,v));index++;y+=20}
+   // Long cells wrap at word boundaries (Helvetica 10 pt is about 5 pt per character).
+   const wrap=(t,width)=>{const max=Math.max(8,Math.floor(width/5.2)),out=[];let line='';
+    for(const w of String(t).split(' ')){if(line&&(line+' '+w).length>max){out.push(line);line=w}else line=line?line+' '+w:w}
+    out.push(line);return out};
+   const widths=e.head.map((h,i)=>{let j=i+1;while(j<cols.length&&e.rows.every(r=>!r[j]))j++;return (j<cols.length?cols[j]:552)-cols[i]-10});
+   while(index<e.rows.length){
+    const cells=e.rows[index].map((v,i)=>wrap(v,widths[i])),n=Math.max(...cells.map(c=>c.length));
+    if(y+12*(n-1)>=772)break;
+    cells.forEach((c,i)=>c.forEach((l,k)=>text(cols[i],y+k*12,l)));index++;y+=(e.dense?16:20)+12*(n-1)}
    text(40,791,e.footer||'Schätzwerte aus der AR-Kameramessung · Wandflächen ohne Abzug von Fenstern und Türen · keine amtliche Vermessung',8);
    text(495,809,'Seite '+(pages.length+1),9);
    const id=objects.push(stream(content))-1;
