@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.32 · 19.12.2026
+
+Android-VersionCode 33. Die Orts- und Adresssuche findet alle Gemeinden und Bezirke schon beim Tippen und ohne Internet, auch ohne Umlaute, mit „St.“ oder „Sankt“ und mit kleinen Tippfehlern. „Suchen“ ergänzt Ortschaften, Ortsteile und Weiler aus OpenStreetMap, Treffer des Android-Adressdienstes und BEV-Adressen. Doppelte Treffer werden zusammengeführt. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.32.apk`
+
+```
+3d0410dad0ba612bf454e20d013753ca5f2430189a8b0e3243986fefef6a5913
+```
+
 ## 1.31 · 19.12.2026
 
 Android-VersionCode 32. Die Ortsdetails sind in Abschnitte gegliedert: Adresse, Verwaltung (neu mit Bundesland), Gemeinde in Zahlen, Kataster, Wetter & Sonne, Grenzen & Nachbarn und Koordinaten. Die Info zeigt Versionsnummer, Build und Installationsdatum, auch auf dem Info-Knopf in den Werkzeugen. Gleicher Signaturschlüssel wie 1.25.
