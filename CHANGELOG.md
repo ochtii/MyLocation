@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.38 · 19.12.2026
+
+Android-VersionCode 39. Der Höhenmesser zeigt die gespeicherte Eichung jetzt auch nach einem Neustart ohne Standort an (dann gilt der Ort der Eichung), merkt sich das gewählte Stockwerk und nennt Datum, Uhrzeit und Stockwerk der Eichung. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.38.apk`
+
+```
+47ec792171a93ad673328fa8eae16587d4246f2f5f682ecc132ff99df7a00655
+```
+
 ## 1.37 · 19.12.2026
 
 Android-VersionCode 38. Teilen an MyLocation: Google-Maps-Links (auch kurze maps.app.goo.gl-Links), WhatsApp-Standorte, geo:-Links, OpenStreetMap-Links, Koordinaten oder eine Adresse aus einer anderen App an MyLocation teilen öffnet den Ort und direkt den Grundstücksbericht. Adressen laufen über die Ortssuche und öffnen den besten Treffer. Material You: Auf Android 12 und neuer übernimmt die App die Farben des Handys und folgt dem System-Dunkelmodus, Statusleiste und Navigationsleiste passen sich an. Abschaltbar unter Anzeige & Einstellungen. Gleicher Signaturschlüssel wie 1.25.
