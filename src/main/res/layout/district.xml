@@ -1,0 +1,5 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/panel" android:orientation="vertical" android:padding="12dp" android:gravity="center_vertical">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="MyLocation  ·  Bezirk" android:textColor="#A2E7D7" android:textSize="12sp"/>
+<TextView android:id="@+id/place" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Standort ermitteln" android:textColor="#FFFFFF" android:textSize="17sp" android:maxLines="2" android:ellipsize="end" android:textStyle="bold"/>
+<TextView android:id="@+id/when" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Antippen zum Aktualisieren" android:textColor="#D0EFE8" android:textSize="11sp"/>
+</LinearLayout>

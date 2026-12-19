@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.13 · 19.12.2026
+
+Android-VersionCode 14. Werkzeuge für Grenzabstand, Messstrecke, Bundeslandgrenzen, Kompass, Dunkelmodus, Standortfoto und QR-Code. Neue Ortsdetails mit Kennzahlen, Kfz-Kürzel, Koordinaten, Sonne, Wetter und BEV-Kataster. Live-Tour mit Tacho, Strecke, Höhenprofil, Satellitenradar, Luftdruck, GPX und optional aktivem Bildschirm. Widget mit letzter Bezirksmessung und Aktualisierung per Tipp.
+
+SHA-256 von `MyLocation-1.13.apk`
+
+```
+d3dd7abd64a4b08e4991c368e5c880b2cdf0b98f94554491c938f80e59e75f63
+```
+
 ## 1.12 · 19.12.2026
 
 Android-VersionCode 13. Frische GPS-Messungen erhalten Vorrang. Ungültige Einzelwerte verwerfen die übrigen Daten nicht mehr. Die GPS-Details nutzen zusätzlich GGA- und RMC-Nachrichten für Höhe, Tempo und Kurs.

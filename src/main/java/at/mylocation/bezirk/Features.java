@@ -1,0 +1,197 @@
+package at.mylocation.bezirk;
+import android.app.*;
+import android.appwidget.AppWidgetManager;
+import android.content.*;
+import android.graphics.*;
+import android.hardware.*;
+import android.media.ExifInterface;
+import android.net.Uri;
+import android.provider.MediaStore;
+import android.view.*;
+import android.webkit.JavascriptInterface;
+import android.widget.Toast;
+import android.util.Base64;
+import org.json.*;
+import java.util.*;
+import java.util.concurrent.*;
+import java.io.*;
+import java.net.*;
+import java.text.SimpleDateFormat;
+import java.util.zip.GZIPInputStream;
+
+public class Features implements SensorEventListener{
+ final Main a;
+ final SensorManager sensors;
+ final SharedPreferences prefs;
+ final ExecutorService pool=Executors.newFixedThreadPool(3);
+ long compassTick,widgetTick,pressureTick;
+ String place="",stamp,photo,gpx;
+ volatile float correction;
+ Features(Main main){
+  a=main;sensors=(SensorManager)a.getSystemService(Context.SENSOR_SERVICE);
+  prefs=a.getSharedPreferences("tools",0);
+  File[] files=a.getCacheDir().listFiles();
+  if(files!=null)for(File f:files)if(f.getName().matches("(camera|Standort|QR)-.*[.](jpg|png)")&&System.currentTimeMillis()-f.lastModified()>86400000L)f.delete();
+ }
+ void toast(final String msg){a.h.post(new Runnable(){public void run(){Toast.makeText(a,msg,Toast.LENGTH_SHORT).show();}});}
+ void send(final String s){a.h.post(new Runnable(){public void run(){a.js(s);}});}
+ @JavascriptInterface public boolean fromWidget(){return "at.mylocation.UPDATE".equals(a.getIntent().getAction());}
+ @JavascriptInterface public void district(final String name,double lat,double lon){
+  correction=new GeomagneticField((float)lat,(float)lon,0,System.currentTimeMillis()).getDeclination();
+  final long now=System.currentTimeMillis();
+  if(place.equals(name)&&now-widgetTick<60000)return;
+  if(AppWidgetManager.getInstance(a).getAppWidgetIds(new ComponentName(a,DistrictWidget.class)).length==0)return;
+  place=name;widgetTick=now;
+  String time=new SimpleDateFormat("dd.MM. HH:mm",Locale.GERMANY).format(new Date(now));
+  a.getSharedPreferences("widget",0).edit().putString("place",name).putString("when",time+" · Aktualisieren ↻").apply();
+  DistrictWidget.refresh(a);
+ }
+ @JavascriptInterface public boolean option(String key,boolean fallback){return prefs.getBoolean(key,fallback);}
+ @JavascriptInterface public void save(final String key,final boolean value){
+  prefs.edit().putBoolean(key,value).apply();
+  if(key.equals("awake"))a.h.post(new Runnable(){public void run(){screen(a.live);}});
+ }
+ void screen(boolean active){a.w.setKeepScreenOn(active&&option("awake",true));}
+ void resume(){
+  for(int type:new int[]{Sensor.TYPE_ROTATION_VECTOR,Sensor.TYPE_PRESSURE}){
+   Sensor s=sensors.getDefaultSensor(type);
+   if(s!=null)sensors.registerListener(this,s,SensorManager.SENSOR_DELAY_UI);
+  }
+  screen(a.live);
+ }
+ void pause(){sensors.unregisterListener(this);}
+ public void onAccuracyChanged(Sensor s,int value){}
+ public void onSensorChanged(SensorEvent event){
+  if(event.sensor.getType()==Sensor.TYPE_PRESSURE){
+   if(event.timestamp-pressureTick<500000000L)return;pressureTick=event.timestamp;
+   a.js("window.instrument && instrument(null,"+event.values[0]+")");return;
+  }
+  if(event.timestamp-compassTick<125000000)return;
+  compassTick=event.timestamp;
+  float[] r=new float[9],remap=new float[9],orientation=new float[3];
+  SensorManager.getRotationMatrixFromVector(r,event.values);
+  int rot=a.getWindowManager().getDefaultDisplay().getRotation();
+  int[] axes={SensorManager.AXIS_X,SensorManager.AXIS_Y,SensorManager.AXIS_MINUS_X,SensorManager.AXIS_MINUS_Y};
+  SensorManager.remapCoordinateSystem(r,axes[rot],axes[(rot+1)%4],remap);
+  SensorManager.getOrientation(remap,orientation);
+  int angle=(Math.round((float)Math.toDegrees(orientation[0])+correction)+360)%360;
+  a.js("window.instrument && instrument("+angle+",null)");
+ }
+ static byte[] read(InputStream input,int limit)throws IOException{
+  try(InputStream in=input;ByteArrayOutputStream out=new ByteArrayOutputStream()){
+   byte[] buf=new byte[8192];int n;
+   while((n=in.read(buf))!=-1){if(out.size()+n>limit)throw new IOException();out.write(buf,0,n);}
+   return out.toByteArray();
+  }
+ }
+ @JavascriptInterface public void fetch(final int id,final boolean weather,final double lat,final double lon){
+  pool.execute(new Runnable(){public void run(){
+   HttpURLConnection c=null;
+   try{
+    int x=(int)Math.floor((lon+180)/360*65536);
+    int y=(int)Math.floor((1-Math.log(Math.tan(Math.PI/4+Math.toRadians(lat)/2))/Math.PI)*32768);
+    String url=weather?"https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&timeformat=unixtime":
+     "https://kataster.bev.gv.at/tiles/kataster/16/"+x+"/"+y+".pbf";
+    c=(HttpURLConnection)new URL(url).openConnection();
+    c.setRequestProperty("User-Agent","MyLocationAT/1.13 (at.mylocation.bezirk)");
+    c.setConnectTimeout(8500);c.setReadTimeout(10000);c.setInstanceFollowRedirects(false);
+    byte[] data=read(c.getInputStream(),3000000);
+    if(data.length>2 && data[0]==31 && data[1]==(byte)139)data=read(new GZIPInputStream(new ByteArrayInputStream(data)),5000000);
+    send("receivedData("+id+",'"+Base64.encodeToString(data,Base64.NO_WRAP)+"')");
+   }catch(Exception e){send("receivedData("+id+",null)");}
+   finally{if(c!=null)c.disconnect();}
+  }});
+ }
+ @JavascriptInterface public void document(final String content){
+  a.h.post(new Runnable(){public void run(){
+   gpx=content;
+   boolean load=content.isEmpty();
+   Intent i=new Intent(load?Intent.ACTION_OPEN_DOCUMENT:Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE);
+   i.setType(load?"*/*":"application/gpx+xml");
+   if(!load)i.putExtra(Intent.EXTRA_TITLE,"MyLocation-"+System.currentTimeMillis()+".gpx");
+   try{a.startActivityForResult(i,load?81:82);}catch(Exception e){toast("Dateiauswahl nicht verfügbar");}
+  }});
+ }
+ @JavascriptInterface public void camera(final String caption){
+  a.h.post(new Runnable(){public void run(){
+   stamp=caption;photo="camera-"+UUID.randomUUID()+".jpg";
+   Uri output=MediaFiles.uri(photo);
+   Intent i=new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT,output);
+   i.setClipData(ClipData.newRawUri("Foto",output));
+   i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_READ_URI_PERMISSION);
+   try{a.startActivityForResult(i,83);}catch(Exception e){toast("Keine Kamera verfügbar");}
+  }});
+ }
+ @JavascriptInterface public void qr(final String png){
+  pool.execute(new Runnable(){public void run(){
+   try{
+    File f=new File(a.getCacheDir(),"QR-"+UUID.randomUUID()+".png");
+    try(FileOutputStream out=new FileOutputStream(f)){out.write(Base64.decode(png,Base64.DEFAULT));}
+    share(f,"image/png");
+   }catch(Exception e){toast("QR-Code konnte nicht geteilt werden");}
+  }});
+ }
+ void share(final File file,final String type){
+  a.h.post(new Runnable(){public void run(){
+   Uri uri=MediaFiles.uri(file.getName());
+   Intent i=new Intent(Intent.ACTION_SEND).setType(type).putExtra(Intent.EXTRA_STREAM,uri);
+   i.setClipData(ClipData.newRawUri("Standort",uri));i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+   try{a.startActivity(Intent.createChooser(i,"Bild teilen"));}catch(Exception e){toast("Teilen nicht möglich");}
+  }});
+ }
+ void result(final int request,int code,final Intent data){
+  if(code!=Activity.RESULT_OK){if(request==83&&photo!=null)new File(a.getCacheDir(),photo).delete();return;}
+  if(request<81||request>83)return;
+  pool.execute(new Runnable(){public void run(){
+   try{
+    if(request==83){stampPhoto();return;}
+    Uri uri=data.getData();
+    if(!"content".equals(uri.getScheme()))throw new IOException();
+    if(request==81){
+     byte[] b=read(a.getContentResolver().openInputStream(uri),5000000);
+     send("loadGpx(Geo.utf8(bytes('"+Base64.encodeToString(b,Base64.NO_WRAP)+"')))");
+    }else{
+     try(OutputStream out=a.getContentResolver().openOutputStream(uri,"wt")){out.write(gpx.getBytes("UTF-8"));}
+     toast("GPX gespeichert");gpx=null;
+    }
+   }catch(Exception e){toast(request==83?"Standortfoto fehlgeschlagen":"Dateifehler · Import bis 5 MB");}
+  }});
+ }
+ void stampPhoto()throws Exception{
+  File in=new File(a.getCacheDir(),photo);
+  try{
+   String path=in.getAbsolutePath();
+   BitmapFactory.Options o=new BitmapFactory.Options();o.inJustDecodeBounds=true;BitmapFactory.decodeFile(path,o);
+   o.inJustDecodeBounds=false;o.inSampleSize=1;
+   while(Math.max(o.outWidth,o.outHeight)/o.inSampleSize>2800)o.inSampleSize*=2;
+   Bitmap bitmap=BitmapFactory.decodeFile(path,o);
+   int rotation=new ExifInterface(path).getAttributeInt(ExifInterface.TAG_ORIENTATION,1);
+   Matrix m=new Matrix();m.postRotate(rotation==6?90:rotation==3?180:rotation==8?270:0);
+   Bitmap src=Bitmap.createBitmap(bitmap,0,0,bitmap.getWidth(),bitmap.getHeight(),m,true);
+   int w=src.getWidth(),h=src.getHeight();
+   Bitmap out=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
+   Canvas c=new Canvas(out);c.drawBitmap(src,0,0,null);
+   Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);p.setTextSize(Math.min(w,h)*.034f);
+   float step=p.getTextSize()*1.45f;
+   String[] lines=stamp.split("\n");
+   p.setColor(0xDB0C342F);c.drawRect(0,h-step*(lines.length+.7f),w,h,p);p.setColor(Color.WHITE);
+   for(int i=0;i<lines.length;i++){
+    String line=lines[i];p.setTextScaleX(1);p.setTextScaleX(Math.min(1,(w-step)/Math.max(1,p.measureText(line))));
+    c.drawText(line,step/2,h-step*(lines.length-i-.38f),p);
+   }
+   File f=new File(a.getCacheDir(),"Standort-"+UUID.randomUUID()+".jpg");
+   try(FileOutputStream stream=new FileOutputStream(f)){out.compress(Bitmap.CompressFormat.JPEG,93,stream);}
+   if(android.os.Build.VERSION.SDK_INT>=29){
+    ContentValues values=new ContentValues();values.put("_display_name",f.getName());values.put("mime_type","image/jpeg");
+    values.put("relative_path","Pictures/MyLocation");values.put("is_pending",1);
+    Uri u=null;
+    try{
+     u=a.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,values);
+     try(OutputStream stream=a.getContentResolver().openOutputStream(u)){out.compress(Bitmap.CompressFormat.JPEG,93,stream);}
+     values.clear();values.put("is_pending",0);a.getContentResolver().update(u,values,null,null);toast("Foto in Pictures/MyLocation gespeichert");
+    }catch(Exception e){if(u!=null)a.getContentResolver().delete(u,null,null);toast("Bitte über Teilen speichern");}
+   }
+   share(f,"image/jpeg");
+  }finally{in.delete();}
+ }
+}

@@ -8,6 +8,31 @@ MyLocation zeigt dir auf Android, in welchem politischen Bezirk Österreichs du 
 2. Lies Straße, Hausnummer, PLZ, Ort, Bezirk und Bundesland unter der Karte ab. In Wien erscheint zusätzlich der Gemeindebezirk.
 3. Mit **Aktualisieren** setzt du den Marker auf deinen aktuellen Standort.
 
+## Werkzeuge und Ortsdetails
+
+Das Menü oben rechts öffnet die Werkzeuge. Nach der Standortabfrage oder dem Antippen der Karte erscheint außerdem **Details** im Infofeld.
+
+| Funktion | Bedienung |
+| --- | --- |
+| Grenzabstand | **Details** zeigt die geschätzte Luftlinie zur nächsten Kante des Bezirks in Metern. In Wien zählt die Gemeindebezirksgrenze. |
+| Bundeslandgrenzen | Die dickeren violetten Linien lassen sich im Menü unabhängig von den Bezirkslinien umschalten. |
+| Zwei Punkte | **Strecke messen** wählen und auf A und B tippen. Erneutes Tippen beginnt eine neue Messung. **Fertig** schließt den Modus. |
+| Kennzahlen | **Details** nennt Gemeinde, Bezirk, Kennzahlen und Kfz-Kürzel. Lokale Daten sind vereinfacht und können seit 2021 überholt sein. |
+| Koordinaten | Dezimalgrad, Grad/Minuten/Sekunden und UTM nach WGS 84 lassen sich einzeln kopieren. |
+| Sonne und Wetter | Auf- und Untergang werden lokal für den aktuellen Tag in der Zeitzone des Handys berechnet. **Wetter laden** ruft aktuelle Modellwerte für den Punkt ab. |
+| Kataster | **Kataster laden** wertet die BEV-Kachel am gewählten Punkt aus. Grundstück, Katastralgemeinde und die amtliche Gemeindekennzahl dienen zur Orientierung. GPS-Abweichungen können zum Nachbargrundstück führen. |
+| QR und Foto | Der QR-Code enthält einen OpenStreetMap-Link. Beim Standortfoto wird der ausgewählte Punkt vor der Aufnahme festgehalten. Android 10 und neuer speichern das Bild nach Möglichkeit unter Pictures/MyLocation. Alternativ über die Teilen-Auswahl sichern. |
+| Widget | Startbildschirm lange drücken, **Widgets → MyLocation** wählen. Das Widget zeigt den letzten am Gerät gemessenen Bezirk mit Zeitpunkt. Antippen öffnet die App zur Aktualisierung. Manuell gesetzte Kartenpunkte ändern es nicht. |
+| Anzeige | Dunkler Modus, Blickrichtung und Wachhalten im Live-Modus sind im Menü einstellbar. Der Kompass nutzt den Rotationssensor. Das Handy möglichst flach halten. Luftdruck ist der lokale Sensorwert in hPa. |
+
+## Tour und GPX
+
+**Live starten** zeichnet die Tour im Arbeitsspeicher auf. Die blaue Linie zeigt den Verlauf. Tippe auf die Messleiste für Tacho, zurückgelegte Strecke, Durchschnitt, Höchstgeschwindigkeit und Höhenprofil. **Satellitenradar & GPS-Daten** zeigt die gemeldeten Winkel am Himmel. Norden ist oben und der Zenit in der Mitte. Die Messwerte hängen von Empfang und Sensoren ab.
+
+Die App filtert kleine Positionssprünge und ungenaue Punkte. Empfangspausen über 30 Sekunden beginnen einen neuen Abschnitt. Die Strecke wird aus Positionsänderungen ermittelt, das Höchsttempo bevorzugt Geschwindigkeitsmessungen. Die Werte sind Näherungen. Höhen können je nach Gerät unterschiedliche Bezugssysteme verwenden.
+
+Nach **Stopp** bleibt die Tour unter **Werkzeuge → Tour & Export** verfügbar. Vor einer neuen Tour oder dem Verlassen der App **GPX speichern** wählen. Android kann den Prozess im Hintergrund beenden. Die Dateiauswahl und Kamera können eine Live-Messung beenden. **GPX laden** zeigt Tracks und Routen orange auf der Karte. Importgrenzen sind 5 MB und 50.000 Punkte, für reine Wegpunktdateien 2.000 Punkte. Der Import ersetzt die eigene Tour nicht.
+
 ## Live-Modus
 
 Tippe oben auf **Live starten** und erlaube den genauen Standort. Die App fordert ungefähr einmal pro Sekunde eine Position an. Das tatsächliche Intervall hängt vom Gerät und Empfang ab. Die Leiste zeigt Tempo, Höhe und horizontale Genauigkeit auch im Vollbild. Verschiebe die Karte, um die automatische Zentrierung auszusetzen. **Wieder folgen** stellt sie wieder her. Für die manuelle Punktwahl beende den Modus mit **Stopp**.
@@ -46,7 +71,7 @@ Bei Änderungen der Bezirksdaten erzeugt `python3 scripts/colors.py` die Farbzuo
 
 ## Genauigkeit und Datenschutz
 
-Die App fragt den Standort auf Wunsch einmalig oder im Live-Modus fortlaufend ab und speichert keinen Standortverlauf. Der Kreis um den Marker zeigt die geschätzte Genauigkeit. Die Bezirksberechnung läuft lokal mit vereinfachten Grenzen von 2021. An Bezirksgrenzen und nach Gebietsänderungen kann das Ergebnis abweichen.
+Die App fragt den Standort auf Wunsch einmalig oder im Live-Modus fortlaufend ab und hält die Live-Tour bis zum Beenden des Prozesses oder einer neuen Tour im Arbeitsspeicher. Ein eingerichtetes Widget speichert den letzten Bezirk samt Messzeit. Fotos, GPX-Dateien und QR-Codes enthalten Standortdaten. Temporäre Bilddateien im App-Cache werden bei einem App-Start nach 24 Stunden entfernt. Der Kreis um den Marker zeigt die geschätzte Genauigkeit. Die Bezirksberechnung läuft lokal mit vereinfachten Grenzen von 2021. An Bezirksgrenzen und nach Gebietsänderungen kann das Ergebnis abweichen.
 
 Die Karte benötigt Internet. OpenStreetMap erhält den Kartenausschnitt und die IP-Adresse. Der Android-Geocoder kann die Koordinaten online verarbeiten. Je nach Gerät und Empfang kann eine Adresse fehlen oder zum nächstgelegenen Gebäude gehören.
 
@@ -72,7 +97,17 @@ bash scripts/upload-apk.sh /pfad/zur/signierten.apk
 
 Das Skript prüft Signatur und Versionsangaben, schützt vorhandene Dateien vor Überschreiben und vergleicht nach dem Upload die SHA-256-Prüfsummen. Der Zielpfad lässt sich über `MYLOCATION_REMOTE` setzen. Ein Git-Push allein startet keinen Upload.
 
+## Daten und Bibliotheken
+
+Die gebündelten Dateien sind im Repository enthalten. Für die App ist kein npm-Schritt nötig. Zum Neubauen des JS-Pakets im Ordner `scripts/geo` die Befehle `npm install` und `npm run build` ausführen. `scripts/geo/data.py` beschreibt die Erzeugung der lokalen Tabellen. Die Zuordnung der Kennzeichen bezieht sich auf den enthaltenen Bezirksstand. Bei einem Datenwechsel die Zuordnung vor der Freigabe prüfen.
+
 ## Quellen
+
+- [BEV – Katasterservice](https://www.bev.gv.at/Services/Geoinformationsdienste/Services/Katasterservice.html) für Grundstücke und Katastralgemeinden. Erst beim Abruf geht die Kachelnummer an das BEV.
+- [Open-Meteo](https://open-meteo.com/) für Wetterdaten, CC BY 4.0. Beim Abruf werden auf drei Dezimalstellen gerundete Koordinaten übertragen.
+- [Kfz-Kürzel in Österreich](https://www.oesterreich.gv.at/de/themen/mobilitaet/kfz/5/1.html).
+- [Bibliothekslizenzen](src/main/assets/NOTICE.txt) für die lokal eingebundenen Komponenten.
+
 
 - Bezirksgrenzen © Statistik Austria und [Flooh Perlot](https://github.com/ginseng666/GeoJSON-TopoJSON-Austria), 2021, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Die App verwendet gerundete Koordinaten, angepasste Namen und einzelne Wiener Bezirke.
 - Kartendaten © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright).

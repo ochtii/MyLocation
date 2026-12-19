@@ -91,37 +91,75 @@ main{padding:0;flex:none;transform:translateY(var(--slide,0px));user-select:none
 .state small{margin:0}
 .state b{font-size:16px}
 .grid{gap:7px;margin-bottom:2px;grid-template-columns:minmax(0,1fr) 30%;overflow-wrap:anywhere}
-</style><link rel="stylesheet" href="live.css">
-<header><svg viewBox="0 0 24 24"><path d="M20 10Q20 15 12 22Q4 15 4 10A8 8 0 1 1 20 10Z"/><circle cx="12" cy="10" r="3"/></svg>MyLocation<button id="startLive" onclick="startLive()"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 2.8Q3 1 4.6 1.9L14 7Q15.6 8 14 9L4.6 14.1Q3 15 3 13.2Z"/></svg>Live starten</button><button aria-label="Info" onclick="document.querySelector('dialog').showModal()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-4v.3"/></svg></button></header>
+</style><link rel="stylesheet" href="live.css"><link rel="stylesheet" href="tools.css">
+<header><svg viewBox="0 0 24 24"><path d="M20 10Q20 15 12 22Q4 15 4 10A8 8 0 1 1 20 10Z"/><circle cx="12" cy="10" r="3"/></svg>MyLocation<button id="startLive" onclick="startLive()"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 2.8Q3 1 4.6 1.9L14 7Q15.6 8 14 9L4.6 14.1Q3 15 3 13.2Z"/></svg>Live starten</button><button aria-label="Werkzeuge" onclick="openTools()"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button></header>
 <section id="liveBar" hidden>
-<button id="metrics" onclick="el('gps').showModal()" aria-label="GPS-Details öffnen">
+<button id="metrics" onclick="showTour()" aria-label="Live-Tour öffnen">
 <span id="fixStatus"></span>
 <span><small>Tempo</small><b id="speed"></b></span>
 <span><small>Höhe</small><b id="high"></b></span>
 <span><small>Genauigkeit</small><b id="precision"></b></span>
-<span style="grid-column:1/-1;color:#ace4d4">GPS-Details ›</span></button>
+<span style="grid-column:1/-1;color:#ace4d4">Tacho · Tour · GPS ›</span></button>
 <button id="stopLive" onclick="stopLive()">Stopp</button></section>
 <div id="map"><div id="searching" hidden aria-hidden="true"><span class="radar"></span>Standort wird ermittelt …</div><span id="offline" hidden>Karte nicht verfügbar</span></div>
-<main><button type="button" id="grip" aria-label="Vollbildkarte anzeigen" aria-expanded="true" aria-controls="details"><span></span></button><div id="details"><div id="status" role="status">Österreich · Übersicht</div>
+<main><button type="button" id="grip" aria-label="Vollbildkarte anzeigen" aria-expanded="true" aria-controls="details"><span></span></button><div id="details"><div id="topStatus"><div id="status" role="status">Österreich · Übersicht</div><button hidden id="placeBtn" onclick="locationDetails()">Details ›</button></div>
 <div class="row address"><div><h1 id="street">Wo bin ich?</h1><div id="city">Standort ermitteln oder auf die Karte tippen.</div></div><button hidden class="copy" id="copyAddress" aria-label="Adresse kopieren" onclick="copyValue(this,addressText)"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="normal"><rect x="8" y="8" width="13" height="14" rx="2.5"/><path d="M15 5a2.5 2.5 0 0 0-2.5-2.5h-7A2.5 2.5 0 0 0 3 5v8a2.5 2.5 0 0 0 2.5 2.5"/></g><path class="success" d="M4 13l5 5L20 6"/></svg><span class="normal">Kopieren</span><span class="success">Kopiert</span></button></div>
 <div class="grid"><div><small>Politischer Bezirk</small><b id="district">–</b></div><div><small>PLZ</small><b id="zip">–</b></div><div class="state"><small>Bundesland</small><b id="state">–</b></div></div>
 <div class="row coordinates" id="coordinateRow" hidden><div id="coords"></div><button class="copy" id="copyCoords" aria-label="Koordinaten kopieren" onclick="copyValue(this,el('coords').textContent)"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="normal"><rect x="8" y="8" width="13" height="14" rx="2.5"/><path d="M15 5a2.5 2.5 0 0 0-2.5-2.5h-7A2.5 2.5 0 0 0 3 5v8a2.5 2.5 0 0 0 2.5 2.5"/></g><path class="success" d="M4 13l5 5L20 6"/></svg><span class="normal">Kopieren</span><span class="success">Kopiert</span></button></div>
 <div class="row"><button id="centerLive" hidden onclick="centerLive()">Zentrieren</button><button id="loc" onclick="locate()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg><span id="label">Standort ermitteln</span></button>
 <button id="share" disabled onclick="sharePoint()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Teilen</button></div></div></main>
-<dialog><strong>MyLocation · 1.12</strong><p>Ziehe das Infofeld nach unten für die Vollbildkarte. Ziehe den Griff hoch oder tippe ihn an, um das Feld wieder einzublenden.</p><p>Beim Antippen von „Standort ermitteln“ fragt die App deine Position einmalig ab. Für Hausnummern den genauen Standort erlauben. Die Adresse kann zum nächstgelegenen Gebäude gehören.</p>
-<p>„Live“ aktualisiert die Position im Vordergrund. Tippe auf die Messwerte für GPS-Details. Verschiebe die Karte zum freien Erkunden. „Zentrieren“ folgt wieder deiner Position. „Stopp“ oder ein App-Wechsel beendet die Messung. Teilen übermittelt eine Momentaufnahme.</p><p>Der Android-Adressdienst kann Koordinaten online verarbeiten. OpenStreetMap erhält den angezeigten Kartenausschnitt und deine IP-Adresse. Die App speichert keinen Standortverlauf.</p>
-<p>Ab Zoomstufe 13 stehen die Bezirksnamen beidseits der Grenze, wenn genug Platz ist. „Grenzen“ und „Farben“ lassen sich einzeln umschalten. Die Einstellung bleibt gespeichert. Bezirke werden lokal bestimmt. Grenzen vereinfacht, Stand 2021, Abweichungen möglich. Wien wird mit Gemeindebezirk angezeigt.</p>
+<dialog><strong>MyLocation · 1.13</strong><p>Ziehe das Infofeld nach unten für die Vollbildkarte. Ziehe den Griff hoch oder tippe ihn an, um das Feld wieder einzublenden.</p><p>Beim Antippen von „Standort ermitteln“ fragt die App deine Position einmalig ab. Für Hausnummern den genauen Standort erlauben. Die Adresse kann zum nächstgelegenen Gebäude gehören.</p>
+<p>„Live“ aktualisiert die Position im Vordergrund. Tippe auf die Messwerte für GPS-Details. Verschiebe die Karte zum freien Erkunden. „Zentrieren“ folgt wieder deiner Position. „Stopp“ oder ein App-Wechsel beendet die Messung. Teilen übermittelt eine Momentaufnahme.</p><p>Der Android-Adressdienst kann Koordinaten online verarbeiten. OpenStreetMap erhält den angezeigten Kartenausschnitt und deine IP-Adresse. Live-Touren bleiben bis zur nächsten Tour oder dem Beenden der App im Arbeitsspeicher. GPX-Exporte und Standortfotos können genaue Koordinaten enthalten. Das Widget speichert den letzten Bezirk mit Uhrzeit. Für die Aktualisierung antippen.</p>
+<p>Wetter auf Anfrage © Open-Meteo (CC BY 4.0), Kataster © BEV. Der Grenzabstand ist eine Schätzung, kein Vermessungsergebnis. Weitere Bibliotheken siehe NOTICE.txt. Homescreen-Widget über die Widget-Auswahl von Android hinzufügen. Es zeigt die letzte Messung mit Zeitpunkt.</p><p>Ab Zoomstufe 13 stehen die Bezirksnamen beidseits der Grenze, wenn genug Platz ist. „Grenzen“ und „Farben“ lassen sich einzeln umschalten. Die Einstellung bleibt gespeichert. Bezirke werden lokal bestimmt. Grenzen vereinfacht, Stand 2021, Abweichungen möglich. Wien wird mit Gemeindebezirk angezeigt.</p>
 <p>Geodaten © Statistik Austria und <a href="https://github.com/ginseng666/GeoJSON-TopoJSON-Austria">Flooh Perlot</a>, gerundet, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Karte © OpenStreetMap-Mitwirkende, Leaflet.</p><button onclick="this.parentNode.close()">Schließen</button></dialog>
 <dialog id="gps">
 <div class="row"><h2>GPS-Details</h2><button aria-label="Schließen" onclick="el('gps').close()">×</button></div>
 <div id="gpsStatus"></div><div id="sourceHint" style="color:#456560;font-size:13px;margin:6px 0"></div>
 Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
-<div id="readings"></div>
+<canvas id="sky" width="320" height="320" hidden></canvas><p id="skyLabel">Himmelsansicht · Norden oben, Zenit in der Mitte. Grün bedeutet genutzt. Die Tabelle enthält auch mehrere Signale desselben Satelliten.</p><div id="readings"></div>
 <div id="quality"></div><strong>Satelliten</strong> · <span id="satCount"></span>
 <div style="overflow:auto;max-height:34vh"><table><thead><tr><th>System / ID</th><th>Fix</th><th>C/N₀</th><th>Höhenwinkel</th><th>Azimut</th><th>MHz</th><th>Basisband</th><th>Almanach</th><th>Ephemeriden</th></tr></thead><tbody id="satRows"></tbody></table></div>
 <p>Signalstärke in dB-Hz. Grün markierte Satelliten fließen in die Positionsbestimmung ein. Die Leiste zeigt die Meereshöhe, sofern verfügbar, sonst die Höhe über dem WGS-84-Ellipsoid.</p>
 <p>„–“ bedeutet, dass der Wert fehlt. Für Satellitendaten genauen Standort erlauben und ins Freie gehen.</p></dialog>
-<script src="live.js"></script><script src="leaflet.js"></script><script src="at.js"></script><script src="states.js"></script><script src="colors.js"></script><script src="sheet.js"></script><script src="borders.js"></script><script src="districts.js"></script><script>
+<button id="bearingBtn" aria-label="Kompass und Kartenwerkzeuge" onclick="openTools()"><svg id="north" viewBox="0 0 32 32"><path fill="#ed6043" d="M16 1L23 18L16 15L9 18Z"/><path fill="#869eac" d="M16 31L9 18L16 15L23 18Z"/></svg><span id="angle">–</span></button>
+<div id="measurement" hidden><b id="measureText"></b><button onclick="finishMeasure()">Fertig</button></div>
+<div id="notice" role="status" hidden></div>
+<dialog id="tools" class="extra">
+<div class="title"><h2>Werkzeuge</h2><button aria-label="Schließen" onclick="this.closest('dialog').close()">×</button></div>
+<h3>Standort</h3>
+<div class="pair"><button id="openPlace" onclick="locationDetails()">Ortsdetails</button><button onclick="el('tools').close();beginMeasure()">Strecke messen</button>
+<button id="showQR" onclick="showQR()">QR-Code</button><button id="takePhoto" onclick="shoot()">Standortfoto</button></div>
+<p>QR-Code und Foto verwenden den angezeigten Punkt. Ein Foto öffnet die Kamera und beendet eine laufende Live-Tour.</p>
+<h3>Tour &amp; GPX</h3>
+<div class="pair"><button onclick="showTour()">Tour &amp; Export</button><button id="loadTrack" onclick="Native.document('')">GPX laden</button></div>
+<div id="imported" hidden><p id="routeStats"></p><button onclick="removeRoute()">GPX ausblenden</button></div>
+<p>GPX-Import bei gestoppter Tour. Luftdruck am Gerät <b id="pressureText">–</b></p>
+<h3>Anzeige</h3>
+<label>Bundeslandgrenzen<input type="checkbox" id="states"></label>
+<label>Kompass &amp; Blickrichtung<input type="checkbox" id="directionToggle"></label>
+<label>Bildschirm bei Live anlassen<input type="checkbox" id="wake"></label>
+<label>Dunkler Modus<input type="checkbox" id="theme"></label>
+<p>Für die Blickrichtung das Handy flach halten. Der Pfeil zeigt Norden, der Kegel am eigenen Standort die Geräteausrichtung.</p>
+<button onclick="document.querySelector('dialog').showModal()">Info &amp; Datenschutz</button>
+</dialog>
+<dialog id="place" class="extra"><div class="title"><h2>Ortsdetails</h2><button aria-label="Schließen" onclick="el('place').close()">×</button></div>
+<div class="pair"><button onclick="queryData(true);el('weatherInfo').scrollIntoView()">Wetter laden</button><button id="parcelJump" onclick="queryData(false);el('parcelBox').scrollIntoView()">Kataster laden</button></div><p>Momentaufnahme · Grenzen und Gemeinden vereinfacht, Stand 2021. Wetter und Kataster senden den gewählten Ort an Open-Meteo bzw. BEV.</p>
+<div id="placeFields"></div>
+<h3>Aktuelles Wetter</h3><p id="weatherInfo"></p><button onclick="queryData(true)">Wetter laden · Open-Meteo</button>
+<div id="parcelBox"><h3>Kataster</h3><p id="parcelInfo"></p><button onclick="queryData(false)">Grundstück laden · BEV</button></div></dialog>
+<dialog class="extra" id="qrDialog"><div class="title"><h2>Standort teilen</h2><button aria-label="Schließen" onclick="el('qrDialog').close()">×</button></div>
+<canvas id="qrCode"></canvas><p id="qrText"></p><button onclick="Native.qr(el('qrCode').toDataURL().split(',')[1])">QR-Code teilen</button></dialog>
+<dialog id="tour" class="extra"><div class="title"><h2 id="tripTitle">Tour</h2><button aria-label="Schließen" onclick="el('tour').close()">×</button></div>
+<button id="gpsLink" onclick="openGps()">Satellitenradar &amp; GPS-Daten</button><canvas width="320" height="208" id="dial"></canvas>
+<div class="pair tiles"><div><small>Strecke</small><b id="distance"></b></div><div><small>Durchschnitt</small><b id="average"></b></div>
+<div><small>Höchsttempo</small><b id="maximum"></b></div><div><small>Höhe</small><b id="elevation"></b></div>
+<div><small>Luftdruck</small><b id="barometer"></b></div><div><small>Kompass</small><b id="direction"></b></div></div>
+<h3>Höhenprofil · Strecke</h3><canvas width="320" height="128" id="profile"></canvas>
+
+<button id="saveTrip" onclick="exportGpx()">GPX speichern</button>
+<p>Die Tour bleibt nur im Arbeitsspeicher. Vor dem Schließen oder einer neuen Tour exportieren. Nur Messungen mit höchstens 60 m gemeldeter Ungenauigkeit werden übernommen. Die Dateiauswahl beendet die Live-Messung.</p></dialog>
+<script>let townData=""</script><script src="towns0.js"></script><script src="towns1.js"></script><script src="towns2.js"></script>
+<script src="geo-lib.js"></script><script src="codes.js"></script><script src="places.js"></script><script src="tour.js"></script><script src="tools.js"></script><script src="live.js"></script><script src="leaflet.js"></script><script src="at.js"></script><script src="states.js"></script><script src="colors.js"></script><script src="sheet.js"></script><script src="borders.js"></script><script src="districts.js"></script><script>
 const el=id=>document.getElementById(id),set=(id,t)=>el(id).textContent=t;
 const map=L.map('map',{zoomControl:false,attributionControl:false}).fitBounds([[46.35,9.5],[49.05,17.2]],{padding:[10,10]});
 L.control.zoom({position:'topright'}).addTo(map);
@@ -156,7 +194,7 @@ function locate(){
 }
 function fail(t){if(live)endLive(t);searching(false);set('status',t+(point?' Voriger Punkt bleibt sichtbar.':''))}
 map.on('dragstart',()=>{if(live){follow=false;set('centerLive','Wieder folgen')}});
-map.on('click',e=>{if(!live&&!el('loc').disabled)showFix(e.latlng.lat,e.latlng.lng,null)});
+map.on('click',e=>{if(measuring)return measureTap(e.latlng);if(!live&&!el('loc').disabled)showFix(e.latlng.lat,e.latlng.lng,null)});
 function showFix(y,x,acc){
  searching(false);addressText='';
  el('copyAddress').hidden=true;
@@ -178,6 +216,7 @@ function showFix(y,x,acc){
  }else{
    map.flyTo(point,zoom,{duration:Math.abs(zoom-map.getZoom())>3 || distance>3000 ? 1.45 : .75});
  }
+ refreshExtras(acc!==null);
  const name=district(y,x);
  set('district',name);
  set('state',stateByDistrict[name]||'–');
@@ -211,4 +250,5 @@ function sharePoint(){
  Device.share([addressText, districtName==='–'?'':'Bezirk: '+districtName,
    state==='–'?'':'Bundesland: '+state, 'Koordinaten: '+coords,url].filter(Boolean).join('\n'));
 }
+initTools();
 </script></html>

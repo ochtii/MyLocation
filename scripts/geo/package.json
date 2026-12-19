@@ -1,0 +1,13 @@
+{
+  "private":true,
+  "scripts":{"build":"esbuild lib.mjs --bundle --minify --format=iife --global-name=Geo --outfile=../../src/main/assets/geo-lib.js"},
+  "dependencies":{
+    "@mapbox/vector-tile":"2.0.4",
+    "fflate":"0.8.4",
+    "pbf":"4.0.2",
+    "proj4":"2.12.1",
+    "qrcode-generator":"1.4.4",
+    "suncalc":"1.9.0"
+  },
+  "devDependencies":{"esbuild":"0.28.2"}
+}

@@ -5,4 +5,7 @@
 <application android:allowBackup="false" android:usesCleartextTraffic="false" android:label="MyLocation" android:icon="@drawable/pin" android:theme="@android:style/Theme.Material.Light.NoActionBar">
 <activity android:name=".Main" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
 <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
-</activity></application></manifest>
+</activity>
+<receiver android:name=".DistrictWidget" android:label="MyLocation – Bezirk" android:exported="false"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/district_info"/></receiver>
+<provider android:name=".MediaFiles" android:authorities="at.mylocation.bezirk.files" android:exported="false" android:grantUriPermissions="true"/>
+</application></manifest>

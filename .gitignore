@@ -15,3 +15,5 @@ secret
 credentials*.json
 token*.json
 rclone.conf
+
+node_modules/

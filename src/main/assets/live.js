@@ -18,7 +18,7 @@ let flightUntil=0, heartbeat, received, satTime, startedAt;
 const unit=(v,u,n=1)=>Number.isFinite(v)?v.toLocaleString('de-AT',{maximumFractionDigits:n})+u:'–';
 const clock=t=>new Date(t).toLocaleTimeString('de-AT',{hour12:false});
 function startLive(){
- if(live||el('loc').disabled)return;
+ if(live||el('loc').disabled||!newTrip())return;
  document.body.classList.add('tracking');live=true;fix=null;lastAddress=null;follow=true;startedAt=performance.now();
  el('liveBar').hidden=false;el('startLive').hidden=true;
  el('loc').hidden=true;el('centerLive').hidden=false;
@@ -36,6 +36,7 @@ function endLive(message){
  el('liveBar').hidden=true;el('startLive').hidden=false;
  el('loc').hidden=false;el('centerLive').hidden=true;
  if(el('gps').open)el('gps').close();
+ if(el('tour').open)updateTour(true);
  searching(false);
  if(point)el('share').disabled=false;
  set('status',message || (fix?'Live beendet · '+clock(fix.time):'Live beendet'));
@@ -75,7 +76,7 @@ function centerLive(){
 function liveFix(d){
  if(!live)return;
  const first=!fix;
- fix=d;received=performance.now();
+ sampleTrip(d);fix=d;received=performance.now();
  const pos=[d.lat,d.lon],now=performance.now();
  if(first){
   showFix(d.lat,d.lon,d.acc||0);
@@ -83,7 +84,7 @@ function liveFix(d){
   lastAddress=pos;lastLookup=now;
   set('centerLive','Zentrieren');
  }else{
-  point=pos;marker.setLatLng(pos);
+  point=pos;marker.setLatLng(pos);refreshExtras(true);
   if(circle)circle.setLatLng(pos).setRadius(d.acc||0);
   else if(d.acc)circle=L.circle(pos,{radius:d.acc,color:'#008367',weight:1,fillOpacity:.12}).addTo(map);
   if(follow && now>flightUntil)map.panTo(pos,{animate:false});
@@ -126,6 +127,9 @@ function renderReadings(stale){
  if(nmea)hint.push('Ergänzende Messwerte aus GPS-Nachrichten (NMEA).');
  if(!Number.isFinite(bearing))hint.push('Ein Bewegungskurs fehlt häufig im Stand.');
  set('sourceHint',hint.join(' '));
+ dashboardSpeed=Number.isFinite(speed)?speed*3.6:null;
+ currentHeight=msl??ellipsoid;
+ updateTour();
  set('speed',Number.isFinite(speed)?unit(speed*3.6,' km/h'):'–');
  set('high',unit(msl??ellipsoid,' m',0));
  set('precision',unit(!stale?d.acc:null,' m'));
@@ -151,6 +155,7 @@ function renderReadings(stale){
 function firstFix(ms){if(live)set('ttff',unit(ms/1000,' s'))}
 function satelliteData(rows){
  if(!live)return;
+ satellites=rows;if(el('gps').open)radar();
  satTime=rows.length?performance.now():0;
  const systems=['GNSS','GPS','SBAS','GLONASS','QZSS','BeiDou','Galileo','NavIC'];
  const used=new Set(),seen=new Set();

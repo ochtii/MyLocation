@@ -1,0 +1,147 @@
+const bytes=data=>Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+let municipalities;
+function town(y,x){
+ if(!municipalities){
+  municipalities=JSON.parse(Geo.utf8(Geo.unpack(bytes(townData)))).map(([id,name,poly])=>{
+   let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;
+   for(const ring of poly){
+    let u=0,v=0;
+    for(let i=0;i<ring.length;i+=2){
+     u+=ring[i];v+=ring[i+1];ring[i]=u;ring[i+1]=v;
+     a=Math.min(a,u);b=Math.min(b,v);c=Math.max(c,u);d=Math.max(d,v);
+    }
+   }
+   return [id,name,poly,a,b,c,d];
+  });
+  townData='';
+ }
+ x*=1e5;y*=1e5;
+ for(const [id,name,poly,a,b,c,d] of municipalities){
+  if(x<a||x>c||y<b||y>d)continue;
+  let hit=false;
+  for(const r of poly)for(let i=0,j=r.length-2;i<r.length;j=i,i+=2){
+   if((r[i+1]>y)!==(r[j+1]>y)&&x<(r[j]-r[i])*(y-r[i+1])/(r[j+1]-r[i+1])+r[i])hit=!hit;
+  }
+  if(hit)return [id,name];
+ }
+ return ['–','–'];
+}
+const plates={'Schwechat':'SW','Klosterneuburg':'KG','Leoben':'LE','Bad Aussee':'BA / LI','Altaussee':'BA / LI','Grundlsee':'BA / LI','Bad Mitterndorf':'BA / LI'};
+function registration(code,municipality,plate){
+ if(code==='612' && /^(Aich|Gröbming|Haus|Michaelerberg-Pruggern|Mitterberg-Sankt Martin|Öblarn|Ramsau am Dachstein|Schladming|Sölk)$/.test(municipality))return 'GB';
+ return plates[municipality]||plate||'–';
+}
+function borderDistance(y,x,name){
+ let best=Infinity;
+ const m=111195,scale=m*Math.cos(y*Math.PI/180);
+ for(const [id,,rings] of areas)if(id===name)for(const ring of rings){
+  for(let i=1;i<ring.length;i++){
+   const a=(ring[i-1][0]-x)*scale,b=(ring[i-1][1]-y)*m;
+   const u=(ring[i][0]-x)*scale-a,v=(ring[i][1]-y)*m-b;
+   const t=Math.max(0,Math.min(1,-(a*u+b*v)/(u*u+v*v||1)));
+   best=Math.min(best,Math.hypot(a+t*u,b+t*v));
+  }
+ }
+ return Number.isFinite(best)?'≈ '+Math.round(best).toLocaleString('de-AT')+' m':'–';
+}
+function stateLines(){
+ const edges=new Map(),lines=[];
+ for(const [name,,rings] of areas)for(const ring of rings)for(let i=1;i<ring.length;i++){
+  const a=ring[i-1],b=ring[i],key=[a.join(','),b.join(',')].sort().join('|');
+  const other=edges.get(key);
+  if(other){
+   if(other.state!==stateByDistrict[name])lines.push(other.line);
+   edges.delete(key);
+  }else edges.set(key,{state:stateByDistrict[name],line:[[a[1],a[0]],[b[1],b[0]]]});
+ }
+ for(const item of edges.values())lines.push(item.line);
+ return L.polyline(lines,{weight:4.5,opacity:.88,color:'#702e67',interactive:false,renderer:L.canvas(),lineCap:'round'});
+}
+function dms(v,pos,neg){
+ const n=Math.round(Math.abs(v)*360000);
+ return Math.floor(n/360000)+'° '+Math.floor(n/6000)%60+'′ '+(n%6000/100).toFixed(2)+'″ '+(v<0?neg:pos);
+}
+function utm(lat,lon){
+ if(lat>84||lat< -80)return '–';
+ let zone=Math.min(60,Math.floor((lon+180)/6)+1);
+ if(lat>=56&&lat<64&&lon>=3&&lon<12)zone=32;
+ if(lat>=72&&lon>=0&&lon<42)zone=lon<9?31:lon<21?33:lon<33?35:37;
+ const [e,n]=Geo.proj('EPSG:4326','+proj=utm +zone='+zone+(lat<0?' +south':'')+' +datum=WGS84 +units=m',[lon,lat]);
+ return zone+(lat<0?'S':'N')+' · '+Math.round(e)+' E · '+Math.round(n)+' N';
+}
+function parcel(raw,lat,lon){
+ const layers=new Geo.VectorTile(new Geo.Pbf(raw)).layers;
+ const x=(lon+180)/360*65536,y=(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)*32768;
+ function find(key){
+  const layer=layers[key];if(!layer)return {};
+  for(let i=0;i<layer.length;i++){
+   const f=layer.feature(i),u=(x%1)*f.extent,v=(y%1)*f.extent;
+   const [l,t,r,b]=f.bbox();
+   if(u<l||u>r||v<t||v>b)continue;
+   let match=false;
+   for(const ring of f.loadGeometry())if(inside(u,v,ring.map(p=>[p.x,p.y])))match=!match;
+   if(match)return f.properties;
+  }
+  return {};
+ }
+ const kg=find('kg'),gst=find('gst'),pg=find('pg');
+ return {kg:kg.kg,nr:kg.kg_nr||gst.kg,gst:gst.gnr,gkz:kg.gkz,pg:pg.pg};
+}
+let selected,lookupId=0;
+const requests=new Map();
+function queryData(weather){
+ const id=++lookupId,[lat,lon]=selected;
+ const target=weather?'weatherInfo':'parcelInfo';
+ requests.set(id,{target,weather,lat,lon});
+ set(target,'Wird geladen …');
+ Native.fetch(id,weather,weather?+lat.toFixed(3):lat,weather?+lon.toFixed(3):lon);
+ setTimeout(()=>receivedData(id,null),23500);
+}
+function receivedData(id,data){
+ const req=requests.get(id);if(!req)return;
+ requests.delete(id);
+ const {target,weather,lat,lon}=req;
+ try{
+  if(!data)throw Error();
+  if(weather){
+   const w=JSON.parse(Geo.utf8(bytes(data))).current,k=w.weather_code;
+   const label=k===0?'Klar':k<=2?'Leicht bewölkt':k===3?'Bedeckt':k<=48?'Nebel':k<=57?'Nieselregen':k<=67?'Regen':k<=77?'Schnee':k<=82?'Schauer':k<=86?'Schneeschauer':'Gewitter';
+   set(target,unit(w.temperature_2m,' °C')+' · '+label+'\nWind '+unit(w.wind_speed_10m,' km/h')+' · Feuchte '+unit(w.relative_humidity_2m,' %')+'\nModellzeit '+clock(typeof w.time==='number'?w.time*1000:Date.parse(w.time+'Z')));
+  }else{
+   const r=parcel(bytes(data),lat,lon);
+   set(target,'Katastralgemeinde: '+(r.kg||'–')+' ('+(r.nr||'–')+')\nGrundstück: '+(r.gst||'–')+'\nGemeinde: '+(r.pg||'–')+' · GKZ '+(r.gkz||'–'));
+  }
+ }catch(e){set(target,'Abfrage fehlgeschlagen. Bitte erneut versuchen.')}
+}
+function field(name,value,copy=false){
+ const box=document.createElement('div'),label=document.createElement('small'),val=document.createElement('strong');
+ label.textContent=name;val.textContent=value;box.append(label,val);
+ if(copy){
+  const b=document.createElement('button');b.textContent='Kopieren';b.className='inlineCopy';
+  b.onclick=()=>{Device.copy(value);b.textContent='Kopiert';setTimeout(()=>b.textContent='Kopieren',1300)};
+  box.prepend(b);
+ }
+ return box;
+}
+function locationDetails(){
+ if(!point)return;
+ selected=point.slice();requests.clear();
+ const [y,x]=selected,name=district(y,x),[code,plate]=districtCodes[name]||[];
+ const [id,city]=town(y,x);
+ const noon=new Date();noon.setHours(12,0,0,0);
+ const sun=Geo.sun.getTimes(noon,y,x);
+ const hour=t=>isNaN(t)?'–':t.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
+ const list=el('placeFields');list.textContent='';
+ list.append(field('Nächste Bezirksgrenze · Näherung',borderDistance(y,x,name)),
+  field('Gemeinde · Gemeindekennzahl',city+' · '+id),
+  field(code?.startsWith('9')?'Wien · Gemeindebezirkskennzahl':'Bezirk · Kennzahl',name+' · '+(code||'–')),
+  field('Kfz-Kennzeichen',registration(code,city,plate)),
+  field('Sonnenaufgang / Untergang · Handyzeit',hour(sun.sunrise)+' / '+hour(sun.sunset)),
+  field('Dezimalgrad',y.toFixed(6)+', '+x.toFixed(6),true),
+  field('Grad, Minuten, Sekunden',dms(y,'N','S')+'\n'+dms(x,'E','W'),true),
+  field('UTM · WGS 84',utm(y,x),true));
+ set('weatherInfo','Sendet gerundete Koordinaten an Open-Meteo.');
+ set('parcelInfo','Lädt den Kartenausschnitt vom BEV. Keine rechtsverbindliche Auskunft.');
+ el('parcelBox').hidden=el('parcelJump').hidden=!code;
+ el('place').showModal();el('place').scrollTop=0;
+}

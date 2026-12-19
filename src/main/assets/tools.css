@@ -1,0 +1,65 @@
+#startLive+button{min-height:44px}
+#startLive+button svg{width:24px;height:24px}
+#bearingBtn{background:white;border-radius:22px;display:grid;place-items:center;gap:0;box-shadow:0 2px 6px #0002;padding:4px;min-width:40px}
+#north{width:27px;height:27px;stroke:none}
+#angle{font-size:11px}
+.coneWrap{pointer-events:none}
+.cone{width:100%;height:100%;clip-path:polygon(50% 50%,0 0,100% 0);background:radial-gradient(circle,#008bcbbe,transparent 71%)}
+#measurement{position:fixed;bottom:22px;left:5%;width:90%;z-index:1400;background:#103c35;color:white;border-radius:20px;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;box-shadow:0 3px 14px #0003}
+#measurement b{font-size:15px}
+.measuring main,.measuring header{display:none}
+.endPoint{display:grid;place-items:center;background:#bd4908;border:2px solid white;color:white;border-radius:50%;font-weight:bold;box-shadow:0 1px 5px #0004}
+#notice{position:fixed;z-index:2000;bottom:15px;left:50%;transform:translateX(-50%);background:#143c38;color:white;padding:10px 18px;font-size:14px;border-radius:15px;width:max-content;max-width:90%;pointer-events:none}
+.extra{width:min(94vw,440px);padding:0 18px 20px;max-height:90vh;font-size:15px}
+.extra h2{margin:0;font-size:21px}
+.extra .title{display:flex;align-items:center;justify-content:space-between;padding:10px 0;position:sticky;top:0;background:inherit;z-index:1}
+.extra .title button{width:44px;font-size:22px}
+.extra h3{margin:15px 0 9px;font-size:15px}
+.extra p{font-size:13px;color:#516766;white-space:pre-line}
+.extra button{padding:7px;line-height:1.2}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.pair button{min-height:52px;font-size:14px}
+.extra label,#placeFields>div{display:block;border-top:1px solid #809f962f;padding:10px 0;min-height:46px;white-space:pre-line;overflow-wrap:anywhere}
+.extra label{display:flex;align-items:center;justify-content:space-between}
+.extra input{width:21px;height:21px;accent-color:#008267}
+.extra canvas,#sky{width:100%;max-width:320px;display:block;margin:auto}
+.extra .inlineCopy{float:right;min-height:36px;width:auto;font-size:12px}
+#placeFields small{margin-bottom:2px}
+#placeFields strong{font-size:14px}
+#tour button:not(.title button){margin-top:8px}
+#gpsLink,#saveTrip{margin-top:8px}
+.tiles>div{background:#edf5f2;padding:9px;border-radius:12px}
+#topStatus{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#placeBtn{padding:0 7px;background:transparent;min-height:36px;margin:-7px 0;font-size:13px;flex-shrink:0}
+.night{color-scheme:dark;background:#0f2022;color:#edf7f6}
+.night main,.night dialog,.night header,.night .title,.night .district-controls,.night #bearingBtn,.night #searching,.night #offline{background:#14282a;color:#ecf9f5}
+.night .grid div,.night .tiles>div,.night #readings div,.night button:not(#loc,#startLive,#metrics,#stopLive),.night #gps tr.used{background:#244041;color:#adf2dc}
+.night .district-controls button[aria-pressed=true]:not(#loc){background:#00775f;color:white}
+.night .extra p,.night small,.night #city,.night #coords,.night #sourceHint,.night #quality,.night #status,.night #gpsStatus,.night #satCount,.night a{color:#b4d5d0!important}
+.night #map{background:#243236}
+.night .leaflet-tile-pane{filter:invert(.94) hue-rotate(170deg) brightness(.83)}
+.night .leaflet-control-attribution,.night .leaflet-control-zoom a{background:#152526}
+.night #grip:not(#loc){background:transparent}
+.night #placeBtn:not(#loc){background:transparent}
+@media(max-width:350px){.district-controls button{padding:0 5px}}
+
+.night header svg:first-child{color:#7fe2c9}
+.night .copy:not(#loc):not(#share):not(#stopLive){background:transparent}
+.night .copy.done:not(#loc):not(#share):not(#stopLive){background:#094d40}
+#startLive+button svg{width:24px;height:24px}
+#gpsLink{margin:0 0 8px}
+#gps .row:first-child{position:sticky;top:-16px;background:inherit;z-index:2;padding:6px 0}
+#gps canvas{max-width:260px}
+#skyLabel{font-size:13px;margin:6px 0}
+.night .leaflet-borderNames-pane span{color:white!important;-webkit-text-stroke:1px #163548!important;text-shadow:0 0 2px #111!important}
+#place #placeFields>div{padding:9px 0}
+#placeFields strong{white-space:pre-line}
+#gps .row:first-child h2{font-size:19px}
+#tour .title{padding-bottom:5px}
+#gpsLink{font-size:14px}
+#notice{z-index:2200}
+@media(max-height:500px){
+ .tracking #map{min-height:110px}
+ .tracking #details{max-height:calc(100vh - 152px)}
+ .tracking #bearingBtn{margin-top:5px}
+}
