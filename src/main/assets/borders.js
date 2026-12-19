@@ -56,8 +56,8 @@ function borderNames(map, enabled) {
       const r=e.getBoundingClientRect();
       if(r.width && r.height)blocked.push([r.left-root.left,r.top-root.top,r.right-root.left,r.bottom-root.top]);
     }
-    const font=map.getZoom()>=15?14:12;
-    measure.font='bold '+font+'px Arial,sans-serif';
+    const font=map.getZoom()>=15?11:10;
+    measure.font='500 '+font+'px Arial,sans-serif';
     const paths=new Map();
     function contains(name,x,y){
       if(!paths.has(name)){
@@ -82,7 +82,7 @@ function borderNames(map, enabled) {
         const text=name.replace(/^Wien (\d+\.) /,'$1 ');
         return {name,text,w:measure.measureText(text).width/2+3};
       });
-      for(const gap of [font+2,font+9,font+17]){
+      for(const gap of [font,font+6,font+13]){
         const w=Math.max(...labels.map(l=>l.w)),h=gap+font/2+3;
         const rx=Math.abs(c)*w+Math.abs(s)*h,ry=Math.abs(s)*w+Math.abs(c)*h;
         if(x-rx<3 || x+rx>size.x-3 || y-ry<3 || y+ry>size.y-3 ||
@@ -104,9 +104,9 @@ function borderNames(map, enabled) {
           const p=map.containerPointToLayerPoint([x-s*offset,y+c*offset]);
           const label=document.createElement('span');
           label.textContent=text;label.dataset.district=name;
-          label.style.cssText='position:absolute;white-space:nowrap;color:#162e48;'+
-            'text-shadow:0 1px 3px #fff;font:bold '+font+'px Arial,sans-serif;'+
-            '-webkit-text-stroke:3px white;paint-order:stroke fill;'+
+          label.style.cssText='position:absolute;white-space:nowrap;color:#394958;'+
+            'text-shadow:0 0 2px #fff;font:500 '+font+'px Arial,sans-serif;'+
+            '-webkit-text-stroke:2px white;paint-order:stroke fill;'+
             'left:'+p.x+'px;top:'+p.y+'px;transform:translate(-50%,-50%) rotate('+Math.atan2(s,c)+'rad)';
           pane.appendChild(label);
         });

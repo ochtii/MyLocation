@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.10 · 19.12.2026
+
+Android-VersionCode 11. Die Bezirksnamen stehen näher an der Grenze und erscheinen in schlankerer Schrift mit 10 oder 11 Pixeln je nach Zoomstufe.
+
+SHA-256 von `MyLocation-1.10.apk`
+
+```
+4095b8ba07ed5e435143031ae8398448973817b7610b75cf714fdec91e94ab76
+```
+
 ## 1.9 · 19.12.2026
 
 Android-VersionCode 10. Gemeinsame Bezirksgrenzen erhalten beim Hineinzoomen beidseitige Beschriftungen, auch für die Wiener Gemeindebezirke.
