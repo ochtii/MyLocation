@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.29 · 19.12.2026
+
+Android-VersionCode 30. Neu unter Werkzeuge → Messen: „Raum scannen“ setzt mit der AR-Kamera die Raumecken am Boden und erstellt einen Grundriss mit Wandlängen, Fläche, Umfang und PDF. Die Kameramessung hat dafür den neuen Modus „Raum“ und funktioniert darin auch ohne AR-Tiefendaten. „Höhenmesser & Stockwerk“ eicht den Luftdrucksensor auf die Laserscan-Geländehöhe und zeigt barometrische Höhe, Höhe über Gelände und Stockwerk. Die Tour zeigt neu die Fahrdynamik mit G-Kraft-Kreis, automatischer 0–50- und 0–100-Zeit, letzter Bremsung und Baro-Höhe. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.29.apk`
+
+```
+c019385657bc4dcce08a12f5935102d9b937beb473ed6e2d61ba5a260dc58529
+```
+
 ## 1.28 · 19.12.2026
 
 Android-VersionCode 29. „In der Nähe“ zeigt die Kategorien wieder als Kacheln. „Alle auf der Karte anzeigen“ erscheint erst nach der Auswahl einer Kategorie.
