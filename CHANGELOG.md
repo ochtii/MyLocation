@@ -1,5 +1,17 @@
 # Änderungen
 
+## 1.25 · 19.12.2026
+
+Android-VersionCode 26. Neues Werkzeugmenü mit Kacheln und eingeklappten Einstellungen. Gemeinde-Steckbrief mit Einwohnern 2026, Rang im Bundesland, Entwicklung seit 2016, Fläche und Dichte (Statistik Austria). Ortsdetails listen alle Nachbarstaaten mit Luftlinie, Antippen zeigt die Linie. „In der Nähe“ mit Umkreisregler bis 5 km und „Alle auf der Karte anzeigen“.
+
+Neuer Signaturschlüssel: 1.24 vor der Installation deinstallieren. Zertifikat SHA-256 `cafa193a8f009e69b1a5449a9381e20789e2dbaeece5363945278c8133e89779`.
+
+SHA-256 von `MyLocation-1.25.apk`
+
+```
+12f3643d2ca06cf742dbc4e8a00a6a2745b4548a75270eac67e14477757be836
+```
+
 ## 1.24 · 19.12.2026
 
 Android-VersionCode 25. Optionale Kataster-, Grenz-, Höhen- und Wiener Planungsebenen, BEV-Adresssuche, sechs Umgebungskategorien, Gerichtsbezirk und Grenzabstände, Geländeprofil sowie Dienstprüfung mit festen Beispielorten. Die Ortsdetails verlinken die Landesportale.
