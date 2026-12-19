@@ -1,4 +1,18 @@
-let gga, gsa;
+let gga, gsa, rmc, lastSource;
+function acceptLocation(d){
+ if(!live || d.age>10000)return;
+ const priority={gps:3,fused:2,network:1};
+ if(lastSource){
+  const before=priority[lastSource.provider]||0, next=priority[d.provider]||0;
+  const delta=d.elapsed-lastSource.elapsed;
+  // Providers timestamp independently. A later network callback must not hide a fresh GPS fix.
+  if(next<before && delta<10000)return;
+  if(next===before && delta<=0)return;
+  if(next>before && delta< -5000)return;
+ }
+ lastSource=d;
+ liveFix(d);
+}
 let live=false, fix=null, lastAddress=null, lastLookup=0, follow=true;
 let flightUntil=0, heartbeat, received, satTime, startedAt;
 const unit=(v,u,n=1)=>Number.isFinite(v)?v.toLocaleString('de-AT',{maximumFractionDigits:n})+u:'–';
@@ -9,9 +23,9 @@ function startLive(){
  el('liveBar').hidden=false;el('startLive').hidden=true;
  el('loc').hidden=true;el('centerLive').hidden=false;
  el('share').disabled=true;
- gga=gsa=null;set("quality","");set('speed','–');set('high','–');set('precision','–');set('ttff','–');
+ gga=gsa=rmc=lastSource=null;set("quality","");set('speed','–');set('high','–');set('precision','–');set('ttff','–');
  set('readings','');satelliteData([]);
- set('status','Live · Warte auf Position …');
+ set('sourceHint','');set('status','Live · Warte auf Position …');
  el('searching').hidden=false;
  tick();heartbeat=setInterval(tick,1000);
  try{Device.tracking(true)}catch(e){endLive('Live-Modus nicht verfügbar')}
@@ -39,7 +53,8 @@ function stopLive(){
 function tick(){
  const age=fix?Math.floor((performance.now()-received+fix.age)/1000):0;
  const stale=age>10;
- if(gga && performance.now()-gga.at>6000)gga=null;
+ if(gga && performance.now()-gga.at>5000)gga=null;
+ if(rmc && performance.now()-rmc.at>5000)rmc=null;
  if(gsa && performance.now()-gsa.at>6000)gsa=null;
  drawQuality();
  if(satTime && performance.now()-satTime>10000)satelliteData([]);
@@ -49,6 +64,8 @@ function tick(){
  el('liveBar').classList.toggle('stale',stale);
  if(stale){set('speed','–');set('status',msg)}
  set('age',fix?age+' s':'–');
+ renderReadings(stale);
+
 }
 function centerLive(){
  follow=true;
@@ -88,21 +105,41 @@ function liveFix(d){
   }
  }
  el('share').disabled=false;
- const msl=d.msl??(gga && gga.height);
- const altitude=msl??d.alt;
- set('speed',unit(d.speed*3.6,' km/h'));set('high',unit(altitude,' m',0));
- set('precision',unit(d.acc,' m'));
  set('status','Live · '+(d.mock?'Simuliert':d.provider.toUpperCase())+' · '+clock(d.time));
- const heading=Number.isFinite(d.bearing)?' '+['N','NO','O','SO','S','SW','W','NW'][Math.round(d.bearing/45)%8]:'';
+ tick();
+}
+function renderReadings(stale){
+ const d=fix||{};
+ const now=performance.now();
+ const ok=n=>n && now-n.at<5000 && !d.mock;
+ const h=ok(gga)?gga.height:null;
+ const geoid=ok(gga)&&gga.geoid!==''?Number(gga.geoid):NaN;
+ const msl=(!stale?d.msl:null)??h;
+ const ellipsoid=(!stale?d.alt:null)??(Number.isFinite(h)&&Number.isFinite(geoid)?h+geoid:null);
+ const speed=(!stale?d.speed:null)??(ok(rmc)?rmc.speed:null);
+ const bearing=(!stale?d.bearing:null)??(ok(rmc)?rmc.course:null);
+ const nmea=(Number.isFinite(h)&&(stale||!Number.isFinite(d.msl))) ||
+   (ok(rmc)&&((Number.isFinite(speed)&&(stale||!Number.isFinite(d.speed))) ||
+   (Number.isFinite(bearing)&&(stale||!Number.isFinite(d.bearing)))));
+ const hint=[];
+ if(!fix || stale || d.provider==='network')hint.push('Noch keine aktuelle GPS-Position. Die Satellitenliste bezieht sich auf den letzten Satellitenfix.');
+ if(nmea)hint.push('Ergänzende Messwerte aus GPS-Nachrichten (NMEA).');
+ if(!Number.isFinite(bearing))hint.push('Ein Bewegungskurs fehlt häufig im Stand.');
+ set('sourceHint',hint.join(' '));
+ set('speed',Number.isFinite(speed)?unit(speed*3.6,' km/h'):'–');
+ set('high',unit(msl??ellipsoid,' m',0));
+ set('precision',unit(!stale?d.acc:null,' m'));
+ const heading=Number.isFinite(bearing)?' '+['N','NO','O','SO','S','SW','W','NW'][Math.round(bearing/45)%8]:'';
+ const coord=v=>Number.isFinite(v)?v.toFixed(7)+'°':'–';
  const stats=[
- ['Breitengrad',d.lat.toFixed(7)+'°'],['Längengrad',d.lon.toFixed(7)+'°'],
+ ['Breitengrad',coord(d.lat)],['Längengrad',coord(d.lon)],
  ['Horizontal ±',unit(d.acc,' m')],['Vertikal ±',unit(d.vertical,' m')],
- ['Höhe WGS 84',unit(d.alt,' m')],['Meereshöhe',unit(msl,' m')],
- ['Meereshöhe ±',unit(d.mslAcc,' m')],['Tempo',unit(d.speed*3.6,' km/h')],
- ['Geschwindigkeit',unit(d.speed,' m/s',2)],['Tempo ±',unit(d.speedAcc*3.6,' km/h')],
- ['Bewegungskurs',unit(d.bearing,'°')+heading],['Kurs ±',unit(d.bearingAcc,'°')],
- ['Quelle',d.provider.toUpperCase()],['Messzeit UTC',new Date(d.time).toISOString().slice(11,23)],
- ['Zeitunsicherheit',unit(d.uncertainty,' ns')],['Simuliert',d.mock?'Ja':'Nein']];
+ ['Höhe WGS 84',unit(ellipsoid,' m')],['Meereshöhe',unit(msl,' m')],
+ ['Meereshöhe ±',unit(d.mslAcc,' m')],['Tempo',Number.isFinite(speed)?unit(speed*3.6,' km/h'):'–'],
+ ['Geschwindigkeit',unit(speed,' m/s',2)],['Tempo ±',unit(d.speedAcc*3.6,' km/h')],
+ ['Bewegungskurs',unit(bearing,'°')+heading],['Kurs ±',unit(d.bearingAcc,'°')],
+ ['Positionsquelle',fix?d.provider.toUpperCase():'–'],['Messzeit UTC',fix?new Date(d.time).toISOString().slice(11,23):'–'],
+ ['Zeitunsicherheit',unit(d.uncertainty,' ns')],['Simuliert',!fix?'–':d.mock?'Ja':'Nein']];
  const list=el('readings');
  for(let i=0;i<stats.length;i++){
   if(!list.children[i]){
@@ -110,7 +147,6 @@ function liveFix(d){
   }
   const item=list.children[i];item.firstChild.textContent=stats[i][0];item.lastChild.textContent=stats[i][1];
  }
- tick();
 }
 function firstFix(ms){if(live)set('ttff',unit(ms/1000,' s'))}
 function satelliteData(rows){
@@ -128,15 +164,20 @@ function satelliteData(rows){
  set('satCount',rows.length?used.size+' / '+seen.size+' genutzt':'Keine Satellitendaten');
 }
 
-function nmeaData([type,a,b,c,d,e]){
+function nmeaData([type,a,b,c,d,e],timestamp){
  if(!live)return;
  const at=performance.now();
- if(type==='GGA'){
+ if(timestamp>1e12 && Math.abs(Date.now()-timestamp)>5000)return;
+ if(type==='RMC'){
+  const speed=a!=='' && Number(a)>=0?Number(a)*1852/3600:null;
+  const course=b!=='' && Number(b)>=0 && Number(b)<360?Number(b):null;
+  rmc={at,speed,course};
+ }else if(type==='GGA'){
   gga=Number(a)>0?{at,quality:Number(a),count:Number(b),hdop:c,height:d?Number(d):null,geoid:e}:null;
  }else if(type==='GSA'){
   gsa=Number(a)>1?{at,mode:a,pdop:b,hdop:c,vdop:d}:null;
  }
- drawQuality();
+ tick();
 }
 function drawQuality(){
  const parts=[];

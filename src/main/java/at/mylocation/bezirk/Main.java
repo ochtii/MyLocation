@@ -16,7 +16,7 @@ public class Main extends Activity implements LocationListener {
  getWindow().setStatusBarColor(0xff103c35);
  lm=(LocationManager)getSystemService(LOCATION_SERVICE);
  w=new WebView(this);setContentView(w);
- WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.11 (at.mylocation.bezirk)");
+ WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.12 (at.mylocation.bezirk)");
  w.setWebViewClient(new WebViewClient(){
  public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
  if("https".equals(r.getUrl().getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,r.getUrl()));}catch(Exception e){}
@@ -63,17 +63,29 @@ public class Main extends Activity implements LocationListener {
   public void onNmeaMessage(String sentence,long timestamp){
    if(!live||!active||sentence==null)return;
    String[] fields=sentence.split("[,*]",-1);
-   if(fields.length<12)return;
+   if(fields.length<10)return;
    JSONArray data=new JSONArray();
-   if(fields[0].endsWith("GGA")){
-    data.put("GGA").put(fields[6]).put(fields[7]).put(fields[8]).put(fields[9]).put(fields[11]);
+   if(fields[0].endsWith("RMC") && "A".equals(fields[2])){
+    data.put("RMC").put(fields[7]).put(fields[8]);
+   }else if(fields[0].endsWith("GGA") && fields.length>=13){
+    data.put("GGA").put(fields[6]).put(fields[7]).put(fields[8]).put("M".equals(fields[10])?fields[9]:"").put("M".equals(fields[12])?fields[11]:"");
    }else if(fields[0].endsWith("GSA") && fields.length>=18){
     data.put("GSA").put(fields[2]).put(fields[15]).put(fields[16]).put(fields[17]);
    }else return;
-   js("nmeaData("+data+")");
+   js("nmeaData("+data+","+timestamp+")");
   }
  };
- long lastGps,lastFix;
+ long lastGps;
+ void recoverGps(){
+  if(!live||!active||SystemClock.elapsedRealtime()-lastGps<1500)return;
+  try{
+   Location cached=lm.getLastKnownLocation(LocationManager.GPS_PROVIDER);
+   if(cached!=null && cached.getElapsedRealtimeNanos()/1000000>=started)liveLocation(cached);
+  }catch(RuntimeException ignored){}
+ }
+ static void optional(JSONObject d,String key,double value)throws JSONException{
+  if(!Double.isNaN(value)&&!Double.isInfinite(value))d.put(key,value);
+ }
  GnssStatus.Callback satellites=new GnssStatus.Callback(){
   public void onSatelliteStatusChanged(GnssStatus s){
    if(!live||!active)return;
@@ -90,6 +102,7 @@ public class Main extends Activity implements LocationListener {
      rows.put(row);
     }
     js("satelliteData("+rows+")");
+    recoverGps();
    }catch(RuntimeException ignored){}
   }
   public void onFirstFix(int ms){if(live)js("firstFix("+ms+")");}
@@ -98,36 +111,37 @@ public class Main extends Activity implements LocationListener {
  void liveLocation(Location l){
   long t=l.getElapsedRealtimeNanos()/1000000;
   boolean gps="gps".equals(l.getProvider());
-  if(t<started-3000 || t<lastFix || (!gps && (t-lastGps<3500 || t-lastFix<800)))return;
-  if(gps)lastGps=t;
-  lastFix=t;
+  long now=SystemClock.elapsedRealtime();
+  if(t<started-3000 || now-t>10000 || (gps && t<=lastGps))return;
   try{
    JSONObject d=new JSONObject();
    d.put("lat",l.getLatitude()).put("lon",l.getLongitude()).put("time",l.getTime())
     .put("provider",l.getProvider()).put("mock",l.isFromMockProvider())
     .put("age",Math.max(0,SystemClock.elapsedRealtime()-t));
-   if(l.hasAccuracy())d.put("acc",l.getAccuracy());
-   if(l.hasAltitude())d.put("alt",l.getAltitude());
-   if(l.hasSpeed())d.put("speed",l.getSpeed());
-   if(l.hasBearing())d.put("bearing",l.getBearing());
-   if(l.hasVerticalAccuracy())d.put("vertical",l.getVerticalAccuracyMeters());
-   if(l.hasSpeedAccuracy())d.put("speedAcc",l.getSpeedAccuracyMetersPerSecond());
-   if(l.hasBearingAccuracy())d.put("bearingAcc",l.getBearingAccuracyDegrees());
+   if(l.hasAccuracy())optional(d,"acc",l.getAccuracy());
+   if(l.hasAltitude())optional(d,"alt",l.getAltitude());
+   if(l.hasSpeed())optional(d,"speed",l.getSpeed());
+   if(l.hasBearing())optional(d,"bearing",l.getBearing());
+   if(l.hasVerticalAccuracy())optional(d,"vertical",l.getVerticalAccuracyMeters());
+   if(l.hasSpeedAccuracy())optional(d,"speedAcc",l.getSpeedAccuracyMetersPerSecond());
+   if(l.hasBearingAccuracy())optional(d,"bearingAcc",l.getBearingAccuracyDegrees());
    if(Build.VERSION.SDK_INT>=34){
-    if(l.hasMslAltitude())d.put("msl",l.getMslAltitudeMeters());
-    if(l.hasMslAltitudeAccuracy())d.put("mslAcc",l.getMslAltitudeAccuracyMeters());
+    if(l.hasMslAltitude())optional(d,"msl",l.getMslAltitudeMeters());
+    if(l.hasMslAltitudeAccuracy())optional(d,"mslAcc",l.getMslAltitudeAccuracyMeters());
    }
    if(Build.VERSION.SDK_INT>=29 && l.hasElapsedRealtimeUncertaintyNanos())
-    d.put("uncertainty",l.getElapsedRealtimeUncertaintyNanos());
-   js("liveFix("+d+")");
+    optional(d,"uncertainty",l.getElapsedRealtimeUncertaintyNanos());
+   d.put("elapsed",t);
+   if(gps)lastGps=t;
+   js("acceptLocation("+d+")");
   }catch(JSONException ignored){}
  }
  protected void onStart(){super.onStart();visible=true;}
  void start(){
  if(!visible){live=false;js("fail('App nicht sichtbar.')");return;}
  if(checkSelfPermission(permission.ACCESS_COARSE_LOCATION)!=0){requesting=true;requestPermissions(new String[]{permission.ACCESS_FINE_LOCATION,permission.ACCESS_COARSE_LOCATION},7);return;}
- stopFix();lastFix=lastGps=-10000;best=null;started=SystemClock.elapsedRealtime();
- for(String p:new String[]{"fused","gps","network"})try{
+ stopFix();lastGps=-10000;best=null;started=SystemClock.elapsedRealtime();
+ for(String p:new String[]{"gps","fused","network"})try{
  if(lm.isProviderEnabled(p)){lm.requestLocationUpdates(p,live?1000:500,0,this);active=true;}
  }catch(Exception e){}
  if(!active){live=false;js("fail('Bitte Standort in den Einstellungen aktivieren.')");return;}

@@ -20,6 +20,8 @@ Tippe auf **GPS-Details**, um die Messwerte zu öffnen.
 - Zeit bis zur ersten GPS-Position, genutzte und sichtbare Satelliten, System, Kennung, Signalstärke, Höhenwinkel, Azimut, Trägerfrequenz, Basisband, Almanach und Ephemeriden
 - Aus NMEA-Nachrichten gegebenenfalls Fix-Typ, Geoidabstand und Satellitengeometrie (PDOP, HDOP, VDOP)
 
+Die Positionsquelle steht in den GPS-Details. Eine frische GPS-Position hat zehn Sekunden lang Vorrang vor kombinierten und Netzwerkpositionen. Satellitendaten und Standortmessungen treffen unabhängig voneinander ein. Bei fehlenden Werten ergänzt die App Meereshöhe, Geoidabstand, Tempo und Kurs aus gültigen NMEA-Nachrichten für bis zu fünf Sekunden. Aus Meereshöhe und Geoidabstand kann sie die WGS-84-Höhe berechnen.
+
 Die Leiste bevorzugt die Meereshöhe, sonst die WGS-84-Höhe. Ein Strich steht für fehlende Daten. Bei einer mehr als zehn Sekunden alten Position erscheint ein Hinweis. Satellitendaten erfordern Geräteunterstützung und guten Empfang. Android kann auch eine kombinierte Position oder eine Netzwerkposition liefern.
 
 Bezirk und Bundesland werden mit jeder Position lokal ermittelt. Die Adressabfrage erfolgt bei Bewegung in größeren Abständen, damit der Adressdienst nicht bei jeder Messung aufgerufen wird. Die Adresse kann daher zeitweise fehlen. **Teilen** übergibt eine Momentaufnahme. Die Live-Messung endet, sobald die App nicht mehr sichtbar ist.

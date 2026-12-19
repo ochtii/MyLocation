@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.12 · 19.12.2026
+
+Android-VersionCode 13. Frische GPS-Messungen erhalten Vorrang. Ungültige Einzelwerte verwerfen die übrigen Daten nicht mehr. Die GPS-Details nutzen zusätzlich GGA- und RMC-Nachrichten für Höhe, Tempo und Kurs.
+
+SHA-256 von `MyLocation-1.12.apk`
+
+```
+ffc883aee8a56d866f9c3611ec657def348f855428e8e3c0fe7847998e0ef0b9
+```
+
 ## 1.11 · 19.12.2026
 
 Android-VersionCode 12. Die Bezirksnamen erscheinen in graublauer Normalschrift mit 9 oder 10 Pixeln und einem schmaleren, halbtransparenten Rand.
