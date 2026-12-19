@@ -67,9 +67,9 @@ Ziehe den Griff am oberen Rand des Infofelds nach unten. Die Karte füllt dann d
 
 ## Bezirke auf der Karte
 
-Oben links lassen sich **Grenzen** und **Farben** getrennt ein- und ausschalten. Beide sind beim ersten Start aktiv. Die App merkt sich die Auswahl auf dem Gerät. In Wien zeigt die Karte alle 23 Gemeindebezirke. Die Flächen sind halbtransparent und benachbarte Bezirke haben unterschiedliche Farben.
+Unter **Werkzeuge → Anzeige** lassen sich **Bezirksgrenzen** und **Bezirksfarben** getrennt ein- und ausschalten. Beide sind beim ersten Start aktiv. Die App merkt sich die Auswahl auf dem Gerät. In Wien zeigt die Karte alle 23 Gemeindebezirke. Die Flächen sind halbtransparent und benachbarte Bezirke haben unterschiedliche Farben.
 
-Ab Zoomstufe 13 zeigt die Karte an gemeinsamen Bezirksgrenzen auf jeder Seite den zugehörigen Namen. In Wien erscheinen Nummer und Name des Gemeindebezirks. Wenn beide Namen zu wenig Platz haben, hilft weiteres Hineinzoomen oder Verschieben der Karte. Der Schalter **Grenzen** blendet die Beschriftung mit den Linien aus.
+Ab Zoomstufe 13 zeigt die Karte an gemeinsamen Bezirksgrenzen auf jeder Seite den zugehörigen Namen. In Wien erscheinen Nummer und Name des Gemeindebezirks. Wenn beide Namen zu wenig Platz haben, hilft weiteres Hineinzoomen oder Verschieben der Karte. Der Schalter **Bezirksgrenzen** blendet die Beschriftung mit den Linien aus.
 
 Bei Änderungen der Bezirksdaten erzeugt `python3 scripts/colors.py` die Farbzuordnung neu.
 

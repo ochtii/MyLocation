@@ -32,16 +32,14 @@
 #topStatus{display:flex;align-items:center;justify-content:space-between;gap:4px}
 #placeBtn{padding:0 7px;background:transparent;min-height:36px;margin:-7px 0;font-size:13px;flex-shrink:0}
 .night{color-scheme:dark;background:#0f2022;color:#edf7f6}
-.night main,.night dialog,.night header,.night .title,.night .district-controls,.night #bearingBtn,.night #searching,.night #offline{background:#14282a;color:#ecf9f5}
+.night main,.night dialog,.night header,.night .title,.night #bearingBtn,.night #searching,.night #offline{background:#14282a;color:#ecf9f5}
 .night .grid div,.night .tiles>div,.night #readings div,.night button:not(#loc,#startLive,#metrics,#stopLive),.night #gps tr.used{background:#244041;color:#adf2dc}
-.night .district-controls button[aria-pressed=true]:not(#loc){background:#00775f;color:white}
 .night .extra p,.night small,.night #city,.night #coords,.night #sourceHint,.night #quality,.night #status,.night #gpsStatus,.night #satCount,.night a{color:#b4d5d0!important}
 .night #map{background:#243236}
 .night .leaflet-tile-pane{filter:invert(.94) hue-rotate(170deg) brightness(.83)}
 .night .leaflet-control-attribution,.night .leaflet-control-zoom a{background:#152526}
 .night #grip:not(#loc){background:transparent}
 .night #placeBtn:not(#loc){background:transparent}
-@media(max-width:350px){.district-controls button{padding:0 5px}}
 
 .night header svg:first-child{color:#7fe2c9}
 .night .copy:not(#loc):not(#share):not(#stopLive){background:transparent}

@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.16 · 19.12.2026
+
+Android-VersionCode 17. Bezirksgrenzen und Bezirksfarben lassen sich unter Werkzeuge → Anzeige getrennt umschalten. Die beiden Tasten auf der Karte entfallen. Die bisherige Auswahl bleibt erhalten.
+
+SHA-256 von `MyLocation-1.16.apk`
+
+```
+49a7db18d3fc8b2a770bf047d148ce11d94300dce4bcd3d12368a9ec375aa1f9
+```
+
 ## 1.15 · 19.12.2026
 
 Android-VersionCode 16. Die separate Kartentaste beim Kompass wechselt zwischen Nord und Auto. Im Automatikmodus dreht sich die Karte mit der Blickrichtung. Die Auswahl bleibt nach einem Neustart erhalten.

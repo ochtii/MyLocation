@@ -7,11 +7,6 @@ function addDistricts(map) {
       color:'#213855', fillColor:palette[districtColors[name]], fillOpacity:0.27
     }));
   const group = L.layerGroup(shapes);
-  const controls = L.control({position:'topleft'});
-  const panel = L.DomUtil.create('div','district-controls');
-  L.DomEvent.disableClickPropagation(panel);
-  controls.onAdd = () => panel;
-  controls.addTo(map);
   let flags = window.Device && Device.layers ? Device.layers() : 3;
   const drawNames = borderNames(map, () => !!(flags & 1));
   function paint() {
@@ -23,15 +18,12 @@ function addDistricts(map) {
     if(flags) group.addTo(map);
     else group.remove();
     drawNames();
-    for(const button of panel.children)
-      button.setAttribute('aria-pressed',String(!!(flags & Number(button.dataset.bit))));
   }
-  for(const [bit,title] of [[1,'Grenzen'],[2,'Farben']]){
-    const button=L.DomUtil.create('button','',panel);
-    button.dataset.bit=bit;
-    button.textContent=title;
-    button.onclick=()=>{
-      flags ^= bit;
+  for(const [bit,id] of [[1,'districtBorders'],[2,'districtFills']]){
+    const box=document.getElementById(id);
+    box.checked=!!(flags & bit);
+    box.onchange=()=>{
+      flags=box.checked ? flags | bit : flags & ~bit;
       paint();
       if(window.Device && Device.saveLayers) Device.saveLayers(flags);
     };
