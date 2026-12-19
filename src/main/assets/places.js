@@ -83,7 +83,7 @@ function borderDistances(y,x,name){
  return [...nearest.values()].sort((a,b)=>a[1]-b[1]||a[0].localeCompare(b[0],'de'));
 }
 function neighborList(y,x,name){
- const box=document.createElement('div'),heading=document.createElement('small');
+ const box=document.createElement('div'),heading=document.createElement('small');box.className='neighborBox';
  heading.textContent='Bezirksgrenzen · für Luftlinie antippen';
  box.append(heading);
  const rows=borderDistances(y,x,name);
@@ -91,8 +91,8 @@ function neighborList(y,x,name){
   const row=document.createElement('button'),amount=document.createElement('strong');
   row.className='neighbor';
   amount.textContent=Math.round(meters).toLocaleString('de-AT')+' m';
-  const arrow=document.createElement('span');arrow.textContent='→';
-  row.append(amount,arrow,neighbor.replace(/^Wien /,''));
+  const label=document.createElement('span');label.className='nbName';label.textContent=neighbor.replace(/^Wien /,'');
+  row.append(label,amount);
   row.onclick=()=>showBoundary([y,x],name,neighbor,meters,foot);
   box.append(row);
  }

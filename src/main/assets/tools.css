@@ -103,9 +103,14 @@
 .neighbor strong{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap!important}
 .neighbor span{color:var(--t008267)}
 .night .neighbor span{color:var(--t80e7cc)}
-#place .neighbor{background:transparent;color:inherit;justify-content:start;text-align:left;border-radius:10px;font-weight:normal;align-items:center;grid-template-columns:5em 1em 1fr;border-bottom:1px solid #809f9626}
-#place .neighbor:after{content:"›";grid-column:4;color:var(--t008267);font-size:20px}
-#place .neighbor:active{background:#75cfaf33}
+#place .neighbor,.night #place .neighbor{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 4px 8px 2px;margin:0;background:transparent;color:inherit;border-radius:0;font-weight:normal;font-size:16px;text-align:left;justify-content:flex-start;border-bottom:1px solid #809f9630}
+#place .neighbor:last-child{border-bottom:none}
+#place .neighbor .nbName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#place .neighbor strong{font-size:14px;font-weight:600;color:var(--t006e59);font-variant-numeric:tabular-nums;white-space:nowrap}
+.night #place .neighbor strong{color:var(--t80e7cc)}
+#place .neighbor:after{content:"›";font-size:22px;line-height:1;opacity:.55;margin-left:2px}
+#place .neighbor:active{background:#75cfaf26}
+.neighborBox{margin-top:4px}.neighborBox>small{display:block;margin:6px 0 2px;opacity:.75}
 .boundaryView main,.boundaryView header{display:none}
 .boundaryView #map{min-height:0}
 .boundaryView .leaflet-bottom{bottom:0}
@@ -202,3 +207,4 @@ label[for=roomName]{gap:10px}
 #replaySlider{width:100%;margin:10px 0 4px}
 .replayBar{display:flex;gap:8px}.replayBar button{flex:1;margin:0}
 #replayView .fine{font-size:12px;opacity:.75;margin:4px 0 0}
+#place .neighbor .nbName{color:#1f2a28}.night #place .neighbor .nbName{color:#e4ecea}

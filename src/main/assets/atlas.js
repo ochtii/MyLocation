@@ -71,13 +71,13 @@ function countryDistances(y,x){
  return [...best.values()].sort((a,b)=>a[1]-b[1]);
 }
 function countryList(y,x){
- const box=document.createElement('div'),heading=document.createElement('small');
+ const box=document.createElement('div'),heading=document.createElement('small');box.className='neighborBox';
  heading.textContent='Staatsgrenzen · Luftlinie, für Linie antippen';box.append(heading);
  for(const [name,meters,foot] of countryDistances(y,x)){
   const row=document.createElement('button'),amount=document.createElement('strong'),arrow=document.createElement('span');
   row.className='neighbor';
   amount.textContent=meters<10000?Math.round(meters).toLocaleString('de-AT')+' m':(meters/1000).toLocaleString('de-AT',{maximumFractionDigits:1})+' km';
-  arrow.textContent='→';row.append(amount,arrow,name);
+  const label=document.createElement('span');label.className='nbName';label.textContent=name;row.append(label,amount);
   row.onclick=()=>showBoundary([y,x],null,name,meters,foot,'country');
   box.append(row);
  }
