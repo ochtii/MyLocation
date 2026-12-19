@@ -87,7 +87,8 @@ function liveFix(d){
   point=pos;marker.setLatLng(pos);refreshExtras(true);
   if(circle)circle.setLatLng(pos).setRadius(d.acc||0);
   else if(d.acc)circle=L.circle(pos,{radius:d.acc,color:'#008367',weight:1,fillOpacity:.12}).addTo(map);
-  if(follow && now>flightUntil)map.panTo(pos,{animate:false});
+  if(boundary)updateBoundary(pos);
+  else if(follow && now>flightUntil)map.panTo(pos,{animate:false});
   const name=district(...pos);
   const moved=map.distance(lastAddress,pos);
   const changed=name!==el('district').textContent;

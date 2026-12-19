@@ -37,6 +37,7 @@ Tippe direkt beim Kompass auf die separate Kartentaste **Nord**, um auf **Auto**
 | Funktion | Bedienung |
 | --- | --- |
 | Grenzabstand | **Details** zeigt je direkt angrenzendem Bezirk die geschätzte kürzeste Luftlinie zur gemeinsamen Grenze in Metern, aufsteigend sortiert. In Wien zählt die Gemeindebezirksgrenze. |
+| Grenze auf der Karte | Tippe in den Ortsdetails einen Nachbarbezirk an. Die gestrichelte Luftlinie führt zum nächsten Punkt der gemeinsamen Grenze. **Bezirke** öffnet die Auswahl erneut, **Fertig** schließt die Ansicht. Im Live-Modus wird die Entfernung bei neuen Positionen aktualisiert. Beim Bezirkswechsel endet die Anzeige. |
 | Bundeslandgrenzen | Die dickeren violetten Linien lassen sich im Menü unabhängig von den Bezirkslinien umschalten. |
 | Strecke messen | Tippe nacheinander Punkte an. Gestrichelte Linien zeigen die Teilstrecken, unten steht die Gesamtlänge. **Teilstrecken** listet alle Abschnitte in der gesetzten Reihenfolge auf. |
 | Fläche messen | Setze die Eckpunkte der Reihe nach am Rand entlang. Ab drei Punkten schließt sich die Fläche automatisch. Jeder weitere Punkt aktualisiert Fläche und Umfang. Die letzte Teilstrecke führt zum Start zurück. Kreuzende Kanten lösen einen Hinweis aus. |

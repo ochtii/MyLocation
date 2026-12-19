@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.21 · 19.12.2026
+
+Android-VersionCode 22. Ein Tipp auf einen Nachbarbezirk in den Ortsdetails zeigt die gestrichelte Luftlinie vom Standort zum nächsten Punkt der gemeinsamen Grenze mit Entfernungsangabe. Die Karte zeigt beide Endpunkte. Im Live-Modus aktualisiert sich der Abstand mit der Position.
+
+SHA-256 von `MyLocation-1.21.apk`
+
+```
+b2cdc180ba7d75c639036922cb17ac8891b376563eabb33d942325edf0b992ac
+```
+
 ## 1.20 · 19.12.2026
 
 Android-VersionCode 21. Die Ortsdetails zeigen die nächste gemeinsame Grenze zu jedem Nachbarbezirk, nach Entfernung sortiert. Das Wetter lädt automatisch beim Öffnen. Die beiden oberen Ladebuttons entfallen. Die Katasterabfrage bleibt unten verfügbar.

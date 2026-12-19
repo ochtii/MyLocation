@@ -103,3 +103,14 @@
 .neighbor strong{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap!important}
 .neighbor span{color:#008267}
 .night .neighbor span{color:#80e7cc}
+#place .neighbor{background:transparent;color:inherit;justify-content:start;text-align:left;border-radius:10px;font-weight:normal;align-items:center;grid-template-columns:5em 1em 1fr;border-bottom:1px solid #809f9626}
+#place .neighbor:after{content:"›";grid-column:4;color:#008267;font-size:20px}
+#place .neighbor:active{background:#75cfaf33}
+.boundaryView main,.boundaryView header{display:none}
+.boundaryView #map{min-height:0}
+.boundaryView .leaflet-bottom{bottom:0}
+#boundaryBar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px;background:#103c35;color:white;text-align:center;font-size:14px}
+#boundaryBar button{padding:0 12px;white-space:nowrap}
+#boundaryBar div{overflow-wrap:anywhere;min-width:0}
+#boundaryLength{display:block;color:#b1f4dd;font-size:15px;margin-top:3px}
+.boundaryLabel.shortLine span{transform:rotate(var(--upright,0deg)) translate(-50%,18px)}

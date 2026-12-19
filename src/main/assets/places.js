@@ -40,21 +40,25 @@ function borderDistances(y,x,name){
   const u=(end[0]-start[0])*scale,v=(end[1]-start[1])*m;
   const t=Math.max(0,Math.min(1,-(a*u+b*v)/(u*u+v*v)));
   const distance=Math.hypot(a+t*u,b+t*v);
-  if(!nearest.has(neighbor)||distance<nearest.get(neighbor))nearest.set(neighbor,distance);
+  if(!nearest.has(neighbor)||distance<nearest.get(neighbor)[1]){
+   const foot=[start[1]+t*(end[1]-start[1]),start[0]+t*(end[0]-start[0])];
+   nearest.set(neighbor,[neighbor,distance,foot]);
+  }
  }
- return [...nearest].sort((a,b)=>a[1]-b[1]||a[0].localeCompare(b[0],'de'));
+ return [...nearest.values()].sort((a,b)=>a[1]-b[1]||a[0].localeCompare(b[0],'de'));
 }
 function neighborList(y,x,name){
  const box=document.createElement('div'),heading=document.createElement('small');
- heading.textContent='Gemeinsame Bezirksgrenzen · ca. Luftlinie';
+ heading.textContent='Bezirksgrenzen · für Luftlinie antippen';
  box.append(heading);
  const rows=borderDistances(y,x,name);
- for(const [district,meters] of rows){
-  const row=document.createElement('div'),amount=document.createElement('strong');
+ for(const [neighbor,meters,foot] of rows){
+  const row=document.createElement('button'),amount=document.createElement('strong');
   row.className='neighbor';
   amount.textContent=Math.round(meters).toLocaleString('de-AT')+' m';
   const arrow=document.createElement('span');arrow.textContent='→';
-  row.append(amount,arrow,district.replace(/^Wien /,''));
+  row.append(amount,arrow,neighbor.replace(/^Wien /,''));
+  row.onclick=()=>showBoundary([y,x],name,neighbor,meters,foot);
   box.append(row);
  }
  if(!rows.length)box.append('Keine gemeinsamen Bezirksgrenzen verfügbar.');
@@ -167,4 +171,63 @@ function locationDetails(){
  el('parcelBox').hidden=!code;
  el('place').showModal();el('place').scrollTop=0;
  queryData(true);
+}
+
+let boundary=null;
+function showBoundary(start,from,to,meters,foot){
+ el('place').close();
+ if(el('tools').open)el('tools').close();
+ map.stop();
+ boundary={from,to,center:map.getCenter(),zoom:map.getZoom(),layer:L.layerGroup().addTo(map)};
+ el('boundaryBar').hidden=false;
+ document.body.classList.add('boundaryView');
+ map.invalidateSize({animate:false});
+ set('boundaryName',to.replace(/^Wien /,''));
+ if(live)updateBoundary(point,true);
+ else drawBoundary(start,meters,foot,true);
+}
+function drawBoundary(start,meters,foot,fit){
+ const {layer}=boundary;
+ layer.clearLayers();
+ const pair=[start,foot],text='≈ '+Math.round(meters).toLocaleString('de-AT')+' m';
+ set('boundaryLength',text);
+ const style={interactive:false,dashArray:'8 7',lineCap:'round'};
+ L.polyline(pair,{...style,color:'white',weight:6}).addTo(layer);
+ L.polyline(pair,{...style,color:'#bb390c',weight:3.5}).addTo(layer);
+ L.marker(foot,{keyboard:false,interactive:false,zIndexOffset:2000,
+  icon:L.divIcon({className:'measureDot boundaryEnd',iconSize:[12,12]})}).addTo(layer);
+ // Average in projected space so the label sits on the rendered line.
+ const a=map.project(start,19),b=map.project(foot,19);
+ const mid=map.unproject(a.add(b).divideBy(2),19);
+ const label=L.marker(mid,{keyboard:false,interactive:false,zIndexOffset:3000,
+  icon:L.divIcon({className:'measureLabel boundaryLabel',iconSize:[0,0],html:'<span>'+text+'</span>'})}).addTo(layer);
+ if(fit){
+  const frame=el('map'),size=map.getSize();
+  // Allow for rotation, the location pin and the controls on the right.
+  const span=Math.max(60,Math.min(frame.clientWidth-128,frame.clientHeight-112));
+  const zoom=Math.min(19,Math.floor(19+Math.log2(span/Math.max(1,a.distanceTo(b)))));
+  map.setView(mid,zoom,{animate:false});
+ }
+ const separate=()=>label.getElement()?.classList.toggle('shortLine',map.latLngToLayerPoint(start).distanceTo(map.latLngToLayerPoint(foot))<130);
+ if(boundary.separate)map.off('zoomend',boundary.separate);
+ boundary.separate=separate;
+ map.on('zoomend',separate);separate();
+}
+function updateBoundary(pos,fit=false){
+ const name=district(...pos);
+ const row=borderDistances(...pos,name).find(([id])=>id===boundary.to);
+ if(!row||name!==boundary.from){
+  closeBoundary();notice('Bezirk gewechselt · Grenze neu auswählen');return;
+ }
+ drawBoundary(pos,row[1],row[2],fit);
+}
+function closeBoundary(){
+ if(!boundary)return;
+ const {layer,center,zoom,separate}=boundary;
+ boundary=null;
+ if(separate)map.off('zoomend',separate);
+ layer.remove();el('boundaryBar').hidden=true;
+ document.body.classList.remove('boundaryView');
+ map.stop();map.invalidateSize({animate:false});
+ map.setView(live&&follow?point:center,zoom,{animate:false});
 }

@@ -5,6 +5,7 @@ function notice(message){
  n.textContent=message;n.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.hidden=true,3200);
 }
 function widgetLocate(){
+ closeBoundary();
  if(live)centerLive();
  else if(!el('loc').disabled){finishMeasure();locate()}
 }
@@ -74,6 +75,7 @@ function closeOverlay(){
  while(overlays.length){
   const d=overlays.pop();if(d.open){d.close();return true}
  }
+ if(boundary){closeBoundary();return true}
  if(measuring){finishMeasure();return true}
  return false;
 }
