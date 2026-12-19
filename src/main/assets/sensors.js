@@ -6,7 +6,7 @@ function loadBaro(){
  if(!window.Native)return;
  const q=Native.number('baroQnh',0);
  if(q>800000&&q<1200000)baroCal={qnh:q/1000,at:Native.number('baroTime',0)*60000,ground:Native.number('baroGround',0)/10,
-  lat:Native.number('baroLat',0)/1e6,lon:Native.number('baroLon',0)/1e6};
+  lat:Native.number('baroLat',0)/1e6,lon:Native.number('baroLon',0)/1e6,floor:Native.number('baroFloorSel',10)-10};
 }
 function baroSample(p){
  baroAir=baroAir===null?p:baroAir+.15*(p-baroAir);
@@ -27,10 +27,10 @@ terrainResult=function(id,index,h,year){
   const {lat,lon,floor,air}=baroPending;baroPending=null;
   const here=h+floor*FLOOR+HAND;
   const qnh=air/Math.pow(1-here/44330.8,5.255);
-  baroCal={qnh,at:Date.now(),ground:h,lat,lon};
+  baroCal={qnh,at:Date.now(),ground:h,lat,lon,floor};
   if(window.Native){
-   Native.saveNumber('baroQnh',Math.round(qnh*1000));Native.saveNumber('baroTime',Math.round(Date.now()/60000));
-   Native.saveNumber('baroGround',Math.round(h*10));Native.saveNumber('baroLat',Math.round(lat*1e6));Native.saveNumber('baroLon',Math.round(lon*1e6));
+   Native.saveNumber('baroQnh',Math.round(qnh*1000));Native.saveNumber('baroTime',Math.floor(Date.now()/60000));
+   Native.saveNumber('baroGround',Math.round(h*10));Native.saveNumber('baroLat',Math.round(lat*1e6));Native.saveNumber('baroLon',Math.round(lon*1e6));Native.saveNumber('baroFloorSel',floor+10);
   }
   notice('Höhenmesser geeicht · Gelände '+unit(h,' m'));
   el('baroCalibrate').disabled=false;
@@ -46,6 +46,7 @@ function askTerrain(lat,lon){
 }
 function openBaro(){
  el('tools').close();
+ if(baroCal&&Number.isFinite(baroCal.floor)&&!el('baroView').dataset.floorSet){el('baroFloor').value=String(baroCal.floor);el('baroView').dataset.floorSet='1'}
  el('baroView').showModal();el('baroView').scrollTop=0;
  if(point&&(!baroGroundAt||map.distance(baroGroundAt,point)>30)){baroGroundAt=point.slice();baroGround=null;askTerrain(...point)}
  drawBaro();
@@ -63,15 +64,20 @@ function drawBaro(){
  set('baroAir',unit(baroAir,' hPa',2));
  set('baroAlt',h===null?'–':unit(h,' m',1));
  let ground=baroGround;
- if(!Number.isFinite(ground)&&baroCal&&point&&map.distance([baroCal.lat,baroCal.lon],point)<300)ground=baroCal.ground;
+ // Without a fresh terrain height the calibration spot is used: no location yet, or still near it.
+ const atCal=baroCal&&(!point||map.distance([baroCal.lat,baroCal.lon],point)<300);
+ if(!Number.isFinite(ground)&&atCal)ground=baroCal.ground;
  const above=h!==null&&Number.isFinite(ground)?h-HAND-ground:null;
  set('baroAbove',above===null?'–':unit(above,' m',1));
  set('baroFloorNow',above===null?'–':floorName(Math.round(above/FLOOR)));
  set('baroGroundText',Number.isFinite(ground)?unit(ground,' m'):'–');
  let info='Noch nicht geeicht. Am besten im Freien beim Hauseingang eichen oder im Haus das aktuelle Stockwerk wählen.';
  if(baroCal){
-  const age=(Date.now()-baroCal.at)/60000;
-  info='Geeicht '+(age<60?'vor '+Math.max(1,Math.round(age))+' min':'vor '+unit(age/60,' h')+'. Wetteränderungen verschieben die Höhe um etwa 8 m pro hPa. Bei Bedarf neu eichen.');
+  const age=(Date.now()-baroCal.at)/60000,when=new Date(baroCal.at);
+  info='Geeicht '+(age<60?'vor '+Math.max(1,Math.round(age))+' min':'am '+when.toLocaleDateString('de-AT')+' um '+when.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'}))+
+   (Number.isFinite(baroCal.floor)?' im '+floorName(baroCal.floor):'')+' · bleibt gespeichert.'+
+   (!point?' Ohne Standort wird der Ort der Eichung angenommen.':'')+
+   (age>=180?' Wetteränderungen verschieben die Höhe um etwa 8 m pro hPa, nach ein paar Stunden neu eichen.':'');
  }
  set('baroInfo',info);
 }
