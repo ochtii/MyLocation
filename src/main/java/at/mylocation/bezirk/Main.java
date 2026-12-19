@@ -16,7 +16,7 @@ public class Main extends Activity implements LocationListener {
  getWindow().setStatusBarColor(0xff103c35);
  lm=(LocationManager)getSystemService(LOCATION_SERVICE);
  w=new WebView(this);setContentView(w);
- WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.6 (at.mylocation.bezirk)");
+ WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.7 (at.mylocation.bezirk)");
  w.setWebViewClient(new WebViewClient(){
  public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
  if("https".equals(r.getUrl().getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,r.getUrl()));}catch(Exception e){}
@@ -27,7 +27,13 @@ public class Main extends Activity implements LocationListener {
  public class Bridge{
  @JavascriptInterface public int layers(){return getSharedPreferences("map",0).getInt("layers",3);}
  @JavascriptInterface public void saveLayers(int flags){getSharedPreferences("map",0).edit().putInt("layers",flags&3).apply();}
- @JavascriptInterface public void locate(){h.post(new Runnable(){public void run(){start();}});}
+ @JavascriptInterface public void tracking(final boolean enable){
+  h.post(new Runnable(){public void run(){
+   stopFix();requesting=false;live=enable;
+   if(enable)start();
+  }});
+ }
+ @JavascriptInterface public void locate(){h.post(new Runnable(){public void run(){live=false;start();}});}
  @JavascriptInterface public void share(final String text){
   h.post(new Runnable(){public void run(){
    if(isFinishing() || isDestroyed())return;
@@ -52,28 +58,108 @@ public class Main extends Activity implements LocationListener {
  }}).start();
  }
  }
+ boolean live, visible, requesting;
+ OnNmeaMessageListener nmea=new OnNmeaMessageListener(){
+  public void onNmeaMessage(String sentence,long timestamp){
+   if(!live||!active||sentence==null)return;
+   String[] fields=sentence.split("[,*]",-1);
+   if(fields.length<12)return;
+   JSONArray data=new JSONArray();
+   if(fields[0].endsWith("GGA")){
+    data.put("GGA").put(fields[6]).put(fields[7]).put(fields[8]).put(fields[9]).put(fields[11]);
+   }else if(fields[0].endsWith("GSA") && fields.length>=18){
+    data.put("GSA").put(fields[2]).put(fields[15]).put(fields[16]).put(fields[17]);
+   }else return;
+   js("nmeaData("+data+")");
+  }
+ };
+ long lastGps,lastFix;
+ GnssStatus.Callback satellites=new GnssStatus.Callback(){
+  public void onSatelliteStatusChanged(GnssStatus s){
+   if(!live||!active)return;
+   JSONArray rows=new JSONArray();
+   try{
+    for(int i=0;i<s.getSatelliteCount();i++){
+     JSONArray row=new JSONArray();
+     row.put(s.getConstellationType(i)).put(s.getSvid(i)).put(s.usedInFix(i))
+        .put(Math.round(s.getCn0DbHz(i))).put(Math.round(s.getElevationDegrees(i)))
+        .put(Math.round(s.getAzimuthDegrees(i)));
+     row.put(s.hasCarrierFrequencyHz(i)?Math.round(s.getCarrierFrequencyHz(i)/10000f)/100.0:JSONObject.NULL);
+     row.put(s.hasAlmanacData(i)).put(s.hasEphemerisData(i));
+     row.put(Build.VERSION.SDK_INT>=30 && s.hasBasebandCn0DbHz(i)?Math.round(s.getBasebandCn0DbHz(i)):JSONObject.NULL);
+     rows.put(row);
+    }
+    js("satelliteData("+rows+")");
+   }catch(RuntimeException ignored){}
+  }
+  public void onFirstFix(int ms){if(live)js("firstFix("+ms+")");}
+  public void onStopped(){if(live)js("satelliteData([])");}
+ };
+ void liveLocation(Location l){
+  long t=l.getElapsedRealtimeNanos()/1000000;
+  boolean gps="gps".equals(l.getProvider());
+  if(t<started-3000 || t<lastFix || (!gps && (t-lastGps<3500 || t-lastFix<800)))return;
+  if(gps)lastGps=t;
+  lastFix=t;
+  try{
+   JSONObject d=new JSONObject();
+   d.put("lat",l.getLatitude()).put("lon",l.getLongitude()).put("time",l.getTime())
+    .put("provider",l.getProvider()).put("mock",l.isFromMockProvider())
+    .put("age",Math.max(0,SystemClock.elapsedRealtime()-t));
+   if(l.hasAccuracy())d.put("acc",l.getAccuracy());
+   if(l.hasAltitude())d.put("alt",l.getAltitude());
+   if(l.hasSpeed())d.put("speed",l.getSpeed());
+   if(l.hasBearing())d.put("bearing",l.getBearing());
+   if(l.hasVerticalAccuracy())d.put("vertical",l.getVerticalAccuracyMeters());
+   if(l.hasSpeedAccuracy())d.put("speedAcc",l.getSpeedAccuracyMetersPerSecond());
+   if(l.hasBearingAccuracy())d.put("bearingAcc",l.getBearingAccuracyDegrees());
+   if(Build.VERSION.SDK_INT>=34){
+    if(l.hasMslAltitude())d.put("msl",l.getMslAltitudeMeters());
+    if(l.hasMslAltitudeAccuracy())d.put("mslAcc",l.getMslAltitudeAccuracyMeters());
+   }
+   if(Build.VERSION.SDK_INT>=29 && l.hasElapsedRealtimeUncertaintyNanos())
+    d.put("uncertainty",l.getElapsedRealtimeUncertaintyNanos());
+   js("liveFix("+d+")");
+  }catch(JSONException ignored){}
+ }
+ protected void onStart(){super.onStart();visible=true;}
  void start(){
- if(checkSelfPermission(permission.ACCESS_COARSE_LOCATION)!=0){requestPermissions(new String[]{permission.ACCESS_FINE_LOCATION,permission.ACCESS_COARSE_LOCATION},7);return;}
- stopFix();best=null;started=SystemClock.elapsedRealtime();
+ if(!visible){live=false;js("fail('App nicht sichtbar.')");return;}
+ if(checkSelfPermission(permission.ACCESS_COARSE_LOCATION)!=0){requesting=true;requestPermissions(new String[]{permission.ACCESS_FINE_LOCATION,permission.ACCESS_COARSE_LOCATION},7);return;}
+ stopFix();lastFix=lastGps=-10000;best=null;started=SystemClock.elapsedRealtime();
  for(String p:new String[]{"fused","gps","network"})try{
- if(lm.isProviderEnabled(p)){lm.requestLocationUpdates(p,500,0,this);active=true;}
+ if(lm.isProviderEnabled(p)){lm.requestLocationUpdates(p,live?1000:500,0,this);active=true;}
  }catch(Exception e){}
- if(!active){js("fail('Bitte Standort in den Einstellungen aktivieren.')");return;}
- h.postDelayed(timeout,20000);
+ if(!active){live=false;js("fail('Bitte Standort in den Einstellungen aktivieren.')");return;}
+ if(live){
+  if(checkSelfPermission(permission.ACCESS_FINE_LOCATION)==0)
+   try{lm.registerGnssStatusCallback(satellites,h);}catch(RuntimeException ignored){}
+  if(checkSelfPermission(permission.ACCESS_FINE_LOCATION)==0)
+   try{lm.addNmeaListener(nmea,h);}catch(RuntimeException ignored){}
+ }else h.postDelayed(timeout,20000);
  }
  public void onRequestPermissionsResult(int code,String[] p,int[] g){
- if(checkSelfPermission(permission.ACCESS_COARSE_LOCATION)==0)start();else js("fail('Standortzugriff fehlt. In den App-Einstellungen erlauben.')");}
+ if(code!=7||!requesting)return;requesting=false;
+ if(checkSelfPermission(permission.ACCESS_COARSE_LOCATION)==0)start();
+ else{live=false;js("fail('Standortzugriff fehlt. In den App-Einstellungen erlauben.')");}}
  Runnable timeout=new Runnable(){public void run(){finishFix();}};
- void stopFix(){h.removeCallbacks(timeout);if(active)lm.removeUpdates(this);active=false;}
+ void stopFix(){h.removeCallbacks(timeout);if(active){
+  active=false;
+  try{lm.removeUpdates(this);}catch(RuntimeException ignored){}
+  try{lm.removeNmeaListener(nmea);}catch(RuntimeException ignored){}
+  try{lm.unregisterGnssStatusCallback(satellites);}catch(RuntimeException ignored){}
+ }}
  void finishFix(){stopFix();if(best==null)js("fail('Kein GPS-Empfang. Versuche es im Freien erneut.')");
  else js("showFix("+best.getLatitude()+","+best.getLongitude()+","+Math.ceil(best.getAccuracy())+")");}
  public void onLocationChanged(Location l){
  if(!active||l.getElapsedRealtimeNanos()/1000000<started-15000)return;
+ if(live){liveLocation(l);return;}
  if(best==null||l.getAccuracy()<best.getAccuracy())best=l;
  if(best.getAccuracy()<=25)finishFix();
  else if(checkSelfPermission(permission.ACCESS_FINE_LOCATION)!=0){h.removeCallbacks(timeout);h.postDelayed(timeout,2000);}
  }
  public void onProviderDisabled(String p){}public void onProviderEnabled(String p){}public void onStatusChanged(String p,int s,Bundle b){}
- protected void onStop(){super.onStop();if(active){stopFix();js("fail('Abfrage pausiert. Bitte erneut starten.')");}}
+ protected void onStop(){visible=false;requesting=false;super.onStop();if(live){live=false;stopFix();js("endLive('Live beendet · App im Hintergrund')");}
+ else if(active){stopFix();js("fail('Abfrage pausiert. Bitte erneut starten.')");}}
  protected void onDestroy(){w.destroy();super.onDestroy();}
 }

@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.7 · 19.12.2026
+
+Android-VersionCode 8. Live-Modus mit automatischer Kartenverfolgung, Messwertleiste, GPS-Details und Satellitenübersicht. Die Messung endet beim Wechsel in den Hintergrund.
+
+SHA-256 von `MyLocation-1.7.apk`
+
+```
+9d0de4fd8972036efd493ec5f1e8383cc7bbd509decdd96dc29a7e03f2d94486
+```
+
 ## 1.6 · 19.12.2026
 
 Android-VersionCode 7. Die Kopierbuttons zeigen ein dezentes Symbol mit Beschriftung und bestätigen das Kopieren kurz. Auf schmalen Displays bleibt die Tippfläche auch ohne Beschriftung erhalten.

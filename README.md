@@ -8,6 +8,22 @@ MyLocation zeigt dir auf Android, in welchem politischen Bezirk Österreichs du 
 2. Lies Straße, Hausnummer, PLZ, Ort, Bezirk und Bundesland unter der Karte ab. In Wien erscheint zusätzlich der Gemeindebezirk.
 3. Mit **Aktualisieren** setzt du den Marker auf deinen aktuellen Standort.
 
+## Live-Modus
+
+Tippe oben auf **Live** und erlaube den genauen Standort. Die App fordert ungefähr einmal pro Sekunde eine Position an. Das tatsächliche Intervall hängt vom Gerät und Empfang ab. Die Leiste zeigt Tempo, Höhe und horizontale Genauigkeit auch im Vollbild. Verschiebe die Karte, um die automatische Zentrierung auszusetzen. **Wieder folgen** stellt sie wieder her. Für die manuelle Punktwahl beende den Modus mit **Stopp**.
+
+Tippe auf **GPS-Details**, um die Messwerte zu öffnen.
+
+- Koordinaten, Messzeit, Alter der Messung, Quelle, simulierte Position und Zeitunsicherheit
+- Höhe über dem WGS-84-Ellipsoid und über dem Meeresspiegel, horizontale und vertikale Genauigkeit
+- Geschwindigkeit in km/h und m/s sowie Bewegungskurs mit Genauigkeiten. Der Kurs beschreibt die Bewegung und kann im Stand fehlen.
+- Zeit bis zur ersten GPS-Position, genutzte und sichtbare Satelliten, System, Kennung, Signalstärke, Höhenwinkel, Azimut, Trägerfrequenz, Basisband, Almanach und Ephemeriden
+- Aus NMEA-Nachrichten gegebenenfalls Fix-Typ, Geoidabstand und Satellitengeometrie (PDOP, HDOP, VDOP)
+
+Die Leiste bevorzugt die Meereshöhe, sonst die WGS-84-Höhe. Ein Strich steht für fehlende Daten. Bei einer mehr als zehn Sekunden alten Position erscheint ein Hinweis. Satellitendaten erfordern Geräteunterstützung und guten Empfang. Android kann auch eine kombinierte Position oder eine Netzwerkposition liefern.
+
+Bezirk und Bundesland werden mit jeder Position lokal ermittelt. Die Adressabfrage erfolgt bei Bewegung in größeren Abständen, damit der Adressdienst nicht bei jeder Messung aufgerufen wird. Die Adresse kann daher zeitweise fehlen. **Teilen** übergibt eine Momentaufnahme. Die Live-Messung endet, sobald die App nicht mehr sichtbar ist.
+
 ## Kopieren und Teilen
 
 Das Kopiersymbol neben der Adresse übernimmt Straße, Hausnummer, PLZ und Ort. Das Symbol neben den Koordinaten kopiert nur Breiten- und Längengrad. Ein Häkchen bestätigt das Kopieren. Wenn genug Platz ist, wechselt die Beschriftung kurz von „Kopieren“ zu „Kopiert“.
@@ -26,7 +42,7 @@ Bei Änderungen der Bezirksdaten erzeugt `python3 scripts/colors.py` die Farbzuo
 
 ## Genauigkeit und Datenschutz
 
-Die App fragt den Standort einmal pro Tastendruck ab und speichert keinen Standortverlauf. Der Kreis um den Marker zeigt die geschätzte Genauigkeit. Die Bezirksberechnung läuft lokal mit vereinfachten Grenzen von 2021. An Bezirksgrenzen und nach Gebietsänderungen kann das Ergebnis abweichen.
+Die App fragt den Standort auf Wunsch einmalig oder im Live-Modus fortlaufend ab und speichert keinen Standortverlauf. Der Kreis um den Marker zeigt die geschätzte Genauigkeit. Die Bezirksberechnung läuft lokal mit vereinfachten Grenzen von 2021. An Bezirksgrenzen und nach Gebietsänderungen kann das Ergebnis abweichen.
 
 Die Karte benötigt Internet. OpenStreetMap erhält den Kartenausschnitt und die IP-Adresse. Der Android-Geocoder kann die Koordinaten online verarbeiten. Je nach Gerät und Empfang kann eine Adresse fehlen oder zum nächstgelegenen Gebäude gehören.
 
