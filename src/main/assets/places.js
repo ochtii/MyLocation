@@ -31,6 +31,37 @@ function registration(code,municipality,plate){
  if(code==='612' && /^(Aich|Gröbming|Haus|Michaelerberg-Pruggern|Mitterberg-Sankt Martin|Öblarn|Ramsau am Dachstein|Schladming|Sölk)$/.test(municipality))return 'GB';
  return plates[municipality]||plate||'–';
 }
+const stateNames={1:'Burgenland',2:'Kärnten',3:'Niederösterreich',4:'Oberösterreich',5:'Salzburg',6:'Steiermark',7:'Tirol',8:'Vorarlberg',9:'Wien'};
+function townArea(id){
+ const R=6371008.8,rad=Math.PI/180e5;let total=0;
+ for(const [key,,poly] of municipalities){
+  if(key!==id)continue;
+  poly.forEach((r,k)=>{
+   let a=0;
+   for(let i=0,j=r.length-2;i<r.length;j=i,i+=2)a+=(r[i]-r[j])*rad*(2+Math.sin(r[j+1]*rad)+Math.sin(r[i+1]*rad));
+   total+=(k?-1:1)*Math.abs(a*R*R/2);
+  });
+ }
+ return total/1e6;
+}
+function townProfile(id){
+ if(!id||id==='–')return [];
+ const fmt=(v,d=0)=>v.toLocaleString('de-AT',{maximumFractionDigits:d,minimumFractionDigits:d});
+ const area=townArea(id),out=[];
+ const data=typeof townProfiles==='object'?townProfiles:null,row=data?.pop[id];
+ if(row){
+  const [now,old]=row,[year,oldYear]=data.year;
+  const same=Object.entries(data.pop).filter(([k])=>k[0]===id[0]).map(([,v])=>v[0]).sort((a,b)=>b-a);
+  const rank=same.indexOf(now)+1;
+  out.push(field('Einwohner · Stand 1.1.'+year,fmt(now)+(same.length>1?'\nPlatz '+rank+' von '+same.length+' in '+stateNames[id[0]]:'')));
+  if(old){
+   const change=(now-old)/old*100;
+   out.push(field('Entwicklung seit '+oldYear,(change>=0?'+':'−')+fmt(Math.abs(change),1)+' % · '+(now>=old?'+':'−')+fmt(Math.abs(now-old))+' Personen'));
+  }
+  if(area>0)out.push(field('Fläche · Dichte',fmt(area,area<10?2:1)+' km² · '+fmt(now/area)+' Einw./km²'));
+ }else if(area>0)out.push(field('Fläche · aus vereinfachter Grenze','≈ '+fmt(area,area<10?2:1)+' km²'));
+ return out;
+}
 function borderDistances(y,x,name){
  const nearest=new Map(),m=111195,scale=m*Math.cos(y*Math.PI/180);
  for(const [start,end,left,right] of districtEdges()){
@@ -162,6 +193,7 @@ function locationDetails(){
  const address=document.createElement('div');address.id='detailAddress';
  list.append(address,neighborList(y,x,name),
   field('Gemeinde · Gemeindekennzahl',city+' · '+id),
+  ...townProfile(id),
   ...(code?localDetails(y,x,id).concat(regionalPortal(stateByDistrict[name])):[]),
   field(code?.startsWith('9')?'Wien · Gemeindebezirkskennzahl':'Bezirk · Kennzahl',name+' · '+(code||'–')),
   field('Kfz-Kennzeichen',registration(code,city,plate)),
@@ -179,22 +211,23 @@ function locationDetails(){
 }
 
 let boundary=null;
-function showBoundary(start,from,to,meters,foot){
+function showBoundary(start,from,to,meters,foot,kind='district'){
  el('place').close();
  if(el('tools').open)el('tools').close();
  map.stop();
- boundary={from,to,center:map.getCenter(),zoom:map.getZoom(),layer:L.layerGroup().addTo(map)};
+ boundary={from,to,kind,center:map.getCenter(),zoom:map.getZoom(),layer:L.layerGroup().addTo(map)};
+ set('boundaryBack',kind==='country'?'‹ Staaten':'‹ Bezirke');
  el('boundaryBar').hidden=false;
  document.body.classList.add('boundaryView');
  map.invalidateSize({animate:false});
- set('boundaryName',to.replace(/^Wien /,''));
+ set('boundaryName',kind==='country'?'Staatsgrenze '+to:to.replace(/^Wien /,''));
  if(live)updateBoundary(point,true);
  else drawBoundary(start,meters,foot,true);
 }
 function drawBoundary(start,meters,foot,fit){
  const {layer}=boundary;
  layer.clearLayers();
- const pair=[start,foot],text='≈ '+Math.round(meters).toLocaleString('de-AT')+' m';
+ const pair=[start,foot],text='≈ '+(meters<10000?Math.round(meters).toLocaleString('de-AT')+' m':(meters/1000).toLocaleString('de-AT',{maximumFractionDigits:1})+' km');
  set('boundaryLength',text);
  const style={interactive:false,dashArray:'8 7',lineCap:'round'};
  L.polyline(pair,{...style,color:'white',weight:6}).addTo(layer);
@@ -219,6 +252,11 @@ function drawBoundary(start,meters,foot,fit){
  map.on('zoomend',separate);separate();
 }
 function updateBoundary(pos,fit=false){
+ if(boundary.kind==='country'){
+  const row=countryDistances(...pos).find(([id])=>id===boundary.to);
+  if(row)drawBoundary(pos,row[1],row[2],fit);
+  return;
+ }
  const name=district(...pos);
  const row=borderDistances(...pos,name).find(([id])=>id===boundary.to);
  if(!row||name!==boundary.from){

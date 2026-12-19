@@ -215,13 +215,15 @@ function initAtlas(){
   check.type='checkbox';check.id='layer_'+key;
   check.onchange=()=>{
    if(check.checked)activeAtlas.add(key);else activeAtlas.delete(key);
-   set('atlasBtn','Kartenebenen'+(activeAtlas.size?' · '+activeAtlas.size:''));
+   set('atlasLabel','Kartenebenen'+(activeAtlas.size?' · '+activeAtlas.size:''));
    scheduleLayers();
   };
   const threshold=document.createElement('small');threshold.textContent='Z'+z;
   label.append(name,threshold,check);el('layerRows').append(label);
  }
- for(const [key,name] of Object.entries(amenities))choice(el('poiKeys'),name,()=>findPoi(key));
+ for(const [key,name] of Object.entries(amenities)){choice(el('poiKeys'),name,()=>findPoi(key));el('poiKeys').lastChild.dataset.key=key}
+ el('poiRadius').value=storedNumber('poiRadius',2000);radiusChanged(false);
+ el('poiRadius').oninput=()=>radiusChanged(false);el('poiRadius').onchange=()=>radiusChanged(true);
  el('addressAT').onsubmit=addressSearch;
  map.on('moveend',scheduleLayers);
  map.on('click',e=>{if(!boundary)atlasAt(e.latlng.lat,e.latlng.lng)});
