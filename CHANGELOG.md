@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.33 · 19.12.2026
+
+Android-VersionCode 34. Neuer Grundstücksbericht unter Werkzeuge → Karte und in den Ortsdetails beim Kataster. Er zeigt für den Punkt das Grundstück aus dem BEV-Kataster mit Grenze und berechneter Fläche, Katastralgemeinde und Nummer, Gemeinde, Bezirk, Bundesland, Gerichtsbezirk, die Flächenwidmung (Wien), die Hochwasserflächen HQ30, HQ100 und HQ300 (INSPIRE-Daten des Landwirtschaftsministeriums), Geländehöhe und Hangneigung sowie ein Luftbild mit Grenze. Alles als PDF. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.33.apk`
+
+```
+d8a7815cda58551cc5a7597f81fdd7a6aea9db19e2d0cafa3d7bd721986d037a
+```
+
 ## 1.32 · 19.12.2026
 
 Android-VersionCode 33. Die Orts- und Adresssuche findet alle Gemeinden und Bezirke schon beim Tippen und ohne Internet, auch ohne Umlaute, mit „St.“ oder „Sankt“ und mit kleinen Tippfehlern. „Suchen“ ergänzt Ortschaften, Ortsteile und Weiler aus OpenStreetMap, Treffer des Android-Adressdienstes und BEV-Adressen. Doppelte Treffer werden zusammengeführt. Gleicher Signaturschlüssel wie 1.25.
