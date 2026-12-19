@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.31 · 19.12.2026
+
+Android-VersionCode 32. Die Ortsdetails sind in Abschnitte gegliedert: Adresse, Verwaltung (neu mit Bundesland), Gemeinde in Zahlen, Kataster, Wetter & Sonne, Grenzen & Nachbarn und Koordinaten. Die Info zeigt Versionsnummer, Build und Installationsdatum, auch auf dem Info-Knopf in den Werkzeugen. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.31.apk`
+
+```
+bcb094bd6ee6d3f1251d44c4f7dd6a4583ac56c1fbaf07b4c8b837780721562d
+```
+
 ## 1.30 · 19.12.2026
 
 Android-VersionCode 31. Die Live-Tour läuft im Hintergrund weiter, auch bei gesperrtem Bildschirm oder in einer anderen App. Eine Benachrichtigung zeigt Strecke, Zeit, Tempo und Bezirk und kann die Tour beenden. Der Raum-Scanner misst nach den Ecken die Raumhöhe an der Kante zwischen Wand und Decke. Jeder Raum wird unter „Wohnung & Räume“ gespeichert, mit Namen, Wohnfläche gesamt, Wandfläche, Rauminhalt, Farbbedarf, Bodenbelag und PDF für einzelne Räume oder die ganze Wohnung. Gleicher Signaturschlüssel wie 1.25.
