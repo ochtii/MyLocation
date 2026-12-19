@@ -32,10 +32,12 @@ function registration(code,municipality,plate){
  return plates[municipality]||plate||'–';
 }
 const stateNames={1:'Burgenland',2:'Kärnten',3:'Niederösterreich',4:'Oberösterreich',5:'Salzburg',6:'Steiermark',7:'Tirol',8:'Vorarlberg',9:'Wien'};
+// Fusionen nach dem Grenzstand 2021: alte Kennzahl → neue Gemeinde
+const mergedTowns={'62252':'62280','62267':'62280','70327':'70370','70330':'70370','70341':'70370'};
 function townArea(id){
  const R=6371008.8,rad=Math.PI/180e5;let total=0;
  for(const [key,,poly] of municipalities){
-  if(key!==id)continue;
+  if((mergedTowns[key]||key)!==id)continue;
   poly.forEach((r,k)=>{
    let a=0;
    for(let i=0,j=r.length-2;i<r.length;j=i,i+=2)a+=(r[i]-r[j])*rad*(2+Math.sin(r[j+1]*rad)+Math.sin(r[i+1]*rad));
@@ -47,8 +49,10 @@ function townArea(id){
 function townProfile(id){
  if(!id||id==='–')return [];
  const fmt=(v,d=0)=>v.toLocaleString('de-AT',{maximumFractionDigits:d,minimumFractionDigits:d});
+ const merged=mergedTowns[id];if(merged)id=merged;
  const area=townArea(id),out=[];
  const data=typeof townProfiles==='object'?townProfiles:null,row=data?.pop[id];
+ if(merged&&row)out.push(field('Gemeindefusion','Seit 2021 Teil einer größeren Gemeinde · Kennzahl '+id+'. Die folgenden Werte gelten für die neue Gemeinde.'));
  if(row){
   const [now,old]=row,[year,oldYear]=data.year;
   const same=Object.entries(data.pop).filter(([k])=>k[0]===id[0]).map(([,v])=>v[0]).sort((a,b)=>b-a);
