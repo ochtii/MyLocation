@@ -18,7 +18,7 @@ function buildPlaceIndex(){
   let lat=v/(ring.length/2)/1e5,lon=u/(ring.length/2)/1e5;
   if(town(lat,lon)[0]!==id){lat=(b+d)/2e5;lon=(a+c)/2e5}
   const dist=district(lat,lon);
-  placeIndex.push({name,key:foldName(name),kind:'Gemeinde',detail:[dist!=='–'?dist.replace(/^Wien /,'Wien · '):'',stateNames[id[0]]||''].filter(Boolean).join(' · '),
+  placeIndex.push({id,name,key:foldName(name),kind:'Gemeinde',detail:[dist!=='–'?dist.replace(/^Wien /,'Wien · '):'',stateNames[id[0]]||''].filter(Boolean).join(' · '),
    lat,lon,zoom:Math.max(11,Math.min(15,Math.round(Math.log2(360/Math.max((c-a)/1e5,(d-b)/1e5)))-1))});
  }
  for(const [name,[a,b,c,d]] of areas){

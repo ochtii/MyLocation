@@ -10,6 +10,11 @@ function serviceTests(){
   ['geoland · Profil',profileUrl({lng:16.3731,lat:48.2083},{lng:16.376,lat:48.209},8),d=>d.stuetzpunkte.length],
   ['OSM France · Umgebung & Gebäude',osmURL+encodeURIComponent('[out:json][timeout:8];node(around:50,48.2083,16.3731);out ids 1;'),d=>!d.remark&&Array.isArray(d.elements)],
   ['Wien · Widmung',zoneURL+'16.372,48.207,16.375,48.21,EPSG:4326',d=>d.features.length],
+  // Zoning of the other states, tested at a built-up point in each capital.
+  ...[['Niederösterreich',48.2047,15.6256],['Oberösterreich',48.3064,14.2858],['Steiermark',47.0707,15.4395],['Kärnten',46.6247,14.3053],
+   ['Salzburg',47.8095,13.055],['Tirol',47.2654,11.3928],['Vorarlberg',47.5031,9.7471],['Burgenland',47.8456,16.5233]]
+   .map(([state,lat,lon])=>[state+' · Widmung',()=>zoningLand(state,lat,lon).then(z=>z&&!/^Keine/.test(z.text))]),
+  ['Justiz · Ediktsdatei',edictBase+'suchedi?SearchView&subf=eex&SearchOrder=4&SearchMax=1&retfields=&ftquery=&query='+encodeURIComponent('([BL]=(0))'),'html'],
   ['BEV · Kataster',bevURL+'tiles/kataster/16/35748/22724.pbf','gst'],
   ['BEV · Hausnummern',bevURL+'tiles/symbole/16/35748/22724.pbf','hnr'],
   ['OpenStreetMap · Karte','https://tile.openstreetmap.org/16/35748/22724.png'],
@@ -47,8 +52,8 @@ async function checkServices(){
   while(list.length&&el('services').open){
    const [label,url,check]=list.shift();label.textContent='Prüfe …';
    try{
-    const raw=await download(url);
-    const ok=url==='geocoder'?check(raw):!check?/^(iVBORw0KGgo|\/9j\/)/.test(raw):
+    const raw=typeof url==='function'?null:await download(url);
+    const ok=typeof url==='function'?await url():check==='html'?/alldoc\/|treffer/.test(edictText(raw)):url==='geocoder'?check(raw):!check?/^(iVBORw0KGgo|\/9j\/)/.test(raw):
      typeof check==='string'?new Geo.VectorTile(new Geo.Pbf(bytes(raw))).layers[check]?.length:check(JSON.parse(Geo.utf8(bytes(raw))));
     if(!ok)throw Error();
     label.textContent='Erreichbar';label.className='online';good++;

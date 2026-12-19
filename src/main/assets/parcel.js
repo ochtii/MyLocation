@@ -1,5 +1,5 @@
 // Grundstücksbericht: parcel outline and area (BEV cadastre tiles), administration, terrain height
-// and slope (laser-scan DTM), zoning (Vienna), flood zones (BML INSPIRE WMS) and an aerial image.
+// and slope (laser-scan DTM), zoning (Vienna WFS, other states zoning.js), flood zones (BML INSPIRE WMS) and an aerial image.
 const floodURL='https://inspire.lfrz.gv.at/000801/wms?';
 let parcelJob=0, parcelReport=null;
 const terrainHooks=new Map();
@@ -213,7 +213,7 @@ function parcelRows(r){
  add('Grundstücksnummer',r.gnr);
  add('Fläche aus Katastergrenze',r.area?'≈ '+unit(r.area,' m²',0):r.loading?'wird berechnet …':'–');
  add('Gemeinde',r.town);add('Bezirk',r.district);add('Bundesland',r.state);add('Gerichtsbezirk',r.court);
- add('Flächenwidmung',r.zoning??(r.loading?'wird geladen …':'Nur für Wien verfügbar · Landesportal'));
+ add('Flächenwidmung',r.zoning?r.zoning+(r.zoningSource?' · Quelle: '+r.zoningSource:''):r.loading?'wird geladen …':'Nicht abrufbar · Landesportal oder Gemeinde');
  if(r.flood)for(const f of r.flood)add(f.title,f.hit===null?'nicht abrufbar':f.hit?'Ja, Punkt liegt in der Zone':'Nein');
  else add('Hochwasser',r.loading?'wird geladen …':'Daten nicht abrufbar');
  for(const [k,v] of landPriceRows(r))add(k,v);
@@ -248,10 +248,14 @@ async function parcelReportOpen(){
  if(shape){if(shape.kg.gkz)r.gkz=String(shape.kg.gkz);r.kg=shape.kg.kg;r.kgNr=shape.kg.kg_nr||shape.gst.kg;r.gnr=shape.gst.gnr;r.area=shape.area;if(!r.town||r.town==='–')r.town=shape.pg.pg}
  showParcel(r);
  const image=await parcelImage(lat,lon,shape?.pieces||[]);
- const [zoning,flood,terrain]=await Promise.all([safe(zoningAt(lat,lon)),safe(floodAt(lat,lon,image.box)),safe(slopeAt(lat,lon))]);
+ const vienna=r.state==='Wien';
+ const [zoning,flood,terrain]=await Promise.all([vienna?safe(zoningAt(lat,lon)):zoningLand(r.state,lat,lon).catch(()=>false),safe(floodAt(lat,lon,image.box)),safe(slopeAt(lat,lon))]);
  if(job!==parcelJob)return;
  image.finish(flood?.images||[]);
- Object.assign(r,{zoning:zoning??null,flood:flood?.rows?.length?flood.rows:null,terrain,image,loading:false});
+ const service=zoningServices[r.state];
+ r.zoningSource=vienna?'Stadt Wien':service?.source||'';
+ r.zoning=vienna?zoning??null:zoning===false?'Dienst des Landes gerade nicht erreichbar':zoning?.text??null;
+ Object.assign(r,{flood:flood?.rows?.length?flood.rows:null,terrain,image,loading:false});
  showParcel(r);
 }
 function parcelPDF(){

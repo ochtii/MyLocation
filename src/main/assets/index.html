@@ -207,7 +207,24 @@ Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <img id="parcelPhoto" alt="Luftbild mit Grundstücksgrenze" hidden class="plan">
 <div id="parcelRows"></div>
 <button id="parcelPdf" onclick="parcelPDF()" disabled>Bericht als PDF</button>
-<p>Grenze und Fläche aus dem digitalen Kataster (BEV), nicht die Grundbuchsfläche. Flächenwidmung derzeit nur für Wien, sonst über das Landesportal. Hochwasserflächen HQ30, HQ100 und HQ300 aus den INSPIRE-Daten des Landwirtschaftsministeriums, blau im Luftbild. Geländehöhe und Hangneigung aus dem Laserscan-Geländemodell. Keine amtliche Auskunft.</p></dialog>
+<p>Grenze und Fläche aus dem digitalen Kataster (BEV), nicht die Grundbuchsfläche. Flächenwidmung aus den Diensten der Länder (Niederösterreich nur generalisiert), verbindlich ist der Plan der Gemeinde. Hochwasserflächen HQ30, HQ100 und HQ300 aus den INSPIRE-Daten des Landwirtschaftsministeriums, blau im Luftbild. Geländehöhe und Hangneigung aus dem Laserscan-Geländemodell. Keine amtliche Auskunft.</p></dialog>
+<dialog class="extra" id="auctionView"><div class="title"><h2>Zwangsversteigerungen</h2><button aria-label="Schließen" onclick="el('auctionView').close()">×</button></div>
+<label for="auctionKind" class="select"><span>Art</span><select id="auctionKind" onchange="renderAuctions()"><option value="alle">Alle</option><option value="haus">Häuser</option><option value="wohnung">Wohnungen</option><option value="grund">Grundstücke &amp; Landwirtschaft</option><option value="sonst">Gewerbe &amp; Sonstiges</option></select></label>
+<label for="auctionRadius" class="select"><span>Umkreis</span><select id="auctionRadius" onchange="renderAuctions()"><option value="10">10 km</option><option value="25">25 km</option><option value="50" selected>50 km</option><option value="100">100 km</option><option value="0">ganz Österreich</option></select></label>
+<p id="auctionCount" role="status"></p>
+<button id="auctionMapBtn" onclick="toggleAuctionMap()">Auf der Karte zeigen</button>
+<button id="auctionRetry" onclick="openAuctions()" hidden>Erneut versuchen</button>
+<div id="auctionList"></div>
+<p><span id="auctionStand"></span>. Quelle: Ediktsdatei der Justiz, kommende Termine. Der Punkt in der Liste ist zuerst nur ungefähr (Postleitzahl), genau wird er über die Grundstücksnummer im Edikt. Rot Haus, Blau Wohnung, Grün Grundstück, Grau Sonstiges.</p></dialog>
+<dialog class="extra" id="auctionDetail"><div class="title"><h2>Versteigerung</h2><button aria-label="Schließen" onclick="el('auctionDetail').close()">×</button></div>
+<h3 id="auctionTitle"></h3><p id="auctionSub"></p>
+<div class="pair tiles" id="auctionTiles"></div>
+<button id="auctionReport" onclick="auctionReport()">Auf der Karte &amp; Grundstücksbericht</button>
+<a id="auctionEdict" class="linkButton">Edikt im Browser öffnen</a>
+<div id="auctionFields"></div>
+<h3>Gutachten, Pläne &amp; Fotos</h3><div id="auctionLinks"></div>
+<p>Angaben aus dem Edikt des Gerichts, maßgeblich ist das Edikt selbst. Gutachten und Fotos öffnen im Browser. Bieten nur mit Vadium im Gericht.</p>
+<button onclick="el('auctionDetail').close();openAuctions()">Zur Liste</button></dialog>
 <dialog id="tools" class="extra">
 <div class="title"><h2>Werkzeuge</h2><button aria-label="Schließen" onclick="this.closest('dialog').close()">×</button></div>
 <div class="tiles3">
@@ -229,6 +246,7 @@ Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <button class="tile" id="atlasBtn" onclick="set('zoomAT',map.getZoom());atlasOpen('atlas')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span id="atlasLabel">Kartenebenen</span></button>
 <button class="tile" id="parcelTool" onclick="el('tools').close();parcelReportOpen()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6l7-3 9 4-2 12-9 2-6-5z"/><path d="M9 10h6M9 14h4"/></svg><span>Grundstücks&shy;bericht</span></button>
 <button class="tile" id="compareTool" onclick="openHistory()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/><path d="M7 9l-2 3 2 3M17 9l2 3-2 3"/></svg><span>Luftbilder vergleichen</span></button>
+<button class="tile" id="auctionTool" onclick="openAuctions()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4l6 6-3 3-6-6z"/><path d="M11 7l-7 7M12 14l-6 6"/><path d="M13 20h8"/></svg><span>Zwangs&shy;versteigerungen</span></button>
 </div>
 <h3>Messen</h3>
 <div class="tiles3">
@@ -288,7 +306,7 @@ Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <div class="replayBar"><button id="replayPlay" onclick="replayToggle()">Abspielen</button><button id="replaySpeed" onclick="replayFaster()">Tempo</button><button id="replayMode" onclick="replaySwitch()">Übersicht</button></div>
 <p id="replayInfo"></p><p class="fine">Gelände © Mapzen Terrain Tiles (AWS), Höhen überhöht.</p></dialog>
 <script>let townData=""</script><script src="towns0.js"></script><script src="towns1.js"></script><script src="towns2.js"></script>
-<script src="geo-lib.js"></script><script src="codes.js"></script><script src="profiles.js"></script><script src="jurisdictions.js"></script><script src="atlas.js"></script><script src="layers.js"></script><script src="services.js"></script><script src="places.js"></script><script src="tour.js"></script><script src="maps.js"></script><script src="measure.js"></script><script src="survey.js"></script><script src="history.js"></script><script src="report.js"></script><script src="search.js"></script><script src="landprices.js"></script><script src="parcel.js"></script><script src="room.js"></script><script src="sensors.js"></script><script src="tools.js"></script><script src="live.js"></script><script src="tunnel.js"></script><script src="replay.js"></script><script src="share.js"></script><script src="theme.js"></script><script src="leaflet.js"></script><script src="at.js"></script><script src="states.js"></script><script src="colors.js"></script><script src="sheet.js"></script><script src="borders.js"></script><script src="districts.js"></script><script>
+<script src="geo-lib.js"></script><script src="codes.js"></script><script src="profiles.js"></script><script src="jurisdictions.js"></script><script src="atlas.js"></script><script src="layers.js"></script><script src="services.js"></script><script src="places.js"></script><script src="tour.js"></script><script src="maps.js"></script><script src="measure.js"></script><script src="survey.js"></script><script src="history.js"></script><script src="report.js"></script><script src="search.js"></script><script src="landprices.js"></script><script src="zoning.js"></script><script src="parcel.js"></script><script src="plz.js"></script><script src="auctions.js"></script><script src="room.js"></script><script src="sensors.js"></script><script src="tools.js"></script><script src="live.js"></script><script src="tunnel.js"></script><script src="replay.js"></script><script src="share.js"></script><script src="theme.js"></script><script src="leaflet.js"></script><script src="at.js"></script><script src="states.js"></script><script src="colors.js"></script><script src="sheet.js"></script><script src="borders.js"></script><script src="districts.js"></script><script>
 const el=id=>document.getElementById(id),set=(id,t)=>el(id).textContent=t;
 const map=L.map('surface',{zoomControl:false,attributionControl:false}).fitBounds([[46.35,9.5],[49.05,17.2]],{padding:[10,10]});
 L.control.zoom({position:'topright'}).addTo(map);

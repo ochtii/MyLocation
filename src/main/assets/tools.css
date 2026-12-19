@@ -171,16 +171,16 @@
 .tile span{overflow-wrap:anywhere;hyphens:auto}
 .tile:disabled{opacity:.4}
 #tools h3{margin:18px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--t4f6664)}
-#tools .select{border:none;padding:0 0 8px;gap:10px}
-#tools .select span{font-weight:bold}
-#tools select{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid #809f9650;padding:0 8px;font:inherit;font-size:14px;background:var(--tf5faf8);color:inherit}
+#tools .select,#auctionView .select{border:none;padding:0 0 8px;gap:10px}
+#tools .select span,#auctionView .select span{font-weight:bold}
+#tools select,#auctionView select{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid #809f9650;padding:0 8px;font:inherit;font-size:14px;background:var(--tf5faf8);color:inherit}
 #settings{margin-top:16px;border-top:1px solid #809f962f}
 #settings summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:bold;cursor:pointer;list-style:none}
 #settings summary::-webkit-details-marker{display:none}
 #settings summary:after{content:'›';font-size:22px;transition:transform .15s;color:var(--t075d50)}
 #settings[open] summary:after{transform:rotate(90deg)}
 .infoLink{width:100%;margin-top:10px;background:transparent!important;color:var(--t006e59)!important;min-height:44px}
-.night #tools select{background:var(--t1c3537);border-color:var(--t3d5c5c)}
+.night #tools select,.night #auctionView select{background:var(--t1c3537);border-color:var(--t3d5c5c)}
 .night #tools h3{color:var(--t9cc4bd)}
 .night #settings summary:after{color:var(--t8ce4c7)}
 #near .range{border:none;padding:4px 0 0;min-height:0}
@@ -198,7 +198,7 @@
 label[for=roomName]{gap:10px}
 #weatherBox p{margin:2px 0;font-weight:bold;font-size:14px}
 .searchHit{display:grid!important;gap:2px}.searchHit small{font-weight:normal;opacity:.75}.searchPending{opacity:.7;margin:4px 0}
-#parcelRows>div{border-top:1px solid #809f962f;padding:9px 0;white-space:pre-line}#parcelRows small{display:block}#parcelPhoto{width:100%;display:block;margin:0 auto 8px}
+#parcelRows>div,#auctionFields>div{border-top:1px solid #809f962f;padding:9px 0;white-space:pre-line}#parcelRows small,#auctionFields small{display:block}#parcelPhoto{width:100%;display:block;margin:0 auto 8px}
 #replayView{width:min(96%,720px);max-height:96vh;padding:8px 14px 14px}
 #replayView .title{display:flex;align-items:center;justify-content:space-between;padding:4px 0 8px}#replayView .title h2{margin:0}#replayView .title button{width:44px;font-size:22px}
 #replayStage{position:relative;width:100%;height:min(62vh,520px);border-radius:14px;overflow:hidden;background:#c7dbe9}
@@ -208,3 +208,7 @@ label[for=roomName]{gap:10px}
 .replayBar{display:flex;gap:8px}.replayBar button{flex:1;margin:0}
 #replayView .fine{font-size:12px;opacity:.75;margin:4px 0 0}
 #place .neighbor .nbName{color:#1f2a28}.night #place .neighbor .nbName{color:#e4ecea}
+#auctionList{display:grid;gap:6px;margin:8px 0}
+.linkButton{display:flex;align-items:center;justify-content:center;min-height:44px;margin:6px 0;border-radius:12px;background:var(--tedf5f2);color:inherit;font-weight:bold;text-decoration:none;padding:0 10px;text-align:center}
+#auctionLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 7px}
+.night .linkButton{background:var(--t244041);color:var(--tadf2dc)}

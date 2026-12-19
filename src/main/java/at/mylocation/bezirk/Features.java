@@ -48,7 +48,7 @@ public class Features implements SensorEventListener{
      send("atlasResult("+id+",'T0s=')");return;
     }
     boolean ok=false;
-    for(String prefix:new String[]{"kataster.bev.gv.at/tiles/","kataster.bev.gv.at/at.gv.bev.kataster/api/all/?","voibos.rechenraum.com/voibos/voibos?","data.wien.gv.at/daten/geo?","overpass.openstreetmap.fr/api/interpreter?","s3.amazonaws.com/elevation-tiles-prod/terrarium/","api.open-meteo.com/v1/","maps.wien.gv.at/basemap/","maps.wien.gv.at/wmts/","tile.openstreetmap.org/","gibs.earthdata.nasa.gov/wmts/","inspire.lfrz.gv.at/000801/wms?"})
+    for(String prefix:new String[]{"kataster.bev.gv.at/tiles/","kataster.bev.gv.at/at.gv.bev.kataster/api/all/?","voibos.rechenraum.com/voibos/voibos?","data.wien.gv.at/daten/geo?","overpass.openstreetmap.fr/api/interpreter?","s3.amazonaws.com/elevation-tiles-prod/terrarium/","api.open-meteo.com/v1/","maps.wien.gv.at/basemap/","maps.wien.gv.at/wmts/","tile.openstreetmap.org/","gibs.earthdata.nasa.gov/wmts/","inspire.lfrz.gv.at/000801/wms?","edikte.justiz.gv.at/edikte/ex/exedi3.nsf/","sdi.noe.gv.at/at.gv.noe.geoserver/OGD/wms?","ags.doris.at/arcgis/services/","gis.stmk.gv.at/arcgis/services/","gis.ktn.gv.at/arcgis/services/","service.salzburg.gv.at/arcgis/services/","services3.arcgis.com/hG7UfxX49PQ8XkXh/arcgis/rest/services/FLW_Flaechenwidmung/","vogis.cnv.at/mapserver/mapserv?","gisenterprise.bgld.gv.at/arcgis/services/"})
      if(url.startsWith("https://"+prefix))ok=true;
     if(!ok||url.length()>2048||url.contains(".."))throw new IOException();
     c=(HttpURLConnection)new URL(url).openConnection();
