@@ -138,7 +138,7 @@ function plansPDF(entries){
   '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
   '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'];
  const stream=(data,meta='')=>'<< '+meta+' /Length '+data.length+' >>\nstream\n'+data+'\nendstream';
- const escape=t=>String(t).replace(/≈ ?/g,'ca. ').replace(/\s/g,' ').replace(/[^ -ÿ]/g,'-').replace(/[()\\]/g,'\\$&');
+ const escape=t=>String(t).replace(/≈ ?/g,'ca. ').replace(/€/g,'\x80').replace(/\s/g,' ').replace(/[^ -ÿ]/g,'-').replace(/[()\\]/g,'\\$&');
  const pages=[],date=new Date().toLocaleString('de-AT');
  for(const e of entries){
   let image=null;

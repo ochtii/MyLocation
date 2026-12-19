@@ -189,6 +189,22 @@ async function parcelAddress(lat,lon){
  }
  return job.lines?.length?job.lines.join(', '):null;
 }
+// Average building-land price (Statistik Austria) for the municipality and district, times the parcel area.
+function landPriceRows(r){
+ if(typeof landPrices!=='object')return [];
+ const gkz=mergedTowns[r.gkz]||r.gkz,town=landPrices.g[gkz],district=landPrices.b[r.bkz];
+ const eur=v=>unit(v,' €/m²',0),out=[],year=landPrices.year;
+ if(town)out.push(['Baugrundpreis Ø Gemeinde '+year,eur(town)+' · '+r.town]);
+ if(district)out.push(['Baugrundpreis Ø Bezirk '+year,eur(district[1])]);
+ const base=town||district?.[1];
+ if(!base)out.push(['Baugrundpreis',String(r.bkz).startsWith('9')?'Für die inneren Wiener Bezirke veröffentlicht Statistik Austria keinen Wert (kaum unbebaute Grundstücke)':'Keine Daten für diesen Bezirk']);
+ else if(r.area>20000)out.push(['Grober Grundwert','Nicht berechnet: über 2 ha, meist kein Bauland']);
+ else if(r.area){
+  const v=base*r.area,step=10**Math.max(2,Math.floor(Math.log10(v))-1);
+  out.push(['Grober Grundwert als Bauland','ca. '+unit(Math.round(v/step)*step,' €',0)+' · Durchschnitt × Fläche, keine Bewertung']);
+ }
+ return out;
+}
 function parcelRows(r){
  const rows=[];
  const add=(k,v)=>{if(v!==undefined&&v!==null&&v!=='')rows.push([k,String(v)])};
@@ -200,6 +216,7 @@ function parcelRows(r){
  add('Flächenwidmung',r.zoning??(r.loading?'wird geladen …':'Nur für Wien verfügbar · Landesportal'));
  if(r.flood)for(const f of r.flood)add(f.title,f.hit===null?'nicht abrufbar':f.hit?'Ja, Punkt liegt in der Zone':'Nein');
  else add('Hochwasser',r.loading?'wird geladen …':'Daten nicht abrufbar');
+ for(const [k,v] of landPriceRows(r))add(k,v);
  add('Geländehöhe',r.terrain?.height!=null?unit(r.terrain.height,' m ü. A.',1):r.loading?'wird geladen …':'–');
  if(r.terrain?.slope!=null)add('Hangneigung',unit(r.terrain.slope,'°',1)+' · '+unit(r.terrain.percent,' %',0)+' · fällt nach '+r.terrain.dir);
  add('Koordinaten',r.lat.toFixed(6)+', '+r.lon.toFixed(6));
@@ -218,7 +235,7 @@ async function parcelReportOpen(){
  if(name==='–'){notice('Grundstücksbericht nur in Österreich.');return}
  const [id,city]=town(lat,lon);bordersAT();
  const court=courts.find(([n,r,b])=>b.contains([lat,lon])&&r.reduce((h,line)=>h!==inside(lon,lat,line),false));
- const r=parcelReport={lat,lon,loading:true,town:city,district:name.replace(/^Wien /,'Wien · '),state:stateByDistrict[name],court:court?.[0],
+ const r=parcelReport={lat,lon,loading:true,town:city,gkz:id,bkz:(districtCodes[name]||[])[0],district:name.replace(/^Wien /,'Wien · '),state:stateByDistrict[name],court:court?.[0],
   address:null};
  el('parcelPhoto').hidden=true;
  if(el('place').open)el('place').close();
@@ -228,7 +245,7 @@ async function parcelReportOpen(){
  parcelAddress(lat,lon).then(a=>{if(job!==parcelJob||!a)return;r.address=a;showParcel(r)});
  const shape=await safe(parcelShape(lat,lon));
  if(job!==parcelJob)return;
- if(shape){r.kg=shape.kg.kg;r.kgNr=shape.kg.kg_nr||shape.gst.kg;r.gnr=shape.gst.gnr;r.area=shape.area;if(!r.town||r.town==='–')r.town=shape.pg.pg}
+ if(shape){if(shape.kg.gkz)r.gkz=String(shape.kg.gkz);r.kg=shape.kg.kg;r.kgNr=shape.kg.kg_nr||shape.gst.kg;r.gnr=shape.gst.gnr;r.area=shape.area;if(!r.town||r.town==='–')r.town=shape.pg.pg}
  showParcel(r);
  const image=await parcelImage(lat,lon,shape?.pieces||[]);
  const [zoning,flood,terrain]=await Promise.all([safe(zoningAt(lat,lon)),safe(floodAt(lat,lon,image.box)),safe(slopeAt(lat,lon))]);
@@ -245,5 +262,5 @@ function parcelPDF(){
   image:atob(r.image.canvas.toDataURL('image/jpeg',.9).split(',')[1]),
   caption:(r.image.photo?'Luftbild © basemap.at':'Ohne Luftbild')+' · Kataster © BEV · Hochwasser © BML, blau · Norden oben',
   head:['Angabe','Wert',''],rows,dense:true,
-  footer:'Zur Orientierung, keine amtliche Auskunft · Grundbuch, Widmung und Gefahrenzonen bei Gemeinde und Land prüfen'}]);
+  footer:'Zur Orientierung, keine amtliche Auskunft · Widmung und Gefahrenzonen bei Gemeinde und Land prüfen · Preise © Statistik Austria'}]);
 }
