@@ -154,13 +154,13 @@ function plansPDF(entries){
     e.lines.forEach((l,i)=>text(40,90+i*16,l,11));
     y=98+e.lines.length*16;
     if(image){content+='q 512 0 0 240 40 '+(842-y-246)+' cm /Img Do Q\n';y+=256;
-     text(40,y,'Grundriss maßstäblich · Raster 1 m · Ecken in Aufnahmereihenfolge',9);y+=26}
+     text(40,y,e.caption||'Grundriss maßstäblich · Raster 1 m · Ecken in Aufnahmereihenfolge',9);y+=26}
    }
    content+='0.88 0.94 0.92 rg 40 '+(842-y-8)+' 512 24 re f 0.05 0.22 0.2 rg\n';
    const cols=[46,230,390];
    e.head.forEach((h,i)=>text(cols[i],y,h,10,true));y+=25;
    while(index<e.rows.length&&y<767){e.rows[index].forEach((v,i)=>text(cols[i],y,v));index++;y+=20}
-   text(40,791,'Schätzwerte aus der AR-Kameramessung · Wandflächen ohne Abzug von Fenstern und Türen · keine amtliche Vermessung',8);
+   text(40,791,e.footer||'Schätzwerte aus der AR-Kameramessung · Wandflächen ohne Abzug von Fenstern und Türen · keine amtliche Vermessung',8);
    text(495,809,'Seite '+(pages.length+1),9);
    const id=objects.push(stream(content))-1;
    const xo=image?' /XObject << /Img '+image+' 0 R >>':'';

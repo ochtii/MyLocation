@@ -15,6 +15,7 @@ function baroSample(p){
 // Survey owns terrainResult; negative ids belong to the altimeter.
 const surveyTerrain=terrainResult;
 terrainResult=function(id,index,h,year){
+ if(terrainHooks.has(id))return terrainHooks.get(id)(h);
  if(id>=0)return surveyTerrain(id,index,h,year);
  if(id!==baroJob)return;
  clearTimeout(baroTimer);

@@ -42,7 +42,7 @@ function openTools(){
  el("startRange").disabled=live;el("rangeWarning").hidden=!live;
  el("startRoom").disabled=live;el("roomWarning").hidden=!live;
  if(measuring)finishMeasure();
- for(const id of ['showQR','takePhoto','openPlace'])el(id).disabled=!point || (live&&!fix);
+ for(const id of ['showQR','takePhoto','openPlace','parcelTool'])el(id).disabled=!point || (live&&!fix);
  el('loadTrack').disabled=live;
  el('tools').showModal();el('tools').scrollTop=0;
 }
