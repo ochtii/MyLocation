@@ -36,14 +36,14 @@ Tippe direkt beim Kompass auf die separate Kartentaste **Nord**, um auf **Auto**
 
 | Funktion | Bedienung |
 | --- | --- |
-| Grenzabstand | **Details** zeigt die geschätzte Luftlinie zur nächsten Kante des Bezirks in Metern. In Wien zählt die Gemeindebezirksgrenze. |
+| Grenzabstand | **Details** zeigt je direkt angrenzendem Bezirk die geschätzte kürzeste Luftlinie zur gemeinsamen Grenze in Metern, aufsteigend sortiert. In Wien zählt die Gemeindebezirksgrenze. |
 | Bundeslandgrenzen | Die dickeren violetten Linien lassen sich im Menü unabhängig von den Bezirkslinien umschalten. |
 | Strecke messen | Tippe nacheinander Punkte an. Gestrichelte Linien zeigen die Teilstrecken, unten steht die Gesamtlänge. **Teilstrecken** listet alle Abschnitte in der gesetzten Reihenfolge auf. |
 | Fläche messen | Setze die Eckpunkte der Reihe nach am Rand entlang. Ab drei Punkten schließt sich die Fläche automatisch. Jeder weitere Punkt aktualisiert Fläche und Umfang. Die letzte Teilstrecke führt zum Start zurück. Kreuzende Kanten lösen einen Hinweis aus. |
 | Kennzahlen | **Details** nennt Gemeinde, Bezirk, Kennzahlen und Kfz-Kürzel. Lokale Daten sind vereinfacht und können seit 2021 überholt sein. |
 | Koordinaten | Dezimalgrad, Grad/Minuten/Sekunden und UTM nach WGS 84 lassen sich einzeln kopieren. |
-| Sonne und Wetter | Auf- und Untergang werden lokal für den aktuellen Tag in der Zeitzone des Handys berechnet. **Wetter laden** ruft aktuelle Modellwerte für den Punkt ab. |
-| Kataster | **Kataster laden** wertet die BEV-Kachel am gewählten Punkt aus. Grundstück, Katastralgemeinde und die amtliche Gemeindekennzahl dienen zur Orientierung. GPS-Abweichungen können zum Nachbargrundstück führen. |
+| Sonne und Wetter | Auf- und Untergang werden lokal für den aktuellen Tag in der Zeitzone des Handys berechnet. Beim Öffnen der Ortsdetails werden die Koordinaten auf drei Dezimalstellen gerundet und automatisch an Open-Meteo gesendet. Bei einem Fehler kannst du die Abfrage im Wetterabschnitt wiederholen. |
+| Kataster | **Grundstück laden · BEV** unten in den Ortsdetails wertet die BEV-Kachel am gewählten Punkt aus. Grundstück, Katastralgemeinde und die amtliche Gemeindekennzahl dienen zur Orientierung. GPS-Abweichungen können zum Nachbargrundstück führen. |
 | QR und Foto | Der QR-Code enthält einen OpenStreetMap-Link. Beim Standortfoto wird der ausgewählte Punkt vor der Aufnahme festgehalten. Android 10 und neuer speichern das Bild nach Möglichkeit unter Pictures/MyLocation. Alternativ über die Teilen-Auswahl sichern. |
 | Widget | Startbildschirm lange drücken, **Widgets → MyLocation** wählen. Das Widget zeigt den letzten am Gerät gemessenen Bezirk mit Zeitpunkt. Antippen öffnet die App zur Aktualisierung. Manuell gesetzte Kartenpunkte ändern es nicht. |
 | Anzeige | Dunkler Modus, Blickrichtung und Wachhalten im Live-Modus sind im Menü einstellbar. Der Kompass nutzt den Rotationssensor. Das Handy möglichst flach halten. Luftdruck ist der lokale Sensorwert in hPa. |

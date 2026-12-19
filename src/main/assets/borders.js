@@ -1,24 +1,29 @@
+let sharedEdges;
+function districtEdges(){
+  if(sharedEdges)return sharedEdges;
+  const pairs=[];
+  const seen=new Map();
+  for(const [name,,rings] of areas) for(const ring of rings){
+    for(let i=1;i<ring.length;i++){
+      const a=ring[i-1],b=ring[i];
+      const key=a[0]<b[0] || (a[0]===b[0] && a[1]<b[1]) ? a+'|'+b : b+'|'+a;
+      if(a[0]===b[0] && a[1]===b[1])continue;
+      const other=seen.get(key);
+      if(other && other!==name){
+        pairs.push([a,b,name,other]);
+        seen.delete(key);
+      }else seen.set(key,name);
+    }
+  }
+  sharedEdges=pairs;
+  return pairs;
+}
 // Match identical edges, including holes and detached parts of a district.
 function borderNames(map, enabled) {
   const pane = map.createPane('borderNames');
   pane.style.cssText='pointer-events:none;z-index:430';
   pane.classList.add('leaflet-zoom-hide');
   const measure=document.createElement('canvas').getContext('2d');
-  const pairs=[];
-  function indexEdges(){
-    const seen=new Map();
-    for(const [name,,rings] of areas) for(const ring of rings){
-      for(let i=1;i<ring.length;i++){
-        const a=ring[i-1],b=ring[i];
-        const key=a[0]<b[0] || (a[0]===b[0] && a[1]<b[1]) ? a+'|'+b : b+'|'+a;
-        const other=seen.get(key);
-        if(other && other!==name){
-          pairs.push([a,b,name,other]);
-          seen.delete(key);
-        }else seen.set(key,name);
-      }
-    }
-  }
   let frame;
   function schedule(){
     cancelAnimationFrame(frame);
@@ -29,7 +34,7 @@ function borderNames(map, enabled) {
   function draw(){
     pane.textContent='';
     if(!enabled() || map.getZoom()<13)return;
-    if(!pairs.length)indexEdges();
+    const pairs=districtEdges();
     const size=map.getSize(), bounds=map.getBounds();
     const west=bounds.getWest(),east=bounds.getEast(),north=bounds.getNorth(),south=bounds.getSouth();
     const screen=L.bounds([0,0],size);

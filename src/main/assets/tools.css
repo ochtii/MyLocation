@@ -99,3 +99,7 @@
 #rangeTool{margin-top:7px}
 #startRange{background:#006854;color:white}
 #mapHint{margin:0 0 6px}
+.neighbor{display:grid;grid-template-columns:6.4em 1em 1fr;gap:7px;align-items:baseline;padding:5px 0;font-size:15px;line-height:1.3}
+.neighbor strong{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap!important}
+.neighbor span{color:#008267}
+.night .neighbor span{color:#80e7cc}

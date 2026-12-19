@@ -93,7 +93,7 @@ public class Features implements SensorEventListener{
     String url=weather?"https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&timeformat=unixtime":
      "https://kataster.bev.gv.at/tiles/kataster/16/"+x+"/"+y+".pbf";
     c=(HttpURLConnection)new URL(url).openConnection();
-    c.setRequestProperty("User-Agent","MyLocationAT/1.19 (at.mylocation.bezirk)");
+    c.setRequestProperty("User-Agent","MyLocationAT/1.20 (at.mylocation.bezirk)");
     c.setConnectTimeout(8500);c.setReadTimeout(10000);c.setInstanceFollowRedirects(false);
     byte[] data=read(c.getInputStream(),3000000);
     if(data.length>2 && data[0]==31 && data[1]==(byte)139)data=read(new GZIPInputStream(new ByteArrayInputStream(data)),5000000);

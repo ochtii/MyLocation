@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.20 · 19.12.2026
+
+Android-VersionCode 21. Die Ortsdetails zeigen die nächste gemeinsame Grenze zu jedem Nachbarbezirk, nach Entfernung sortiert. Das Wetter lädt automatisch beim Öffnen. Die beiden oberen Ladebuttons entfallen. Die Katasterabfrage bleibt unten verfügbar.
+
+SHA-256 von `MyLocation-1.20.apk`
+
+```
+ab430e21822e67610aca07dcf8df1b6c21ea49e156c9a7a8f29dcc170965bbcd
+```
+
 ## 1.19 · 19.12.2026
 
 Android-VersionCode 20. Die Kameramessung bietet zusätzlich den Modus „Zwei Punkte“. A setzen, B anvisieren, Live-Abstand ablesen und mit B bestätigen. Eine Linie verbindet die Punkte im Kamerabild. Die Geometrie wurde mit simulierten Kamerapositionen geprüft. Ein Gerätetest steht aus.

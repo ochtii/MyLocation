@@ -31,18 +31,34 @@ function registration(code,municipality,plate){
  if(code==='612' && /^(Aich|Gröbming|Haus|Michaelerberg-Pruggern|Mitterberg-Sankt Martin|Öblarn|Ramsau am Dachstein|Schladming|Sölk)$/.test(municipality))return 'GB';
  return plates[municipality]||plate||'–';
 }
-function borderDistance(y,x,name){
- let best=Infinity;
- const m=111195,scale=m*Math.cos(y*Math.PI/180);
- for(const [id,,rings] of areas)if(id===name)for(const ring of rings){
-  for(let i=1;i<ring.length;i++){
-   const a=(ring[i-1][0]-x)*scale,b=(ring[i-1][1]-y)*m;
-   const u=(ring[i][0]-x)*scale-a,v=(ring[i][1]-y)*m-b;
-   const t=Math.max(0,Math.min(1,-(a*u+b*v)/(u*u+v*v||1)));
-   best=Math.min(best,Math.hypot(a+t*u,b+t*v));
-  }
+function borderDistances(y,x,name){
+ const nearest=new Map(),m=111195,scale=m*Math.cos(y*Math.PI/180);
+ for(const [start,end,left,right] of districtEdges()){
+  if(left!==name && right!==name)continue;
+  const neighbor=left===name?right:left;
+  const a=(start[0]-x)*scale,b=(start[1]-y)*m;
+  const u=(end[0]-start[0])*scale,v=(end[1]-start[1])*m;
+  const t=Math.max(0,Math.min(1,-(a*u+b*v)/(u*u+v*v)));
+  const distance=Math.hypot(a+t*u,b+t*v);
+  if(!nearest.has(neighbor)||distance<nearest.get(neighbor))nearest.set(neighbor,distance);
  }
- return Number.isFinite(best)?'≈ '+Math.round(best).toLocaleString('de-AT')+' m':'–';
+ return [...nearest].sort((a,b)=>a[1]-b[1]||a[0].localeCompare(b[0],'de'));
+}
+function neighborList(y,x,name){
+ const box=document.createElement('div'),heading=document.createElement('small');
+ heading.textContent='Gemeinsame Bezirksgrenzen · ca. Luftlinie';
+ box.append(heading);
+ const rows=borderDistances(y,x,name);
+ for(const [district,meters] of rows){
+  const row=document.createElement('div'),amount=document.createElement('strong');
+  row.className='neighbor';
+  amount.textContent=Math.round(meters).toLocaleString('de-AT')+' m';
+  const arrow=document.createElement('span');arrow.textContent='→';
+  row.append(amount,arrow,district.replace(/^Wien /,''));
+  box.append(row);
+ }
+ if(!rows.length)box.append('Keine gemeinsamen Bezirksgrenzen verfügbar.');
+ return box;
 }
 function stateLines(){
  const edges=new Map(),lines=[];
@@ -92,9 +108,11 @@ const requests=new Map();
 function queryData(weather){
  const id=++lookupId,[lat,lon]=selected;
  const target=weather?'weatherInfo':'parcelInfo';
+ if(weather)el('retryWeather').hidden=true;
  requests.set(id,{target,weather,lat,lon});
  set(target,'Wird geladen …');
- Native.fetch(id,weather,weather?+lat.toFixed(3):lat,weather?+lon.toFixed(3):lon);
+ try{Native.fetch(id,weather,weather?+lat.toFixed(3):lat,weather?+lon.toFixed(3):lon)}
+ catch(e){receivedData(id,null);return}
  setTimeout(()=>receivedData(id,null),23500);
 }
 function receivedData(id,data){
@@ -105,13 +123,17 @@ function receivedData(id,data){
   if(!data)throw Error();
   if(weather){
    const w=JSON.parse(Geo.utf8(bytes(data))).current,k=w.weather_code;
+   if(!Number.isFinite(k)||!Number.isFinite(w.temperature_2m))throw Error();
    const label=k===0?'Klar':k<=2?'Leicht bewölkt':k===3?'Bedeckt':k<=48?'Nebel':k<=57?'Nieselregen':k<=67?'Regen':k<=77?'Schnee':k<=82?'Schauer':k<=86?'Schneeschauer':'Gewitter';
    set(target,unit(w.temperature_2m,' °C')+' · '+label+'\nWind '+unit(w.wind_speed_10m,' km/h')+' · Feuchte '+unit(w.relative_humidity_2m,' %')+'\nModellzeit '+clock(typeof w.time==='number'?w.time*1000:Date.parse(w.time+'Z')));
   }else{
    const r=parcel(bytes(data),lat,lon);
    set(target,'Katastralgemeinde: '+(r.kg||'–')+' ('+(r.nr||'–')+')\nGrundstück: '+(r.gst||'–')+'\nGemeinde: '+(r.pg||'–')+' · GKZ '+(r.gkz||'–'));
   }
- }catch(e){set(target,'Abfrage fehlgeschlagen. Bitte erneut versuchen.')}
+ }catch(e){
+  set(target,weather?'Wetter derzeit nicht verfügbar.':'Abfrage fehlgeschlagen. Bitte erneut versuchen.');
+  if(weather)el('retryWeather').hidden=false;
+ }
 }
 function field(name,value,copy=false){
  const box=document.createElement('div'),label=document.createElement('small'),val=document.createElement('strong');
@@ -132,7 +154,7 @@ function locationDetails(){
  const sun=Geo.sun.getTimes(noon,y,x);
  const hour=t=>isNaN(t)?'–':t.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
  const list=el('placeFields');list.textContent='';
- list.append(field('Nächste Bezirksgrenze · Näherung',borderDistance(y,x,name)),
+ list.append(neighborList(y,x,name),
   field('Gemeinde · Gemeindekennzahl',city+' · '+id),
   field(code?.startsWith('9')?'Wien · Gemeindebezirkskennzahl':'Bezirk · Kennzahl',name+' · '+(code||'–')),
   field('Kfz-Kennzeichen',registration(code,city,plate)),
@@ -140,8 +162,9 @@ function locationDetails(){
   field('Dezimalgrad',y.toFixed(6)+', '+x.toFixed(6),true),
   field('Grad, Minuten, Sekunden',dms(y,'N','S')+'\n'+dms(x,'E','W'),true),
   field('UTM · WGS 84',utm(y,x),true));
- set('weatherInfo','Sendet gerundete Koordinaten an Open-Meteo.');
+
  set('parcelInfo','Lädt den Kartenausschnitt vom BEV. Keine rechtsverbindliche Auskunft.');
- el('parcelBox').hidden=el('parcelJump').hidden=!code;
+ el('parcelBox').hidden=!code;
  el('place').showModal();el('place').scrollTop=0;
+ queryData(true);
 }
