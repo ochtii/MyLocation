@@ -183,3 +183,10 @@
 #poiKeys button[aria-pressed=true]{background:#006e59;color:white}
 .night #poiKeys button[aria-pressed=true]{background:#00a07e;color:#062421}
 .tiles3 .tile{margin:0}
+#poiKeys{display:grid;gap:7px}
+.poiRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
+.poiRow button{min-height:48px;font-size:14px}
+.poiMap{padding:0 12px!important;font-size:13px!important;background:#dff1eb!important}
+.night .poiMap{background:#1d4a45!important}
+#poiKeys .poiList[aria-pressed=true]{background:#006e59;color:white}
+.night #poiKeys .poiList[aria-pressed=true]{background:#00a07e;color:#062421}

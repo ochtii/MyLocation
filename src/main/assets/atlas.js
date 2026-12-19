@@ -122,7 +122,7 @@ function radiusChanged(final){
  if(final){if(window.Native&&Native.saveNumber)Native.saveNumber('poiRadius',r);if(poiKey)findPoi(poiKey)}
 }
 function clearPoi(){poiJob++;poiKey=null;poiAll=[];poiLayer?.remove();el('nearRows').textContent='';el('clearPoi').hidden=true;el('showAllPoi').hidden=true;markPoiKey()}
-function markPoiKey(){for(const b of el('poiKeys').children)b.setAttribute('aria-pressed',String(b.dataset.key===poiKey))}
+function markPoiKey(){for(const b of el('poiKeys').querySelectorAll('.poiList'))b.setAttribute('aria-pressed',String(b.dataset.key===poiKey))}
 function showAllPoi(){
  if(!poiAll.length)return;
  for(const id of ['near','tools'])el(id).close();
@@ -131,12 +131,13 @@ function showAllPoi(){
  map.fitBounds(bounds,{padding:[36,36],maxZoom:18,animate:false});
  notice(poiAll.length+' Treffer auf der Karte');
 }
-async function findPoi(key){
+async function findPoi(key,onMap=false){
  clearPoi();poiKey=key;markPoiKey();
  const token=poiJob,box=el('nearRows'),center=map.getCenter();
  const selector=key==='garage'?'["parking"~"^(underground|multi-storey)$"]':key==='defibrillator'?'["emergency"="defibrillator"]':'["amenity"="'+key+'"]';
  const radius=+el('poiRadius').value;
  box.textContent=amenities[key]+' wird gesucht …';
+ if(onMap)notice(amenities[key]+' werden gesucht …');
  try{
   const query='[out:json][timeout:20];nwr'+selector+'(around:'+radius+','+center.lat.toFixed(4)+','+center.lng.toFixed(4)+');out center 800;';
   const data=await jsonAt(osmURL+encodeURIComponent(query));
@@ -145,7 +146,8 @@ async function findPoi(key){
   const all=data.elements.map(p=>{const ll=L.latLng(p.center||p);return [center.distanceTo(ll),ll,p.tags||{}]}).sort((a,b)=>a[0]-b[0]);
   const rows=all.slice(0,40);
   box.textContent=amenities[key]+' · '+radiusLabel(radius)+' um Kartenmitte · '+(all.length?(all.length>=800?'mindestens ':'')+all.length+' Treffer'+(all.length>rows.length?', Liste zeigt die nächsten '+rows.length:''):'keine Einträge');
-  poiLayer=L.layerGroup().addTo(map);el('clearPoi').hidden=!all.length;
+  poiLayer=L.layerGroup().addTo(map);
+  L.circle(center,{radius,color:'#007965',weight:2,dashArray:'6 6',fill:false,interactive:false}).addTo(poiLayer);el('clearPoi').hidden=!all.length;
   poiAll=all.map(r=>r[1]);
   el('showAllPoi').hidden=!all.length;
   set('showAllPoi','Alle '+all.length+' auf der Karte anzeigen');
@@ -154,6 +156,7 @@ async function findPoi(key){
    const label=document.createElement('span');label.textContent=name;
    return [name,ll,L.circleMarker(ll,{radius:6,color:'#fff',weight:2,fillColor:'#007965',fillOpacity:1,bubblingMouseEvents:false}).bindPopup(label).addTo(poiLayer)];
   });
+  if(onMap&&all.length){showAllPoi();return}
   for(const [name,ll,pin] of pins.slice(0,40))
    choice(box,name,()=>{el('near').close();el('tools').close();map.fire('dragstart');map.setView(ll,18);pin.openPopup()});
  }catch(e){if(token===poiJob)box.textContent='Umgebungssuche fehlgeschlagen. Später erneut versuchen.'}

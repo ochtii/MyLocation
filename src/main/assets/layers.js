@@ -221,7 +221,12 @@ function initAtlas(){
   const threshold=document.createElement('small');threshold.textContent='Z'+z;
   label.append(name,threshold,check);el('layerRows').append(label);
  }
- for(const [key,name] of Object.entries(amenities)){choice(el('poiKeys'),name,()=>findPoi(key));el('poiKeys').lastChild.dataset.key=key}
+ for(const [key,name] of Object.entries(amenities)){
+  const row=document.createElement('div');row.className='poiRow';
+  choice(row,name,()=>findPoi(key));row.lastChild.dataset.key=key;row.lastChild.className='poiList';
+  choice(row,'Alle auf Karte',()=>findPoi(key,true));row.lastChild.className='poiMap';row.lastChild.setAttribute('aria-label','Alle '+name+' im Umkreis auf der Karte zeigen');
+  el('poiKeys').append(row);
+ }
  el('poiRadius').value=storedNumber('poiRadius',2000);radiusChanged(false);
  el('poiRadius').oninput=()=>radiusChanged(false);el('poiRadius').onchange=()=>radiusChanged(true);
  el('addressAT').onsubmit=addressSearch;
