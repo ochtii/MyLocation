@@ -67,7 +67,19 @@ function tick(){
  if(stale){set('speed','–');set('status',msg)}
  set('age',fix?age+' s':'–');
  renderReadings(stale);
+ liveNotice();
 
+}
+let noticeAt=0;
+// Text for the ongoing notification while the tour runs in the background.
+function liveNotice(){
+ if(!fix||!window.Device||!Device.liveNotice||performance.now()-noticeAt<5000)return;
+ noticeAt=performance.now();
+ const mins=Math.round(seconds/60);
+ const parts=[unit(km,' km',2),Math.floor(mins/60)+':'+String(mins%60).padStart(2,'0')+' h'];
+ if(Number.isFinite(dashboardSpeed))parts.push(unit(dashboardSpeed,' km/h',0));
+ const name=el('district').textContent;if(name&&name!=='–')parts.push(name);
+ try{Device.liveNotice(parts.join(' · '))}catch(e){}
 }
 function centerLive(){
  follow=true;

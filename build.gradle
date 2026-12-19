@@ -6,8 +6,8 @@ android {
   applicationId 'at.mylocation.bezirk'
   minSdk 26
   targetSdk 34
-  versionCode 30
-  versionName '1.29'
+  versionCode 31
+  versionName '1.30'
  }
 }
 dependencies { implementation 'com.google.ar:core:1.48.0' }

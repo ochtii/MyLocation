@@ -22,7 +22,7 @@ public final class RangeActivity extends Activity implements GLSurfaceView.Rende
  private TextView reading,hint,target;
  private Button hold,reset,single,pair,room,finishRoom;
  private RangeOverlay overlay;
- private volatile boolean twoPoints,roomMode,undoCorner,closeRoom;
+ private volatile boolean twoPoints,roomMode,undoCorner,closeRoom,heightStep,skipHeight;
  private boolean depthOk=true;
  // Room corners on the floor, relative to the first corner's anchor (metres, y up).
  private final ArrayList<float[]> roomPoints=new ArrayList<>();
@@ -92,9 +92,9 @@ public final class RangeActivity extends Activity implements GLSurfaceView.Rende
   }});
   Button done=new Button(this);done.setText("Zurück");done.setOnClickListener(new View.OnClickListener(){public void onClick(View v){finish();}});
   reset=new Button(this);reset.setText("Neu");
-  reset.setOnClickListener(new View.OnClickListener(){public void onClick(View v){if(roomMode)undoCorner=true;else choose(true);}});
+  reset.setOnClickListener(new View.OnClickListener(){public void onClick(View v){if(roomMode){if(heightStep)heightStep=false;else undoCorner=true;}else choose(true);}});
   finishRoom=new Button(this);finishRoom.setText("Fertig");finishRoom.setVisibility(View.GONE);
-  finishRoom.setOnClickListener(new View.OnClickListener(){public void onClick(View v){if(roomMode){finishRoom.setEnabled(false);closeRoom=true;}}});
+  finishRoom.setOnClickListener(new View.OnClickListener(){public void onClick(View v){if(roomMode){if(heightStep)skipHeight=true;else closeRoom=true;}}});
   for(Button btt:new Button[]{hold,reset,finishRoom,done}){
    btt.setAllCaps(false);btt.setMinWidth(0);btt.setMinimumWidth(0);btt.setTextSize(14);
    actions.addView(btt);
@@ -120,7 +120,7 @@ public final class RangeActivity extends Activity implements GLSurfaceView.Rende
  }
  private void chooseRoom(){
   if(failed)return;
-  roomMode=true;twoPoints=false;request=0;frozen=false;undoCorner=closeRoom=false;generation++;
+  roomMode=true;twoPoints=false;request=0;frozen=false;undoCorner=closeRoom=heightStep=skipHeight=false;generation++;
   step=0;overlay.show(null,null,false);overlay.room(null,null,false);target.setVisibility(View.VISIBLE);
   labels();
   hold.setText("Ecke setzen");hold.setEnabled(false);
@@ -244,6 +244,8 @@ public final class RangeActivity extends Activity implements GLSurfaceView.Rende
  }
  private void updateRoom(Frame frame,long now,final int gen){
   Camera camera=frame.getCamera();
+  if(heightStep&&origin!=null&&roomPoints.size()>=3){updateHeight(camera,now,gen);return;}
+  heightStep=false;
   long tap=request;
   if(tap!=0)request=0;
   boolean capture=tap!=0 && now-tap<=300;
@@ -288,7 +290,7 @@ public final class RangeActivity extends Activity implements GLSurfaceView.Rende
   }
   if(closeRoom){
    closeRoom=false;
-   if(roomPoints.size()>=3){finishWithRoom();return;}
+   if(roomPoints.size()>=3){heightStep=true;skipHeight=false;request=0;return;}
   }
   if(now-lastUpdate<60 && tap==0)return;
   lastUpdate=now;
@@ -314,18 +316,69 @@ public final class RangeActivity extends Activity implements GLSurfaceView.Rende
    hold.setEnabled(valid&&count<40);
    target.setTextColor(valid?0xff78ffd9:0xffffffff);
    hold.setText(count==0?"Erste Ecke":"Ecke setzen");
+   reset.setText("Rückgängig");finishRoom.setText("Fertig");
    reset.setVisibility(count>0?View.VISIBLE:View.GONE);
    finishRoom.setVisibility(count>=3?View.VISIBLE:View.GONE);
   }});
  }
- private void finishWithRoom(){
-  final StringBuilder json=new StringBuilder("[");
+ // Room height: intersect the crosshair ray with the vertical planes through the walls.
+ private void updateHeight(Camera camera,long now,final int gen){
+  long tap=request;
+  if(tap!=0)request=0;
+  boolean capture=tap!=0 && now-tap<=300;
+  if(skipHeight){skipHeight=false;finishWithRoom(Float.NaN);return;}
+  float h=Float.NaN;float[] hit=null;
+  float[][] marks=new float[roomPoints.size()][];
+  String status="Handy langsam bewegen · Orientierung wird gesucht";
+  boolean tracked=camera.getTrackingState()==TrackingState.TRACKING&&origin.getTrackingState()==TrackingState.TRACKING;
+  if(tracked){
+   camera.getProjectionMatrix(projection,0,.01f,100f);
+   Pose view=camera.getDisplayOrientedPose(),base=origin.getPose(),local=base.inverse();
+   float[] o=local.transformPoint(view.getTranslation());
+   float[] d=local.rotateVector(view.rotateVector(new float[]{projection[8]/projection[0],projection[9]/projection[5],-1}));
+   float best=Float.MAX_VALUE;
+   for(int i=0,n=roomPoints.size();i<n;i++){
+    float[] a=roomPoints.get(i),b=roomPoints.get((i+1)%n);
+    float ex=b[0]-a[0],ez=b[2]-a[2],nx=-ez,nz=ex;
+    float den=nx*d[0]+nz*d[2];
+    if(Math.abs(den)<1e-4f)continue;
+    float t=(nx*(a[0]-o[0])+nz*(a[2]-o[2]))/den;
+    if(t<=0.2f||t>=best)continue;
+    float px=o[0]+t*d[0],pz=o[2]+t*d[2],len2=ex*ex+ez*ez;
+    float s=((px-a[0])*ex+(pz-a[2])*ez)/Math.max(len2,1e-6f);
+    if(s<-0.05f||s>1.05f)continue;
+    best=t;hit=new float[]{px,o[1]+t*d[1],pz};
+   }
+   if(hit!=null&&hit[1]>1f&&hit[1]<8f)h=hit[1];else hit=null;
+   status=hit==null?"Fadenkreuz auf die Kante zwischen Wand und Decke richten":"Kante Wand–Decke anvisieren · Höhe setzen";
+   Pose inverse=view.inverse();
+   for(int i=0;i<marks.length;i++)marks[i]=RangeGeometry.screen(projection,inverse.transformPoint(base.transformPoint(roomPoints.get(i))));
+   if(hit!=null&&capture){finishWithRoom(h);return;}
+  }
+  if(now-lastUpdate<60 && tap==0)return;
+  lastUpdate=now;
+  final float height=h;final String hint2=status;final float[][] dots=marks;
+  runOnUiThread(new Runnable(){public void run(){
+   if(gen!=generation||failed||!roomMode)return;
+   overlay.room(dots,null,true);
+   boolean valid=!Float.isNaN(height);
+   reading.setText(valid?String.format(Locale.GERMAN,"Raumhöhe %.2f m",height):"Raumhöhe");
+   hint.setText(hint2);
+   if(valid)lastGood=SystemClock.elapsedRealtime();
+   hold.setEnabled(valid);hold.setText("Höhe setzen");
+   target.setTextColor(valid?0xff78ffd9:0xffffffff);
+   reset.setText("Ecken ändern");reset.setVisibility(View.VISIBLE);
+   finishRoom.setText("Ohne Höhe");finishRoom.setVisibility(View.VISIBLE);
+  }});
+ }
+ private void finishWithRoom(float height){
+  final StringBuilder json=new StringBuilder("{\"h\":"+(Float.isNaN(height)?"null":String.format(Locale.US,"%.3f",height))+",\"p\":[");
   for(int i=0;i<roomPoints.size();i++){
    float[] p=roomPoints.get(i);
    if(i>0)json.append(',');
    json.append(String.format(Locale.US,"[%.3f,%.3f]",p[0],-p[2]));
   }
-  json.append(']');
+  json.append("]}");
   runOnUiThread(new Runnable(){public void run(){
    setResult(RESULT_OK,new android.content.Intent().putExtra("room",json.toString()));
    finish();

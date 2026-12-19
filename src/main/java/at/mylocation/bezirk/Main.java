@@ -17,8 +17,10 @@ public class Main extends Activity implements LocationListener {
  getWindow().setStatusBarColor(0xff103c35);
  lm=(LocationManager)getSystemService(LOCATION_SERVICE);
  w=new WebView(this);setContentView(w);
- WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.29 (at.mylocation.bezirk)");
+ WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.30 (at.mylocation.bezirk)");
  w.setWebChromeClient(new WebChromeClient());
+ // Keep the page alive while a tour runs in the background.
+ w.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT,false);
  w.setWebViewClient(new WebViewClient(){
  public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
  if("https".equals(r.getUrl().getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,r.getUrl()));}catch(Exception e){}
@@ -38,6 +40,9 @@ public class Main extends Activity implements LocationListener {
    stopFix();requesting=false;live=enable;
    if(enable)start();
   }});
+ }
+ @JavascriptInterface public void liveNotice(final String text){
+  h.post(new Runnable(){public void run(){if(live&&active)TrackService.update(Main.this,text);}});
  }
  @JavascriptInterface public void locate(){h.post(new Runnable(){public void run(){live=false;start();}});}
  @JavascriptInterface public void share(final String text){
@@ -145,7 +150,11 @@ public class Main extends Activity implements LocationListener {
  Features features;
  protected void onResume(){super.onResume();features.resume();}
  protected void onPause(){features.pause();super.onPause();}
- protected void onNewIntent(Intent i){super.onNewIntent(i);if("at.mylocation.UPDATE".equals(i.getAction()))js("widgetLocate()");}
+ protected void onNewIntent(Intent i){
+  super.onNewIntent(i);
+  if("at.mylocation.UPDATE".equals(i.getAction()))js("widgetLocate()");
+  if(TrackService.STOP.equals(i.getAction())){if(live)js("stopLive()");else TrackService.stop(this);}
+ }
  protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);features.result(request,result,data);}
  protected void onStart(){super.onStart();visible=true;survey.resume();}
  void start(){
@@ -157,6 +166,11 @@ public class Main extends Activity implements LocationListener {
  }catch(Exception e){}
  if(!active){live=false;js("fail('Bitte Standort in den Einstellungen aktivieren.')");return;}
  if(live){features.screen(true);
+  TrackService.text="Live-Tour läuft";TrackService.start(this);
+  if(Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0&&!getSharedPreferences("tools",0).getBoolean("askedNotify",false)){
+   getSharedPreferences("tools",0).edit().putBoolean("askedNotify",true).apply();
+   requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},92);
+  }
   if(checkSelfPermission(permission.ACCESS_FINE_LOCATION)==0)
    try{lm.registerGnssStatusCallback(satellites,h);}catch(RuntimeException ignored){}
   if(checkSelfPermission(permission.ACCESS_FINE_LOCATION)==0)
@@ -165,12 +179,13 @@ public class Main extends Activity implements LocationListener {
  }
  public void onRequestPermissionsResult(int code,String[] p,int[] g){
  if(code==91){survey.resume();return;}
+ if(code==92)return;
  if(code==84){features.photoPermission(g.length>0&&g[0]==0);return;}
  if(code!=7||!requesting)return;requesting=false;
  if(checkSelfPermission(permission.ACCESS_COARSE_LOCATION)==0)start();
  else{live=false;js("fail('Standortzugriff fehlt. In den App-Einstellungen erlauben.')");}}
  Runnable timeout=new Runnable(){public void run(){finishFix();}};
- void stopFix(){if(live)features.screen(false);h.removeCallbacks(timeout);if(active){
+ void stopFix(){if(live)features.screen(false);TrackService.stop(this);h.removeCallbacks(timeout);if(active){
   active=false;
   try{lm.removeUpdates(this);}catch(RuntimeException ignored){}
   try{lm.removeNmeaListener(nmea);}catch(RuntimeException ignored){}
@@ -186,8 +201,9 @@ public class Main extends Activity implements LocationListener {
  else if(checkSelfPermission(permission.ACCESS_FINE_LOCATION)!=0){h.removeCallbacks(timeout);h.postDelayed(timeout,2000);}
  }
  public void onProviderDisabled(String p){}public void onProviderEnabled(String p){}public void onStatusChanged(String p,int s,Bundle b){}
- protected void onStop(){survey.pause();visible=false;requesting=false;super.onStop();if(live){live=false;stopFix();js("endLive('Live beendet · App im Hintergrund')");}
- else if(active){stopFix();js("fail('Abfrage pausiert. Bitte erneut starten.')");}}
+ // A live tour keeps running in the background (TrackService); a single fix is paused.
+ protected void onStop(){survey.pause();visible=false;requesting=false;super.onStop();
+ if(!live&&active){stopFix();js("fail('Abfrage pausiert. Bitte erneut starten.')");}}
  public void onBackPressed(){w.evaluateJavascript("closeOverlay()",new ValueCallback<String>(){public void onReceiveValue(String v){if(!"true".equals(v))moveTaskToBack(true);}});}
- protected void onDestroy(){features.pool.shutdownNow();w.destroy();super.onDestroy();}
+ protected void onDestroy(){if(live){live=false;stopFix();}TrackService.stop(this);features.pool.shutdownNow();w.destroy();super.onDestroy();}
 }
