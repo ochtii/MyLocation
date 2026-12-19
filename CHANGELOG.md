@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.26 · 19.12.2026
+
+Android-VersionCode 27. Gemeindegrenzen auf Stand 1.1.2026 (Statistik Austria). Der Gemeinde-Steckbrief passt damit zu allen 2.092 Gemeinden. Gleicher Signaturschlüssel wie 1.25, Update ohne Deinstallation.
+
+SHA-256 von `MyLocation-1.26.apk`
+
+```
+6d33efd6f706d5e98b99d39c65ee85cc0166b8231517986cf582e881c4515873
+```
+
 ## 1.25 · 19.12.2026
 
 Android-VersionCode 26. Neues Werkzeugmenü mit Kacheln und eingeklappten Einstellungen. Gemeinde-Steckbrief mit Einwohnern 2026, Rang im Bundesland, Entwicklung seit 2016, Fläche und Dichte (Statistik Austria). Ortsdetails listen alle Nachbarstaaten mit Luftlinie, Antippen zeigt die Linie. „In der Nähe“ mit Umkreisregler bis 5 km und „Alle auf der Karte anzeigen“.
