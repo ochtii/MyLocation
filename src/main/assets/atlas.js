@@ -57,7 +57,31 @@ function localDetails(y,x,id){
   if(key===id||a>x*1e5+60000||c<x*1e5-60000||b>y*1e5+40000||d<y*1e5-40000)continue;
   for(const r of poly)lines.push([name,townRing(r)]);
  }
- return [field('Gerichtsbezirk',found?.[0]||'–'),field('Nächste andere Gemeinde · Luftlinie',nearestLine(y,x,lines)),field('Staatsgrenze · Luftlinie',nearestLine(y,x,countries))];
+ return [field('Gerichtsbezirk',found?.[0]||'–'),field('Nächste andere Gemeinde · Luftlinie',nearestLine(y,x,lines)),countryList(y,x)];
+}
+function countryDistances(y,x){
+ bordersAT();
+ const best=new Map(),scale=Math.cos(y*Math.PI/180);
+ for(const [name,r] of countries)for(let i=1;i<r.length;i++){
+  const [a,b]=r[i-1],[c,d]=r[i],u=(c-a)*scale,v=d-b,p=(a-x)*scale,q=b-y;
+  const t=Math.max(0,Math.min(1,-(u*p+v*q)/(u*u+v*v||1)));
+  const dist=Math.sqrt((p+u*t)**2+(q+v*t)**2)*111195;
+  if(!best.has(name)||dist<best.get(name)[1])best.set(name,[name,dist,[b+t*(d-b),a+t*(c-a)]]);
+ }
+ return [...best.values()].sort((a,b)=>a[1]-b[1]);
+}
+function countryList(y,x){
+ const box=document.createElement('div'),heading=document.createElement('small');
+ heading.textContent='Staatsgrenzen · Luftlinie, für Linie antippen';box.append(heading);
+ for(const [name,meters,foot] of countryDistances(y,x)){
+  const row=document.createElement('button'),amount=document.createElement('strong'),arrow=document.createElement('span');
+  row.className='neighbor';
+  amount.textContent=meters<10000?Math.round(meters).toLocaleString('de-AT')+' m':(meters/1000).toLocaleString('de-AT',{maximumFractionDigits:1})+' km';
+  arrow.textContent='→';row.append(amount,arrow,name);
+  row.onclick=()=>showBoundary([y,x],null,name,meters,foot,'country');
+  box.append(row);
+ }
+ return box;
 }
 function townRing(r){
  const a=[];for(let i=0;i<r.length;i+=2)a.push([r[i]/1e5,r[i+1]/1e5]);
@@ -90,27 +114,48 @@ async function addressSearch(e){
  finally{el('searchAT').disabled=false}
 }
 const amenities={drinking_water:'Trinkbrunnen',toilets:'WC',defibrillator:'Defi',atm:'Bankomat',bench:'Sitzbank',garage:'Parkgarage'};
-let poiLayer,poiJob=0;
-function clearPoi(){poiJob++;poiLayer?.remove();el('nearRows').textContent='';el('clearPoi').hidden=true}
+let poiLayer,poiJob=0,poiKey=null,poiAll=[];
+const storedNumber=(key,fallback)=>window.Native&&Native.number?Native.number(key,fallback):fallback;
+function radiusLabel(m){return m>=1000?(m/1000).toLocaleString('de-AT',{maximumFractionDigits:1})+' km':m+' m'}
+function radiusChanged(final){
+ const r=+el('poiRadius').value;set('poiRadiusText',radiusLabel(r));
+ if(final){if(window.Native&&Native.saveNumber)Native.saveNumber('poiRadius',r);if(poiKey)findPoi(poiKey)}
+}
+function clearPoi(){poiJob++;poiKey=null;poiAll=[];poiLayer?.remove();el('nearRows').textContent='';el('clearPoi').hidden=true;el('showAllPoi').hidden=true;markPoiKey()}
+function markPoiKey(){for(const b of el('poiKeys').children)b.setAttribute('aria-pressed',String(b.dataset.key===poiKey))}
+function showAllPoi(){
+ if(!poiAll.length)return;
+ for(const id of ['near','tools'])el(id).close();
+ map.fire('dragstart');
+ const bounds=L.latLngBounds(poiAll.concat([map.getCenter()]));
+ map.fitBounds(bounds,{padding:[36,36],maxZoom:18,animate:false});
+ notice(poiAll.length+' Treffer auf der Karte');
+}
 async function findPoi(key){
- clearPoi();const token=poiJob,box=el('nearRows'),center=map.getCenter();
+ clearPoi();poiKey=key;markPoiKey();
+ const token=poiJob,box=el('nearRows'),center=map.getCenter();
  const selector=key==='garage'?'["parking"~"^(underground|multi-storey)$"]':key==='defibrillator'?'["emergency"="defibrillator"]':'["amenity"="'+key+'"]';
- const radius=key==='bench'?600:2000;
+ const radius=+el('poiRadius').value;
  box.textContent=amenities[key]+' wird gesucht …';
  try{
-  const query='[out:json][timeout:16];nwr'+selector+'(around:'+radius+','+center.lat.toFixed(4)+','+center.lng.toFixed(4)+');out center 600;';
+  const query='[out:json][timeout:20];nwr'+selector+'(around:'+radius+','+center.lat.toFixed(4)+','+center.lng.toFixed(4)+');out center 800;';
   const data=await jsonAt(osmURL+encodeURIComponent(query));
   if(token!==poiJob)return;
   if(data.remark)throw Error();
-  const rows=data.elements.map(p=>{const ll=L.latLng(p.center||p);return [center.distanceTo(ll),ll,p.tags]}).sort((a,b)=>a[0]-b[0]).slice(0,40);
-  box.textContent=amenities[key]+' · '+radius+' m um Kartenmitte · '+(rows.length?'nächste '+rows.length:'keine Einträge');
-  poiLayer=L.layerGroup().addTo(map);el('clearPoi').hidden=!rows.length;
-  for(const [d,ll,t] of rows){
-   const name=Math.round(d)+' m · '+(t.name||t.operator||amenities[key])+(t['defibrillator:location']?' · '+t['defibrillator:location']:'')+(t.opening_hours?' · '+t.opening_hours:'');
+  const all=data.elements.map(p=>{const ll=L.latLng(p.center||p);return [center.distanceTo(ll),ll,p.tags||{}]}).sort((a,b)=>a[0]-b[0]);
+  const rows=all.slice(0,40);
+  box.textContent=amenities[key]+' · '+radiusLabel(radius)+' um Kartenmitte · '+(all.length?(all.length>=800?'mindestens ':'')+all.length+' Treffer'+(all.length>rows.length?', Liste zeigt die nächsten '+rows.length:''):'keine Einträge');
+  poiLayer=L.layerGroup().addTo(map);el('clearPoi').hidden=!all.length;
+  poiAll=all.map(r=>r[1]);
+  el('showAllPoi').hidden=!all.length;
+  set('showAllPoi','Alle '+all.length+' auf der Karte anzeigen');
+  const pins=all.map(([d,ll,t])=>{
+   const name=Math.round(d).toLocaleString('de-AT')+' m · '+(t.name||t.operator||amenities[key])+(t['defibrillator:location']?' · '+t['defibrillator:location']:'')+(t.opening_hours?' · '+t.opening_hours:'');
    const label=document.createElement('span');label.textContent=name;
-   const pin=L.circleMarker(ll,{radius:6,color:'#fff',weight:2,fillColor:'#007965',fillOpacity:1,bubblingMouseEvents:false}).bindPopup(label).addTo(poiLayer);
+   return [name,ll,L.circleMarker(ll,{radius:6,color:'#fff',weight:2,fillColor:'#007965',fillOpacity:1,bubblingMouseEvents:false}).bindPopup(label).addTo(poiLayer)];
+  });
+  for(const [name,ll,pin] of pins.slice(0,40))
    choice(box,name,()=>{el('near').close();el('tools').close();map.fire('dragstart');map.setView(ll,18);pin.openPopup()});
-  }
  }catch(e){if(token===poiJob)box.textContent='Umgebungssuche fehlgeschlagen. Später erneut versuchen.'}
 }
 function regionalPortal(state){

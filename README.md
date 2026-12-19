@@ -2,6 +2,16 @@
 
 MyLocation zeigt dir auf Android, in welchem politischen Bezirk Österreichs du gerade bist. Auf der Karte kannst du auch einen anderen Ort antippen. Der Marker zeigt dann den gewählten Punkt.
 
+## Neu in 1.25
+
+**Werkzeuge** sind jetzt als übersichtliche Kacheln gruppiert: oben Suche, Umgebung und Ortsdetails, darunter Karte, Messen sowie Teilen & Tour. Die Anzeigeschalter liegen eingeklappt unter **Anzeige & Einstellungen**.
+
+**Gemeinde-Steckbrief** in den Ortsdetails: Einwohnerzahl zum 1.1.2026, Platz im Bundesland, Entwicklung seit 2016, Fläche und Bevölkerungsdichte. Einwohner © [Statistik Austria](https://data.statistik.gv.at/), CC BY 4.0, lokal gebündelt (`scripts/geo/profiles.py`). Die Fläche wird aus der vereinfachten Gemeindegrenze berechnet und ist eine Näherung. Wien zählt als eine Gemeinde.
+
+**Staatsgrenzen**: Die Ortsdetails listen alle acht Nachbarstaaten mit Luftlinie zur jeweiligen gemeinsamen Grenze. Antippen zeigt die Linie auf der Karte, im Live-Modus mitlaufend.
+
+**In der Nähe** hat einen Regler für den Umkreis von 100 m bis 5 km, der gespeichert bleibt. **Alle auf der Karte anzeigen** zoomt auf sämtliche Treffer der gewählten Kategorie (bis zu 800), die Liste zeigt die nächsten 40.
+
 ## Kartenebenen und Suche ab 1.24
 
 Die neuen Ebenen unter **Werkzeuge → Kartenebenen** sind beim Start aus. Die Zahl neben der Ebene gibt den Mindestzoom an. Du kannst mehrere Ebenen kombinieren und über **Zur Karte** beide Menüs schließen.
@@ -16,7 +26,7 @@ Die neuen Ebenen unter **Werkzeuge → Kartenebenen** sind beim Start aus. Die Z
 
 Die Linien und Zuordnungen dienen der Orientierung. Für die Gemeinden gelten die vorhandenen vereinfachten Daten von 2021. Gerichtsbezirke und Staatsumriss stammen von [Statistik Austria](https://data.statistik.gv.at/web/meta.jsp?dataset=OGDEXT_GBEZ_1), Stand 1.1.2026, CC BY 4.0, vereinfacht und umgerechnet. Die Namen der Nachbarstaaten werden über [Natural Earth](https://www.naturalearthdata.com/) zugeordnet. Die Zuordnung kann bei Dreiländerecken abweichen. Das Erzeugungsskript steht unter `scripts/geo/jurisdictions.py`.
 
-**Adresssuche** übermittelt erst nach Absenden die Eingabe an das österreichische [BEV](https://kataster.bev.gv.at/). **In der Nähe** sucht ab Kartenmitte nach Trinkbrunnen, WCs, Defibrillatoren, Bankomaten, Sitzbänken und Parkgaragen. Die Liste zeigt bis zu 40 Treffer nach Luftlinie im Umkreis von 2 km, bei Bänken 600 m. Auswahl öffnet einen Marker, „Treffer ausblenden“ räumt die Karte auf. Die Daten können unvollständig oder veraltet sein.
+**Adresssuche** übermittelt erst nach Absenden die Eingabe an das österreichische [BEV](https://kataster.bev.gv.at/). **In der Nähe** sucht ab Kartenmitte nach Trinkbrunnen, WCs, Defibrillatoren, Bankomaten, Sitzbänken und Parkgaragen. Die Liste zeigt bis zu 40 Treffer nach Luftlinie im eingestellten Umkreis. Auswahl öffnet einen Marker, „Treffer ausblenden“ räumt die Karte auf. Die Daten können unvollständig oder veraltet sein.
 
 Je nach gewählter Ebene gehen Kartenausschnitte an BEV, [Stadt Wien](https://data.wien.gv.at/), [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) oder Overpass bei OpenStreetMap France. Die Umgebungssuche sendet die gerundete Kartenmitte an Overpass. Gebäude und Umgebung © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), ODbL. Der Laserscan-Dienst geoland.at erhält die gewählten Messpunkte.
 

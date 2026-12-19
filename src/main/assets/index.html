@@ -100,11 +100,11 @@ main{padding:0;flex:none;transform:translateY(var(--slide,0px));user-select:none
 <div class="row coordinates" id="coordinateRow" hidden><div id="coords"></div><button class="copy" id="copyCoords" aria-label="Koordinaten kopieren" onclick="copyValue(this,el('coords').textContent)"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="normal"><rect x="8" y="8" width="13" height="14" rx="2.5"/><path d="M15 5a2.5 2.5 0 0 0-2.5-2.5h-7A2.5 2.5 0 0 0 3 5v8a2.5 2.5 0 0 0 2.5 2.5"/></g><path class="success" d="M4 13l5 5L20 6"/></svg><span class="normal">Kopieren</span><span class="success">Kopiert</span></button></div>
 <div class="row"><button id="centerLive" hidden onclick="centerLive()">Zentrieren</button><button id="loc" onclick="locate()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg><span id="label">Standort ermitteln</span></button>
 <button id="share" disabled onclick="sharePoint()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Teilen</button></div></div></main>
-<dialog><strong>MyLocation · 1.24</strong><p>Ziehe das Infofeld nach unten für die Vollbildkarte. Ziehe den Griff hoch oder tippe ihn an, um das Feld wieder einzublenden.</p><p>Beim Antippen von „Standort ermitteln“ fragt die App deine Position einmalig ab. Für Hausnummern den genauen Standort erlauben. Die Adresse kann zum nächstgelegenen Gebäude gehören.</p>
+<dialog><strong>MyLocation · 1.25</strong><p>Ziehe das Infofeld nach unten für die Vollbildkarte. Ziehe den Griff hoch oder tippe ihn an, um das Feld wieder einzublenden.</p><p>Beim Antippen von „Standort ermitteln“ fragt die App deine Position einmalig ab. Für Hausnummern den genauen Standort erlauben. Die Adresse kann zum nächstgelegenen Gebäude gehören.</p>
 <p>„Live“ aktualisiert die Position im Vordergrund. Tippe auf die Messwerte für GPS-Details. Verschiebe die Karte zum freien Erkunden. „Zentrieren“ folgt wieder deiner Position. „Stopp“ oder ein App-Wechsel beendet die Messung. Teilen übermittelt eine Momentaufnahme.</p><p>Der Android-Adressdienst kann Koordinaten online verarbeiten. Je nach Ansicht erhält OpenStreetMap, basemap.at oder NASA GIBS den angezeigten Kartenausschnitt und deine IP-Adresse. Live-Touren bleiben bis zur nächsten Tour oder dem Beenden der App im Arbeitsspeicher. GPX-Exporte und Standortfotos können genaue Koordinaten enthalten. Das Widget speichert den letzten Bezirk mit Uhrzeit. Für die Aktualisierung antippen.</p>
 <p>Wetter automatisch beim Öffnen der Ortsdetails mit auf drei Dezimalstellen gerundeten Koordinaten © Open-Meteo (CC BY 4.0), Kataster © BEV. Für österreichische Standorte fragt die App beim Öffnen der Ortsdetails automatisch die passende BEV-Kachel ab. Der Grenzabstand ist eine Schätzung, kein Vermessungsergebnis. Weitere Bibliotheken siehe NOTICE.txt. Homescreen-Widget über die Widget-Auswahl von Android hinzufügen. Es zeigt die letzte Messung mit Zeitpunkt.</p><p>Ab Zoomstufe 13 stehen die Bezirksnamen beidseits der Grenze, wenn genug Platz ist. „Grenzen“ und „Farben“ lassen sich einzeln umschalten. Die Einstellung bleibt gespeichert. Bezirke werden lokal bestimmt. Grenzen vereinfacht, Stand 2021, Abweichungen möglich. Wien wird mit Gemeindebezirk angezeigt.</p>
 <p>Geodaten © Statistik Austria und <a href="https://github.com/ginseng666/GeoJSON-TopoJSON-Austria">Flooh Perlot</a>, gerundet, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Karten © OpenStreetMap-Mitwirkende, basemap.at, NASA GIBS Blue Marble. Darstellung mit Leaflet.</p>
-<p>Je nach gewählter Ebene gehen Kartenausschnitte an BEV, Stadt Wien, AWS oder OSM France, Messpunkte an geoland.at (voibos). Gerichtsbezirke © Statistik Austria 2026, Zuordnung der Nachbarstaaten mit Natural Earth. Dienstetests verwenden feste Beispielorte.</p>
+<p>Je nach gewählter Ebene gehen Kartenausschnitte an BEV, Stadt Wien, AWS oder OSM France, Messpunkte an geoland.at (voibos). Gerichtsbezirke und Einwohnerzahlen (1.1.2026) © Statistik Austria, CC BY 4.0, Zuordnung der Nachbarstaaten mit Natural Earth. Dienstetests verwenden feste Beispielorte.</p>
 <button onclick="this.parentNode.close()">Schließen</button><button id="servicesBtn" onclick="atlasOpen('services');checkServices()">Dienste</button></dialog>
 <dialog id="services" class="extra"><div class="title"><h2>Dienste</h2><button aria-label="Schließen" onclick="this.closest('dialog').close()">×</button></div>
 <p id="testInfo" role="status"></p><button id="retest" onclick="checkServices()">Erneut prüfen</button>
@@ -120,7 +120,8 @@ main{padding:0;flex:none;transform:translateY(var(--slide,0px));user-select:none
 <form id="addressAT"><input type="search" id="queryAT" aria-label="Adresse" placeholder="Straße, Nr., Ort" required minlength="3" maxlength="120"><button id="searchAT">Suchen</button></form><div id="matches" role="status"></div></dialog>
 <dialog id="near" class="extra"><div class="title"><h2>In der Nähe</h2><button aria-label="Schließen" onclick="this.closest('dialog').close()">×</button></div>
 <p>Luftlinie ab Kartenmitte · © OpenStreetMap. Einträge können fehlen oder nicht zugänglich sein. Die Suche sendet die Kartenmitte an OSM France.</p>
-<div class="pair" id="poiKeys"></div><button hidden id="clearPoi" onclick="clearPoi()">Treffer ausblenden</button><div id="nearRows" role="status"></div></dialog>
+<label class="range" for="poiRadius"><span>Umkreis</span><b id="poiRadiusText">2 km</b></label><input type="range" id="poiRadius" min="100" max="5000" step="100" value="2000" aria-describedby="poiRadiusText">
+<div class="pair" id="poiKeys"></div><div class="pair"><button hidden id="showAllPoi" onclick="showAllPoi()">Alle auf der Karte anzeigen</button><button hidden id="clearPoi" onclick="clearPoi()">Treffer ausblenden</button></div><div id="nearRows" role="status"></div></dialog>
 <dialog id="profileAT" class="extra"><div class="title"><h2>Geländeprofil</h2><button aria-label="Schließen" onclick="this.closest('dialog').close()">×</button></div>
 <canvas id="graphAT" width="720" height="360"></canvas><p id="graphInfo"></p></dialog>
 <dialog id="gps">
@@ -136,7 +137,7 @@ Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <button id="rotateMap" aria-label="Karte mit Blickrichtung drehen" aria-pressed="false">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v12l6-2 6 2 6-2V9l-6 2-6-2-6 2M9 10v9m6-8v10M5 6a9 9 0 0 1 14 0m-4 0h4V2"/></svg>
 <span id="orientationLabel">Nord</span></button></div>
-<section id="boundaryBar" hidden><button onclick="closeBoundary();locationDetails()" aria-label="Nachbarbezirk wechseln">‹ Bezirke</button><div><strong id="boundaryName"></strong><small id="boundaryLength"></small></div><button onclick="closeBoundary()">Fertig</button></section>
+<section id="boundaryBar" hidden><button id="boundaryBack" onclick="closeBoundary();locationDetails()" aria-label="Andere Grenze wählen">‹ Bezirke</button><div><strong id="boundaryName"></strong><small id="boundaryLength"></small></div><button onclick="closeBoundary()">Fertig</button></section>
 <dialog id="history" class="extra">
 <div class="title"><h2>Luftbildvergleich</h2><button aria-label="Schließen" onclick="el('history').close()">×</button></div>
 <div class="historyChoice"><select aria-label="Archivbild" id="archiveYear"></select><strong>Aktuelles Luftbild</strong></div>
@@ -170,9 +171,13 @@ Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <button id="startRange" onclick="this.closest('dialog').close();Native.range()">Kamera starten</button></dialog>
 <dialog id="tools" class="extra">
 <div class="title"><h2>Werkzeuge</h2><button aria-label="Schließen" onclick="this.closest('dialog').close()">×</button></div>
-<div class="pair"><button onclick="atlasOpen('lookup')">Adresssuche</button><button onclick="atlasOpen('near')">In der Nähe</button></div>
-<button id="atlasBtn" onclick="set('zoomAT',map.getZoom());atlasOpen('atlas')">Kartenebenen</button>
-<label for="mapStyle"><strong>Karte</strong><select id="mapStyle">
+<div class="tiles3">
+<button class="tile" onclick="atlasOpen('lookup')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Adresse suchen</span></button>
+<button class="tile" onclick="atlasOpen('near')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/></svg><span>In der Nähe</span></button>
+<button class="tile" id="openPlace" onclick="locationDetails()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10Q20 15 12 22Q4 15 4 10A8 8 0 1 1 20 10Z"/><path d="M12 7v4M12 13.5v.5"/></svg><span>Ortsdetails</span></button>
+</div>
+<h3>Karte</h3>
+<label for="mapStyle" class="select"><span>Ansicht</span><select id="mapStyle">
 <option value="osm">Standard · OpenStreetMap</option>
 <option value="sat">Satellit / Luftbild</option>
 <option value="hybrid">Hybrid · Bild und Straßen</option>
@@ -181,30 +186,36 @@ Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <option value="gray">Österreich · Grau</option>
 </select></label>
 <p id="mapHint" hidden></p>
-<button id="compareTool" onclick="openHistory()">Luftbilder vergleichen</button>
+<div class="tiles3">
+<button class="tile" id="atlasBtn" onclick="set('zoomAT',map.getZoom());atlasOpen('atlas')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg><span id="atlasLabel">Kartenebenen</span></button>
+<button class="tile" id="compareTool" onclick="openHistory()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/><path d="M7 9l-2 3 2 3M17 9l2 3-2 3"/></svg><span>Luftbilder vergleichen</span></button>
+</div>
 <h3>Messen</h3>
-<div class="pair"><button id="lengthTool" onclick="el('tools').close();beginMeasure()">Strecke messen</button>
-<button id="areaTool" onclick="el('tools').close();beginMeasure(true)">Fläche messen</button>
-<button id="walkTool" onclick="specialMeasure('walk')">GPS-Fläche abgehen</button>
-<button id="heightTool" onclick="specialMeasure('height')">Höhenunterschied &amp; Profil</button></div>
-<button id="rangeTool" onclick="el('rangeInfo').showModal()">Entfernung mit Kamera</button>
-<h3>Standort</h3>
-<div class="pair"><button id="openPlace" onclick="locationDetails()">Ortsdetails</button>
-<button id="showQR" onclick="showQR()">QR-Code</button><button id="takePhoto" onclick="shoot()">Standortfoto</button></div>
-<p>QR-Code und Foto verwenden den angezeigten Punkt. Ein Foto öffnet die Kamera und beendet eine laufende Live-Tour.</p>
-<h3>Tour &amp; GPX</h3>
-<div class="pair"><button onclick="showTour()">Tour &amp; Export</button><button id="loadTrack" onclick="Native.document('')">GPX laden</button></div>
+<div class="tiles3">
+<button class="tile" id="lengthTool" onclick="el('tools').close();beginMeasure()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 16L17 8" stroke-dasharray="3 2"/></svg><span>Strecke</span></button>
+<button class="tile" id="areaTool" onclick="el('tools').close();beginMeasure(true)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7l12-3 3 13-14 3z"/></svg><span>Fläche</span></button>
+<button class="tile" id="walkTool" onclick="specialMeasure('walk')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M9 21l3-7 3 3v4M8 11l3-4 4 3 3 1"/></svg><span>GPS-Fläche abgehen</span></button>
+<button class="tile" id="heightTool" onclick="specialMeasure('height')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l6-10 4 6 3-4 5 8z"/><path d="M18 3v6M16 5l2-2 2 2"/></svg><span>Höhe &amp; Profil</span></button>
+<button class="tile" id="rangeTool" onclick="el('rangeInfo').showModal()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Kamera-Entfernung</span></button>
+</div>
+<h3>Teilen &amp; Tour</h3>
+<div class="tiles3">
+<button class="tile" id="showQR" onclick="showQR()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2"/></svg><span>QR-Code</span></button>
+<button class="tile" id="takePhoto" onclick="shoot()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg><span>Standortfoto</span></button>
+<button class="tile" onclick="showTour()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19c4 0 4-6 8-6s4-8 8-8"/><circle cx="4" cy="19" r="1.5"/><circle cx="20" cy="5" r="1.5"/></svg><span>Tour &amp; Export</span></button>
+<button class="tile" id="loadTrack" onclick="Native.document('')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v3h16v-3"/></svg><span>GPX laden</span></button>
+</div>
 <div id="imported" hidden><p id="routeStats"></p><button onclick="removeRoute()">GPX ausblenden</button></div>
-<p>GPX-Import bei gestoppter Tour. Luftdruck am Gerät <b id="pressureText">–</b></p>
-<h3>Anzeige</h3>
+<details id="settings"><summary>Anzeige &amp; Einstellungen</summary>
 <label>Bezirksgrenzen<input type="checkbox" id="districtBorders"></label>
 <label>Bezirksfarben<input type="checkbox" id="districtFills"></label>
 <label>Bundeslandgrenzen<input type="checkbox" id="states"></label>
 <label>Kompass &amp; Blickrichtung<input type="checkbox" id="directionToggle"></label>
 <label>Bildschirm bei Live anlassen<input type="checkbox" id="wake"></label>
 <label>Dunkler Modus<input type="checkbox" id="theme"></label>
-<p>Für die Blickrichtung das Handy flach halten. Der Pfeil zeigt Norden, der Kegel am eigenen Standort die Geräteausrichtung.</p>
-<button onclick="document.querySelector('dialog').showModal()">Info &amp; Datenschutz</button>
+<p>Luftdruck am Gerät <b id="pressureText">–</b>. Für die Blickrichtung das Handy flach halten. QR-Code und Foto verwenden den angezeigten Punkt. Ein Foto oder der GPX-Import beendet eine laufende Live-Tour.</p>
+</details>
+<button class="infoLink" onclick="document.querySelector('dialog').showModal()">Info, Datenschutz &amp; Dienste</button>
 </dialog>
 <dialog id="place" class="extra"><div class="title"><h2>Ortsdetails</h2><button aria-label="Schließen" onclick="el('place').close()">×</button></div>
 <div id="placeFields"></div>
@@ -224,7 +235,7 @@ Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <button id="saveTrip" onclick="exportGpx()">GPX speichern</button>
 <p>Die Tour bleibt nur im Arbeitsspeicher. Vor dem Schließen oder einer neuen Tour exportieren. Nur Messungen mit höchstens 60 m gemeldeter Ungenauigkeit werden übernommen. Die Dateiauswahl beendet die Live-Messung.</p></dialog>
 <script>let townData=""</script><script src="towns0.js"></script><script src="towns1.js"></script><script src="towns2.js"></script>
-<script src="geo-lib.js"></script><script src="codes.js"></script><script src="jurisdictions.js"></script><script src="atlas.js"></script><script src="layers.js"></script><script src="services.js"></script><script src="places.js"></script><script src="tour.js"></script><script src="maps.js"></script><script src="measure.js"></script><script src="survey.js"></script><script src="history.js"></script><script src="report.js"></script><script src="tools.js"></script><script src="live.js"></script><script src="leaflet.js"></script><script src="at.js"></script><script src="states.js"></script><script src="colors.js"></script><script src="sheet.js"></script><script src="borders.js"></script><script src="districts.js"></script><script>
+<script src="geo-lib.js"></script><script src="codes.js"></script><script src="profiles.js"></script><script src="jurisdictions.js"></script><script src="atlas.js"></script><script src="layers.js"></script><script src="services.js"></script><script src="places.js"></script><script src="tour.js"></script><script src="maps.js"></script><script src="measure.js"></script><script src="survey.js"></script><script src="history.js"></script><script src="report.js"></script><script src="tools.js"></script><script src="live.js"></script><script src="leaflet.js"></script><script src="at.js"></script><script src="states.js"></script><script src="colors.js"></script><script src="sheet.js"></script><script src="borders.js"></script><script src="districts.js"></script><script>
 const el=id=>document.getElementById(id),set=(id,t)=>el(id).textContent=t;
 const map=L.map('surface',{zoomControl:false,attributionControl:false}).fitBounds([[46.35,9.5],[49.05,17.2]],{padding:[10,10]});
 L.control.zoom({position:'topright'}).addTo(map);
