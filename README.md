@@ -8,6 +8,12 @@ MyLocation zeigt dir auf Android, in welchem politischen Bezirk Österreichs du 
 2. Lies Straße, Hausnummer, PLZ, Ort und Bezirk unter der Karte ab. In Wien erscheint zusätzlich der Gemeindebezirk.
 3. Mit dem Kopiersymbol übernimmst du die Angaben samt Koordinaten und Kartenlink in die Zwischenablage. **Standort aktualisieren** setzt den Marker zurück auf deine aktuelle Position.
 
+## Bezirke auf der Karte
+
+Oben links lassen sich **Grenzen** und **Farben** getrennt ein- und ausschalten. Beide sind beim ersten Start aktiv. Die App merkt sich die Auswahl auf dem Gerät. In Wien zeigt die Karte alle 23 Gemeindebezirke. Die Flächen sind halbtransparent und benachbarte Bezirke haben unterschiedliche Farben.
+
+Bei Änderungen der Bezirksdaten erzeugt `python3 scripts/colors.py` die Farbzuordnung neu.
+
 ## Genauigkeit und Datenschutz
 
 Die App fragt den Standort einmal pro Tastendruck ab und speichert keinen Standortverlauf. Der Kreis um den Marker zeigt die geschätzte Genauigkeit. Die Bezirksberechnung läuft lokal mit vereinfachten Grenzen von 2021. An Bezirksgrenzen und nach Gebietsänderungen kann das Ergebnis abweichen.
@@ -26,7 +32,7 @@ Die Test-APK liegt unter `build/outputs/apk/debug/`. Ein lokaler Debug-Schlüsse
 
 ## Versionen und Google Drive
 
-Die [Versionshistorie](CHANGELOG.md) enthält die Prüfsumme der ersten Testversion. Für jede Auslieferung steigen `versionName` und `versionCode` in `build.gradle`. Die Versionsanzeige steht in `src/main/assets/index.html`.
+Die [Versionshistorie](CHANGELOG.md) enthält die Prüfsummen der Testversionen. Für jede Auslieferung steigen `versionName` und `versionCode` in `build.gradle`. Die Versionsanzeige steht in `src/main/assets/index.html`.
 
 Jede ausgelieferte APK erhält im privaten Drive-Ordner `mylocation` einen eigenen Dateinamen wie `MyLocation-1.0.apk`. Für einen lokalen Upload mit eingerichtetem Google-Drive-Zugang in rclone (Remote `gdrive`) und Android Build Tools im PATH genügt folgender Aufruf.
 
