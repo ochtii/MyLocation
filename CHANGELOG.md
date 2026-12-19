@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.28 · 19.12.2026
+
+Android-VersionCode 29. „In der Nähe“ zeigt die Kategorien wieder als Kacheln. „Alle auf der Karte anzeigen“ erscheint erst nach der Auswahl einer Kategorie.
+
+SHA-256 von `MyLocation-1.28.apk`
+
+```
+899397c11b1f6a344e666a5b4a224451c2faeb149496fefc384d131b866aadf5
+```
+
 ## 1.27 · 19.12.2026
 
 Android-VersionCode 28. „In der Nähe“: Neben jeder Kategorie zeigt „Alle auf Karte“ sofort alle Treffer im eingestellten Umkreis auf der Karte. Der Umkreis ist gestrichelt eingezeichnet.
