@@ -144,3 +144,19 @@
 #historyZoom button{width:44px;font-size:21px}
 #historyLoading{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:3;pointer-events:none;background:#103c35;color:white;border-radius:20px;padding:8px 14px;white-space:nowrap}
 .elevationPin span{position:absolute;top:50%;left:50%;transform:rotate(var(--upright,0deg)) translate(-50%,-125%);transform-origin:0 0;background:#103c35;color:white;border-radius:8px;padding:3px 7px;font-weight:bold}
+.mapNote span{position:absolute;white-space:nowrap;transform-origin:0 0;transform:rotate(var(--upright,0deg)) translate(-50%,-50%);font-weight:700;line-height:1.15;text-shadow:0 1px 2px white,0 -1px 2px white,1px 0 2px white,-1px 0 2px white;pointer-events:none}
+#layerRows label{font-size:14px;gap:8px}
+#layerRows input{width:21px;height:21px;flex-shrink:0;accent-color:#007761}
+#addressAT{display:flex;gap:8px}
+#queryAT{font:inherit;border:1px solid #769891;border-radius:12px;padding:10px;min-width:0;flex:1}
+#addressAT button{width:auto;padding:10px}
+#matches,#nearRows{display:grid;gap:7px;margin:12px 0;font-size:14px}
+#matches button,#nearRows button{text-align:left;justify-content:start;padding:12px;overflow-wrap:anywhere;white-space:normal;height:auto}
+#testResults>div{display:flex;justify-content:space-between;align-items:center;gap:9px;font-size:14px;padding:11px 0;border-bottom:1px solid #819b9640}
+#testResults b{font-size:12px;text-align:right;max-width:39%}
+.online{color:#007361}.failed{color:#ac452a}.night .online{color:#89edd7}.night .failed{color:#ffb798}
+#graphAT{width:100%;border-radius:16px;background:#eff7f5}
+#servicesBtn,#atlasBtn,#clearPoi,#profileBtn{margin:8px 0}
+#layerRows label{display:grid;grid-template-columns:1fr 30px 26px}
+#layerRows small{font-size:12px;opacity:.76}
+#layerRows input{margin:0}

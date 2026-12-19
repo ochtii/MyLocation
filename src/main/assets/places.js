@@ -162,6 +162,7 @@ function locationDetails(){
  const address=document.createElement('div');address.id='detailAddress';
  list.append(address,neighborList(y,x,name),
   field('Gemeinde · Gemeindekennzahl',city+' · '+id),
+  ...(code?localDetails(y,x,id).concat(regionalPortal(stateByDistrict[name])):[]),
   field(code?.startsWith('9')?'Wien · Gemeindebezirkskennzahl':'Bezirk · Kennzahl',name+' · '+(code||'–')),
   field('Kfz-Kennzeichen',registration(code,city,plate)),
   field('Sonnenaufgang / Untergang · Handyzeit',hour(sun.sunrise)+' / '+hour(sun.sunset)),

@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.24 · 19.12.2026
+
+Android-VersionCode 25. Optionale Kataster-, Grenz-, Höhen- und Wiener Planungsebenen, BEV-Adresssuche, sechs Umgebungskategorien, Gerichtsbezirk und Grenzabstände, Geländeprofil sowie Dienstprüfung mit festen Beispielorten. Die Ortsdetails verlinken die Landesportale.
+
+SHA-256 von `MyLocation-1.24.apk`
+
+```
+21a422a3d1426fe1886e518a44f1a1e9f25ec76a139c87c67d685d46126efa79
+```
+
 ## 1.23 · 19.12.2026
 
 Android-VersionCode 24. GPS-Flächen mit bestätigten Eckpunkten und Live-Vorschau, Luftbildvergleich mit Regler, Höhenvergleich über das österreichische Laserscan-Geländemodell und mehrseitige PDF-Messprotokolle.

@@ -2,6 +2,28 @@
 
 MyLocation zeigt dir auf Android, in welchem politischen Bezirk Österreichs du gerade bist. Auf der Karte kannst du auch einen anderen Ort antippen. Der Marker zeigt dann den gewählten Punkt.
 
+## Kartenebenen und Suche ab 1.24
+
+Die neuen Ebenen unter **Werkzeuge → Kartenebenen** sind beim Start aus. Die Zahl neben der Ebene gibt den Mindestzoom an. Du kannst mehrere Ebenen kombinieren und über **Zur Karte** beide Menüs schließen.
+
+| Ebene | Ab Zoom | Hinweise |
+| --- | --- | --- |
+| Staatsgrenze und Gemeinden | 5 bzw. 10 | Lokal berechnete Linien. In den Ortsdetails stehen Gerichtsbezirk und ungefähre Luftlinien zur nächsten anderen österreichischen Gemeinde und zum nächsten Nachbarstaat. |
+| Kataster | 16 | Grundstücke und Katastralgemeinden mit Kennzahl, ab 18 auch Grundstücks- und Hausnummern aus den BEV-Beschriftungspunkten. Für Luftbilder ohne doppelte Beschriftungen „Satellit / Luftbild“ wählen. |
+| Höhenlinien | 11 | Aus Mapzen Terrarium abgeleitet, je nach Zoom in 100, 25 oder 10 m Abstand. Der Laserscan für das Profil ist eine eigene Datenquelle. |
+| Gebäudehöhen | 17 | Farbig sind Gebäude mit einer erfassten Höhe in Metern in OpenStreetMap. Tippen fragt in Österreich die Differenz von Oberfläche und Gelände ab. Auch Bäume können in diesem Wert enthalten sein. |
+| Wiener Bebauungsplan und Flächenwidmung | 14 bzw. 16 | Bei aktiver Ebene auf einen Punkt tippen, um verfügbare Widmung und Bauklasse abzurufen. Besondere Bestimmungen im [Auskunftssystem der Stadt Wien](https://www.wien.gv.at/stadtplanung/flaechenwidmung-auskunftssystem) nachlesen. Für die anderen Länder führen die Ortsdetails zum jeweiligen Geoportal. |
+
+Die Linien und Zuordnungen dienen der Orientierung. Für die Gemeinden gelten die vorhandenen vereinfachten Daten von 2021. Gerichtsbezirke und Staatsumriss stammen von [Statistik Austria](https://data.statistik.gv.at/web/meta.jsp?dataset=OGDEXT_GBEZ_1), Stand 1.1.2026, CC BY 4.0, vereinfacht und umgerechnet. Die Namen der Nachbarstaaten werden über [Natural Earth](https://www.naturalearthdata.com/) zugeordnet. Die Zuordnung kann bei Dreiländerecken abweichen. Das Erzeugungsskript steht unter `scripts/geo/jurisdictions.py`.
+
+**Adresssuche** übermittelt erst nach Absenden die Eingabe an das österreichische [BEV](https://kataster.bev.gv.at/). **In der Nähe** sucht ab Kartenmitte nach Trinkbrunnen, WCs, Defibrillatoren, Bankomaten, Sitzbänken und Parkgaragen. Die Liste zeigt bis zu 40 Treffer nach Luftlinie im Umkreis von 2 km, bei Bänken 600 m. Auswahl öffnet einen Marker, „Treffer ausblenden“ räumt die Karte auf. Die Daten können unvollständig oder veraltet sein.
+
+Je nach gewählter Ebene gehen Kartenausschnitte an BEV, [Stadt Wien](https://data.wien.gv.at/), [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) oder Overpass bei OpenStreetMap France. Die Umgebungssuche sendet die gerundete Kartenmitte an Overpass. Gebäude und Umgebung © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), ODbL. Der Laserscan-Dienst geoland.at erhält die gewählten Messpunkte.
+
+## Dienste
+
+Ganz unten in **Werkzeuge → Info & Datenschutz → Dienste** startet eine Prüfung mit festen Beispielorten für die 20 externen Karten- und Datenabfragen sowie die Android-Adressauflösung. Dazu kommen lokale Statusangaben für Standortanbieter, Sensoren, Kamera und ARCore. Die Übersicht zeigt die Uhrzeit und lässt sich erneut prüfen. Eine erfolgreiche Stichprobe garantiert weder Daten am gewählten Punkt noch eine GPS-Position. Ein fehlgeschlagener Test kann auch durch Netzprobleme oder Anfragelimits entstehen.
+
 ## Kartenansicht
 
 Unter **Werkzeuge → Karte** bleibt die ausgewählte Ansicht auf dem Gerät gespeichert. Standard ist OpenStreetMap. Satellit und Hybrid zeigen bis Zoomstufe 8 das NASA-Mosaik Blue Marble, ab Stufe 9 in Österreich ein Luftbild von basemap.at. Hybrid ergänzt Straßennamen und Hausnummern. Gelände zeigt ein schattiertes Relief mit Straßen. Daneben stehen die österreichische Straßenkarte und eine graue Ansicht zur Wahl. Außerhalb Österreichs fällt die Detailansicht auf OpenStreetMap zurück. Die Bilder sind keine Live-Aufnahmen.
@@ -16,7 +38,9 @@ Unter **Werkzeuge → Luftbilder vergleichen** zeigt der Regler links das Archiv
 
 ## Höhenunterschied in Österreich
 
-In **Werkzeuge → Höhenunterschied** die Bodenpunkte A und B antippen oder mit **+ Mitte** unter dem Fadenkreuz setzen. Bis Zoom 22 ist eine vergrößerte Ansicht möglich. Der Höhenservice von geoland.at (voibos) erhält beide Koordinaten und interpoliert die Geländehöhen aus dem Laserscan-Modell. Die Anzeige nennt Meter über Adria und das Flugjahr, soweit verfügbar. Die Nachkommastelle beschreibt die Ausgabeauflösung. Punktwahl, Erfassungsjahr, Hangneigung und Modellfehler beeinflussen die Genauigkeit. Gemessen wird das Gelände unter Gebäuden oder Vegetation. Bei fehlenden Werten ist eine Wiederholung möglich.
+In **Werkzeuge → Höhenunterschied & Profil** die Bodenpunkte A und B antippen oder mit **+ Mitte** unter dem Fadenkreuz setzen. Bis Zoom 22 ist eine vergrößerte Ansicht möglich. Der Höhenservice von geoland.at (voibos) erhält beide Koordinaten und interpoliert die Geländehöhen aus dem Laserscan-Modell. Die Anzeige nennt Meter über Adria und das Flugjahr, soweit verfügbar. Die Nachkommastelle beschreibt die Ausgabeauflösung. Punktwahl, Erfassungsjahr, Hangneigung und Modellfehler beeinflussen die Genauigkeit. Gemessen wird das Gelände unter Gebäuden oder Vegetation. Bei fehlenden Werten ist eine Wiederholung möglich.
+
+Nach erfolgreicher Messung zeigt **Profil / PDF → Geländeprofil A–B** einen vertikal überhöhten Schnitt entlang der Luftlinie. Die beiden Endpunkte werden dafür an den Profildienst von geoland.at übermittelt.
 
 ## Messprotokoll
 

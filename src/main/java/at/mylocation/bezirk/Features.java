@@ -35,6 +35,42 @@ public class Features implements SensorEventListener{
  }
  void toast(final String msg){a.h.post(new Runnable(){public void run(){Toast.makeText(a,msg,Toast.LENGTH_SHORT).show();}});}
  void send(final String s){a.h.post(new Runnable(){public void run(){a.js(s);}});}
+ @JavascriptInterface public void atlas(final int id,final String url){
+  pool.execute(new Runnable(){public void run(){
+   HttpURLConnection c=null;
+   try{
+    if("geocoder".equals(url)){
+     if(new android.location.Geocoder(a,Locale.GERMANY).getFromLocation(48.2083,16.3731,1).isEmpty())throw new IOException();
+     send("atlasResult("+id+",'T0s=')");return;
+    }
+    boolean ok=false;
+    for(String prefix:new String[]{"kataster.bev.gv.at/tiles/","kataster.bev.gv.at/at.gv.bev.kataster/api/all/?","voibos.rechenraum.com/voibos/voibos?","data.wien.gv.at/daten/geo?","overpass.openstreetmap.fr/api/interpreter?","s3.amazonaws.com/elevation-tiles-prod/terrarium/","api.open-meteo.com/v1/","maps.wien.gv.at/basemap/","maps.wien.gv.at/wmts/","tile.openstreetmap.org/","gibs.earthdata.nasa.gov/wmts/"})
+     if(url.startsWith("https://"+prefix))ok=true;
+    if(!ok||url.length()>2048||url.contains(".."))throw new IOException();
+    c=(HttpURLConnection)new URL(url).openConnection();
+    c.setInstanceFollowRedirects(false);c.setConnectTimeout(6000);c.setReadTimeout(18000);
+    c.setRequestProperty("User-Agent","MyLocationAT/1.24 (github.com/ochtii/MyLocation)");
+    if(c.getResponseCode()!=200)throw new IOException();
+    byte[] data=read(c.getInputStream(),4000000);
+    if(data.length>2 && data[0]==31 && data[1]==(byte)139)data=read(new GZIPInputStream(new ByteArrayInputStream(data)),6000000);
+    send("atlasResult("+id+",'"+Base64.encodeToString(data,Base64.NO_WRAP)+"')");
+   }catch(Exception e){send("atlasResult("+id+",null)");}
+   finally{if(c!=null)c.disconnect();}
+  }});
+ }
+ @JavascriptInterface public String localService(String name){
+  try{
+   if(name.equals("ARCore"))return com.google.ar.core.ArCoreApk.getInstance().checkAvailability(a).toString();
+   if(name.equals("Kamera"))return a.getPackageManager().hasSystemFeature("android.hardware.camera.any")?"Vorhanden":"Fehlt";
+   if(name.equals("GPS")||name.equals("Netzwerkstandort")||name.equals("Fused")){
+    android.location.LocationManager lm=(android.location.LocationManager)a.getSystemService(Context.LOCATION_SERVICE);
+    String provider=name.equals("GPS")?"gps":name.equals("Fused")?"fused":"network";
+    if(!lm.getAllProviders().contains(provider))return "Fehlt";
+    return lm.isProviderEnabled(provider)?"Aktiv":"Inaktiv";
+   }
+   return sensors.getDefaultSensor(name.equals("Kompass")?Sensor.TYPE_ROTATION_VECTOR:Sensor.TYPE_PRESSURE)==null?"Fehlt":"Vorhanden";
+  }catch(Throwable e){return "Unbekannt";}
+ }
  @JavascriptInterface public boolean fromWidget(){return "at.mylocation.UPDATE".equals(a.getIntent().getAction());}
  @JavascriptInterface public void district(final String name,double lat,double lon){
   correction=new GeomagneticField((float)lat,(float)lon,0,System.currentTimeMillis()).getDeclination();
@@ -93,7 +129,7 @@ public class Features implements SensorEventListener{
     String url=weather?"https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&timeformat=unixtime":
      "https://kataster.bev.gv.at/tiles/kataster/16/"+x+"/"+y+".pbf";
     c=(HttpURLConnection)new URL(url).openConnection();
-    c.setRequestProperty("User-Agent","MyLocationAT/1.23 (at.mylocation.bezirk)");
+    c.setRequestProperty("User-Agent","MyLocationAT/1.24 (at.mylocation.bezirk)");
     c.setConnectTimeout(8500);c.setReadTimeout(10000);c.setInstanceFollowRedirects(false);
     byte[] data=read(c.getInputStream(),3000000);
     if(data.length>2 && data[0]==31 && data[1]==(byte)139)data=read(new GZIPInputStream(new ByteArrayInputStream(data)),5000000);
@@ -108,7 +144,7 @@ public class Features implements SensorEventListener{
    try{
     String url="https://voibos.rechenraum.com/voibos/voibos?name=hoehenservice&Koordinate="+lon+","+lat+"&CRS=4326";
     c=(HttpURLConnection)new URL(url).openConnection();
-    c.setRequestProperty("User-Agent","MyLocationAT/1.23 (at.mylocation.bezirk)");
+    c.setRequestProperty("User-Agent","MyLocationAT/1.24 (at.mylocation.bezirk)");
     c.setConnectTimeout(8000);c.setReadTimeout(10000);c.setInstanceFollowRedirects(false);
     JSONObject data=new JSONObject(new String(read(c.getInputStream(),65536),"UTF-8"));
     if(!"erfolgreich".equals(data.optString("abfragestatus"))||data.isNull("hoeheDTM"))throw new IOException();
@@ -125,7 +161,7 @@ public class Features implements SensorEventListener{
    try{
     String url="https://api.open-meteo.com/v1/elevation?latitude="+lat1+","+lat2+"&longitude="+lon1+","+lon2;
     c=(HttpURLConnection)new URL(url).openConnection();
-    c.setRequestProperty("User-Agent","MyLocationAT/1.23 (at.mylocation.bezirk)");
+    c.setRequestProperty("User-Agent","MyLocationAT/1.24 (at.mylocation.bezirk)");
     c.setConnectTimeout(8000);c.setReadTimeout(10000);c.setInstanceFollowRedirects(false);
     JSONArray values=new JSONObject(new String(read(c.getInputStream(),65536),"UTF-8")).getJSONArray("elevation");
     if(values.length()!=2||values.isNull(0)||values.isNull(1))throw new IOException();

@@ -6,7 +6,7 @@ function resetSurveyUI(){
  el('surveyControls').hidden=surveyMode!=='walk';
  el('surveyInfo').hidden=!surveyMode;
  el('retryHeight').hidden=true;
- el('segments').textContent='Details / PDF';
+ el('segments').textContent=surveyMode==='height'?'Profil / PDF':'Details / PDF';
  document.body.classList.toggle('walking',surveyMode==='walk');
 }
 function specialMeasure(mode){
@@ -78,6 +78,7 @@ function elevationText(){
  return terrainPair.map(({h,year},i)=>(i?'B':'A')+' '+unit(h,' m')+(year?' ('+year+')':'')).join(' · ');
 }
 function updateSurvey(invalid){
+ el("profileBtn").hidden=surveyMode!=="height";
  invalidSurvey=invalid;
  const n=taps.length;
  el('pdfSave').disabled=invalid||areaMode&&n<3;
