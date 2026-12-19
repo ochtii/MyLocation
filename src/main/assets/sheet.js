@@ -25,7 +25,7 @@ function setupSheet(map) {
     map.invalidateSize({animate:false,pan:true});
   }
   panel.addEventListener('pointerdown', e => {
-    if (!e.isPrimary || e.button !== 0 || e.target.closest('#loc,#copy')) return;
+    if (!e.isPrimary || e.button !== 0 || e.target.closest('#details button')) return;
     if (details.scrollHeight > details.clientHeight && !closed && !grip.contains(e.target)) return;
     drag = {id:e.pointerId, y:e.clientY, onGrip:grip.contains(e.target)};
     if (drag.onGrip) grip.setPointerCapture(e.pointerId);

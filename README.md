@@ -6,7 +6,13 @@ MyLocation zeigt dir auf Android, in welchem politischen Bezirk Österreichs du 
 
 1. Tippe auf **Standort ermitteln** und erlaube den Standortzugriff. Für eine möglichst genaue Adresse wähle den genauen Standort.
 2. Lies Straße, Hausnummer, PLZ, Ort und Bezirk unter der Karte ab. In Wien erscheint zusätzlich der Gemeindebezirk.
-3. Mit dem Kopiersymbol übernimmst du die Angaben samt Koordinaten und Kartenlink in die Zwischenablage. **Standort aktualisieren** setzt den Marker zurück auf deine aktuelle Position.
+3. Mit **Aktualisieren** setzt du den Marker auf deinen aktuellen Standort.
+
+## Kopieren und Teilen
+
+Das Kopiersymbol neben der Adresse übernimmt Straße, Hausnummer, PLZ und Ort. Das Symbol neben den Koordinaten kopiert nur Breiten- und Längengrad. Ein Häkchen bestätigt das Kopieren.
+
+**Teilen** öffnet die Android-App-Auswahl für den angezeigten Marker. Der Text enthält Adresse, Bezirk, Koordinaten und einen OpenStreetMap-Link. Bei einer manuellen Auswahl teilst du diesen Kartenpunkt. Wenn die Adresssuche kein Ergebnis liefert, bleiben Bezirk und Koordinaten soweit verfügbar sowie der Kartenlink im Text.
 
 ## Vollbildkarte
 

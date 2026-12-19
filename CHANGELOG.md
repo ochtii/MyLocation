@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.3 · 19.12.2026
+
+Android-VersionCode 4. Adresse und Koordinaten haben eigene Kopierbuttons. Über „Teilen“ lässt sich der angezeigte Standort samt Bezirk und Kartenlink an eine andere App übergeben.
+
+SHA-256 von `MyLocation-1.3.apk`
+
+```
+ee11e4ad64cccd7f0b05f10799011057d8ea474b773ac441c594f3bfb29d96fb
+```
+
 ## 1.2 · 19.12.2026
 
 Android-VersionCode 3. Das Infofeld lässt sich per Wischgeste oder Antippen des Griffs ausblenden und wieder öffnen. Im Vollbild verschwindet auch die Titelleiste.

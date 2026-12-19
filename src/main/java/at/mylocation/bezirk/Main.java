@@ -16,7 +16,7 @@ public class Main extends Activity implements LocationListener {
  getWindow().setStatusBarColor(0xff103c35);
  lm=(LocationManager)getSystemService(LOCATION_SERVICE);
  w=new WebView(this);setContentView(w);
- WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.2 (at.mylocation.bezirk)");
+ WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.3 (at.mylocation.bezirk)");
  w.setWebViewClient(new WebViewClient(){
  public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
  if("https".equals(r.getUrl().getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,r.getUrl()));}catch(Exception e){}
@@ -28,6 +28,17 @@ public class Main extends Activity implements LocationListener {
  @JavascriptInterface public int layers(){return getSharedPreferences("map",0).getInt("layers",3);}
  @JavascriptInterface public void saveLayers(int flags){getSharedPreferences("map",0).edit().putInt("layers",flags&3).apply();}
  @JavascriptInterface public void locate(){h.post(new Runnable(){public void run(){start();}});}
+ @JavascriptInterface public void share(final String text){
+  h.post(new Runnable(){public void run(){
+   if(isFinishing() || isDestroyed())return;
+   Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain");
+   send.putExtra(Intent.EXTRA_TEXT,text);
+   try{startActivity(Intent.createChooser(send,"Standort teilen"));}
+   catch(ActivityNotFoundException e){
+    android.widget.Toast.makeText(Main.this,"Keine App zum Teilen verfügbar",android.widget.Toast.LENGTH_SHORT).show();
+   }
+  }});
+ }
  @JavascriptInterface public void copy(final String t){h.post(new Runnable(){public void run(){((ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Standort",t));}});}
  @JavascriptInterface public void address(final double lat,final double lon,final int id){
  new Thread(new Runnable(){public void run(){
