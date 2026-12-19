@@ -18,10 +18,21 @@ small{font-size:12px;color:#4f6664;display:block;margin-bottom:6px}
 b{font-size:17px}#loc{flex:1;background:#006e59;color:white;height:52px}button:disabled{opacity:.55}
 #share{height:52px;padding:0 15px;gap:7px}
 #share svg{width:19px}
-.copy{flex:none}
-.copy.done{background:#006e59;color:white}
-.copy.done svg{display:none}
-.copy.done:after{content:"✓";font-size:21px}
+.copy{flex:none;min-height:48px;min-width:48px;gap:5px;padding:0 6px;margin-right:-4px;
+ background:transparent;color:#006e59;font-size:13px;font-weight:600;letter-spacing:-.15px;
+ border-radius:12px;-webkit-tap-highlight-color:transparent;transition:background .15s}
+.copy svg{width:17px;height:17px;stroke-width:1.85}
+.copy:active,.copy.done{background:#e7f7f1}
+.copy:focus-visible{outline:2px solid #008367;outline-offset:-2px}
+.copy .success,.copy.done .normal{display:none}
+.copy.done .success{display:inline}
+.copy.done path.success{stroke-dasharray:25;animation:drawCheck .23s ease-out}
+@keyframes drawCheck{from{stroke-dashoffset:25}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.copy.done path.success{animation:none}}
+@media(max-width:345px),(max-height:500px) and (max-width:740px){
+ .copy span,.copy.done span.success{display:none}
+ .copy svg{width:20px;height:20px}
+}
 .address>div{flex:1;min-width:0;overflow-wrap:anywhere}
 .address h1{margin-top:7px}
 .coordinates{justify-content:space-between;margin:0 0 10px}
@@ -84,12 +95,12 @@ main{padding:0;flex:none;transform:translateY(var(--slide,0px));user-select:none
 <header><svg viewBox="0 0 24 24"><path d="M20 10Q20 15 12 22Q4 15 4 10A8 8 0 1 1 20 10Z"/><circle cx="12" cy="10" r="3"/></svg>MyLocation<button aria-label="Info" onclick="document.querySelector('dialog').showModal()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-4v.3"/></svg></button></header>
 <div id="map"><div id="searching" hidden aria-hidden="true"><span class="radar"></span>Standort wird ermittelt …</div><span id="offline" hidden>Karte nicht verfügbar</span></div>
 <main><button type="button" id="grip" aria-label="Vollbildkarte anzeigen" aria-expanded="true" aria-controls="details"><span></span></button><div id="details"><div id="status" role="status">Österreich · Übersicht</div>
-<div class="row address"><div><h1 id="street">Wo bin ich?</h1><div id="city">Standort ermitteln oder auf die Karte tippen.</div></div><button hidden class="copy" id="copyAddress" aria-label="Adresse kopieren" onclick="copyValue(this,addressText)"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4Q15 2 13 2H5Q2 2 2 5V13Q2 15 5 15"/></svg></button></div>
+<div class="row address"><div><h1 id="street">Wo bin ich?</h1><div id="city">Standort ermitteln oder auf die Karte tippen.</div></div><button hidden class="copy" id="copyAddress" aria-label="Adresse kopieren" onclick="copyValue(this,addressText)"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="normal"><rect x="8" y="8" width="13" height="14" rx="2.5"/><path d="M15 5a2.5 2.5 0 0 0-2.5-2.5h-7A2.5 2.5 0 0 0 3 5v8a2.5 2.5 0 0 0 2.5 2.5"/></g><path class="success" d="M4 13l5 5L20 6"/></svg><span class="normal">Kopieren</span><span class="success">Kopiert</span></button></div>
 <div class="grid"><div><small>Politischer Bezirk</small><b id="district">–</b></div><div><small>PLZ</small><b id="zip">–</b></div><div class="state"><small>Bundesland</small><b id="state">–</b></div></div>
-<div class="row coordinates" id="coordinateRow" hidden><div id="coords"></div><button class="copy" id="copyCoords" aria-label="Koordinaten kopieren" onclick="copyValue(this,el('coords').textContent)"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4Q15 2 13 2H5Q2 2 2 5V13Q2 15 5 15"/></svg></button></div>
+<div class="row coordinates" id="coordinateRow" hidden><div id="coords"></div><button class="copy" id="copyCoords" aria-label="Koordinaten kopieren" onclick="copyValue(this,el('coords').textContent)"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="normal"><rect x="8" y="8" width="13" height="14" rx="2.5"/><path d="M15 5a2.5 2.5 0 0 0-2.5-2.5h-7A2.5 2.5 0 0 0 3 5v8a2.5 2.5 0 0 0 2.5 2.5"/></g><path class="success" d="M4 13l5 5L20 6"/></svg><span class="normal">Kopieren</span><span class="success">Kopiert</span></button></div>
 <div class="row"><button id="loc" onclick="locate()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg><span id="label">Standort ermitteln</span></button>
 <button id="share" disabled onclick="sharePoint()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Teilen</button></div></div></main>
-<dialog><strong>MyLocation · 1.5</strong><p>Ziehe das Infofeld nach unten für die Vollbildkarte. Ziehe den Griff hoch oder tippe ihn an, um das Feld wieder einzublenden.</p><p>Beim Antippen von „Standort ermitteln“ fragt die App deine Position einmalig ab. Für Hausnummern den genauen Standort erlauben. Die Adresse kann zum nächstgelegenen Gebäude gehören.</p>
+<dialog><strong>MyLocation · 1.6</strong><p>Ziehe das Infofeld nach unten für die Vollbildkarte. Ziehe den Griff hoch oder tippe ihn an, um das Feld wieder einzublenden.</p><p>Beim Antippen von „Standort ermitteln“ fragt die App deine Position einmalig ab. Für Hausnummern den genauen Standort erlauben. Die Adresse kann zum nächstgelegenen Gebäude gehören.</p>
 <p>Der Android-Adressdienst kann Koordinaten online verarbeiten. OpenStreetMap erhält den angezeigten Kartenausschnitt und deine IP-Adresse. Die App speichert keinen Standortverlauf.</p>
 <p>„Grenzen“ und „Farben“ lassen sich einzeln umschalten. Die Einstellung bleibt gespeichert. Bezirke werden lokal bestimmt. Grenzen vereinfacht, Stand 2021, Abweichungen möglich. Wien wird mit Gemeindebezirk angezeigt.</p>
 <p>Geodaten © Statistik Austria und <a href="https://github.com/ginseng666/GeoJSON-TopoJSON-Austria">Flooh Perlot</a>, gerundet, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Karte © OpenStreetMap-Mitwirkende, Leaflet.</p><button onclick="this.parentNode.close()">Schließen</button></dialog>
@@ -130,7 +141,7 @@ function fail(t){searching(false);set('status',t+(point?' Voriger Punkt bleibt s
 map.on('click',e=>{if(!el('loc').disabled)showFix(e.latlng.lat,e.latlng.lng,null)});
 function showFix(y,x,acc){
  searching(false);addressText='';
- el('copyAddress').hidden=false;
+ el('copyAddress').hidden=true;
  el('copyAddress').disabled=true;
  el('share').disabled=true;
  document.querySelectorAll('.copy').forEach(b=>b.classList.remove('done'));
@@ -160,6 +171,7 @@ function result(id,[street,zip,city,country]){
  set('street',street||'Keine Straße gefunden');set('city',[zip,city].filter(Boolean).join(' ')||'Adresse nicht verfügbar');set('zip',zip||'–');
  addressText=[street,[zip,city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
  el('copyAddress').disabled=!addressText;
+ el('copyAddress').hidden=!addressText;
  el('share').disabled=false;
  if(country&&country!=='AT'){set('district','–');set('state','–')}
 }

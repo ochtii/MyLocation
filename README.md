@@ -10,7 +10,7 @@ MyLocation zeigt dir auf Android, in welchem politischen Bezirk Österreichs du 
 
 ## Kopieren und Teilen
 
-Das Kopiersymbol neben der Adresse übernimmt Straße, Hausnummer, PLZ und Ort. Das Symbol neben den Koordinaten kopiert nur Breiten- und Längengrad. Ein Häkchen bestätigt das Kopieren.
+Das Kopiersymbol neben der Adresse übernimmt Straße, Hausnummer, PLZ und Ort. Das Symbol neben den Koordinaten kopiert nur Breiten- und Längengrad. Ein Häkchen bestätigt das Kopieren. Wenn genug Platz ist, wechselt die Beschriftung kurz von „Kopieren“ zu „Kopiert“.
 
 **Teilen** öffnet die Android-App-Auswahl für den angezeigten Marker. Der Text enthält Adresse, Bezirk, Bundesland, Koordinaten und einen OpenStreetMap-Link. Bei einer manuellen Auswahl teilst du diesen Kartenpunkt. Wenn die Adresssuche kein Ergebnis liefert, bleiben Bezirk, Bundesland und Koordinaten soweit verfügbar sowie der Kartenlink im Text.
 

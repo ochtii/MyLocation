@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.6 · 19.12.2026
+
+Android-VersionCode 7. Die Kopierbuttons zeigen ein dezentes Symbol mit Beschriftung und bestätigen das Kopieren kurz. Auf schmalen Displays bleibt die Tippfläche auch ohne Beschriftung erhalten.
+
+SHA-256 von `MyLocation-1.6.apk`
+
+```
+4c680a274adfb4390bf9810067c1c02ef7f27be7c1535a6d378f9fb2665c6223
+```
+
 ## 1.5 · 19.12.2026
 
 Android-VersionCode 6. Das Infofeld und der geteilte Text enthalten jetzt das Bundesland. Die Zuordnung erfolgt lokal anhand des Bezirks.
