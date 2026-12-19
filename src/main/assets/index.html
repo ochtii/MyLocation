@@ -1,0 +1,78 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src https://tile.openstreetmap.org data:; style-src 'self' file: 'unsafe-inline'; script-src 'self' file: 'unsafe-inline'">
+<link rel="stylesheet" href="leaflet.css">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#122f2d;font:16px Arial,sans-serif;display:flex;flex-direction:column;height:100vh;background:white}
+header,.row,button{display:flex;align-items:center;gap:10px}header{padding:15px 20px;font-size:21px;letter-spacing:-.7px;font-weight:bold}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+header svg:first-child{color:#00836a;width:27px;height:27px}
+button{border:none;background:#eef5f3;color:#075d50;border-radius:14px;justify-content:center;min-height:44px;min-width:44px;font:inherit;font-weight:bold}header button{margin-left:auto;background:white;min-height:32px}
+#map{flex:1;min-height:190px;background:#dce7e5}
+main{padding:20px;position:relative;z-index:500;border-radius:24px 24px 0 0;margin-top:-17px;background:white;box-shadow:0 -4px 20px #1232}
+.leaflet-bottom{bottom:18px}.leaflet-control-attribution{font-size:10px!important}
+#status{font-size:13px;font-weight:bold;color:#006953;line-height:1.4}#status:before{content:'';display:inline-block;width:8px;height:8px;background:#00ae85;border-radius:50%;margin-right:7px}
+h1{font-size:24px;letter-spacing:-.6px;margin:12px 0 4px}#city{font-size:16px;color:#516768}
+.grid{display:grid;grid-template-columns:1fr 30%;gap:10px;margin:18px 0}
+.grid div{padding:13px;background:#f0f6f4;border-radius:15px}
+small{font-size:12px;color:#4f6664;display:block;margin-bottom:6px}
+b{font-size:17px}#loc{flex:1;background:#006e59;color:white;height:52px}button:disabled{opacity:.55}
+#copy{height:52px;width:52px}
+#coords{font-size:13px;font-variant-numeric:tabular-nums;color:#506866;margin:-5px 0 15px}
+.pin{background:#00775e;border:4px solid white;box-shadow:0 3px 8px #0005;border-radius:50% 50% 50% 0;transform:rotate(-45deg);width:38px;height:38px;display:grid;place-items:center}
+.pin:after{content:'';width:12px;height:12px;background:white;border-radius:50%}
+dialog{border:none;border-radius:22px;padding:24px;width:min(90%,420px);color:inherit;line-height:1.45}dialog::backdrop{background:#112e2db0}a{color:#006e59}dialog button{width:100%}
+#offline{position:absolute;top:10px;left:10px;z-index:700;background:white;padding:8px;font-size:12px;border-radius:10px}
+@media(min-width:760px){main{position:absolute;left:20px;bottom:40px;width:365px;border-radius:24px;box-shadow:0 6px 24px #1234}}
+</style>
+<header><svg viewBox="0 0 24 24"><path d="M20 10Q20 15 12 22Q4 15 4 10A8 8 0 1 1 20 10Z"/><circle cx="12" cy="10" r="3"/></svg>MyLocation<button aria-label="Info" onclick="document.querySelector('dialog').showModal()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-4v.3"/></svg></button></header>
+<div id="map"><span id="offline" hidden>Karte nicht verfügbar</span></div>
+<main><div id="status" role="status">Österreich · Übersicht</div>
+<h1 id="street">Wo bin ich?</h1><div id="city">Standort ermitteln oder auf die Karte tippen.</div>
+<div class="grid"><div><small>Politischer Bezirk</small><b id="district">–</b></div><div><small>PLZ</small><b id="zip">–</b></div></div>
+<div id="coords" hidden></div>
+<div class="row"><button id="loc" onclick="locate()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg><span id="label">Standort ermitteln</span></button>
+<button id="copy" disabled aria-label="Standort kopieren" onclick="copyPoint()"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4Q15 2 13 2H5Q2 2 2 5V13Q2 15 5 15"/></svg></button></div></main>
+<dialog><strong>MyLocation · 1.0</strong><p>Beim Antippen von „Standort ermitteln“ fragt die App deine Position einmalig ab. Für Hausnummern den genauen Standort erlauben. Die Adresse kann zum nächstgelegenen Gebäude gehören.</p>
+<p>Der Android-Adressdienst kann Koordinaten online verarbeiten. OpenStreetMap erhält den angezeigten Kartenausschnitt und deine IP-Adresse. Die App speichert keinen Standortverlauf.</p>
+<p>Bezirke werden lokal bestimmt. Grenzen vereinfacht, Stand 2021, Abweichungen möglich. Wien wird mit Gemeindebezirk angezeigt.</p>
+<p>Geodaten © Statistik Austria und <a href="https://github.com/ginseng666/GeoJSON-TopoJSON-Austria">Flooh Perlot</a>, gerundet, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Karte © OpenStreetMap-Mitwirkende, Leaflet.</p><button onclick="this.parentNode.close()">Schließen</button></dialog>
+<script src="leaflet.js"></script><script src="at.js"></script><script>
+const el=id=>document.getElementById(id),set=(id,t)=>el(id).textContent=t;
+const map=L.map('map',{zoomControl:false,attributionControl:false}).fitBounds([[46.35,9.5],[49.05,17.2]],{padding:[10,10]});
+L.control.zoom({position:'topright'}).addTo(map);
+L.control.attribution({prefix:false}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).on('tileerror',()=>el('offline').hidden=false).on('tileload',()=>el('offline').hidden=true).addTo(map);
+function inside(x,y,r){
+ let hit=false;
+ for(let i=0,j=r.length-1;i<r.length;j=i++){
+ const [a,b]=r[i],[c,d]=r[j];
+ if((b>y)!=(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;
+ }return hit}
+function district(y,x){
+ for(const [name,[a,b,c,d],rings] of areas)
+ if(x>=a&&x<=c&&y>=b&&y<=d&&inside(x,y,rings[0])&&!rings.slice(1).some(r=>inside(x,y,r)))return name;
+ return '–'}
+let marker,circle,seq=0,timer,point,caption;
+function locate(){el('loc').disabled=true;set('status','Standort wird ermittelt …');Device.locate()}
+function fail(t){el('loc').disabled=false;set('status',t+(point?' Voriger Punkt bleibt sichtbar.':''))}
+map.on('click',e=>{if(!el('loc').disabled)showFix(e.latlng.lat,e.latlng.lng,null)});
+function showFix(y,x,acc){
+ el('loc').disabled=false;el('copy').disabled=false;point=[y,x];let id=++seq;
+ caption=acc===null?'Auf Karte gewählt':'Mein Standort · ± '+acc+' m · '+new Date().toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
+ set('status',caption);set('label','Standort aktualisieren');
+ if(marker)marker.remove();if(circle)circle.remove();
+ if(acc)circle=L.circle(point,{radius:acc,color:'#008367',weight:1,fillOpacity:.12}).addTo(map);
+ marker=L.marker(point,{icon:L.divIcon({className:'',html:'<div class="pin"></div>',iconSize:[38,44],iconAnchor:[19,45]})}).addTo(map);
+ map.setView(point,acc===null?Math.max(map.getZoom(),14):acc>500?12:17,{animate:false});
+ set('district',district(y,x));set('zip','–');set('street','Adresse wird gesucht …');set('city','');el('coords').hidden=false;set('coords',y.toFixed(6)+', '+x.toFixed(6));
+ clearTimeout(timer);timer=setTimeout(()=>result(id,[]),12000);Device.address(y,x,id)
+}
+function result(id,[street,zip,city,country]){
+ if(id!==seq)return;clearTimeout(timer);
+ set('street',street||'Keine Straße gefunden');set('city',[zip,city].filter(Boolean).join(' ')||'Adresse nicht verfügbar');set('zip',zip||'–');
+ if(country&&country!=='AT')set('district','–')
+}
+function copyPoint(){
+ Device.copy(['street','city','district','coords'].map(i=>el(i).textContent).filter(t=>t&&t!=='–').join('\n')+'\nhttps://www.openstreetmap.org/?mlat='+point[0]+'&mlon='+point[1]);
+ set('status','Standort kopiert');let n=seq;setTimeout(()=>{if(n===seq&&!el('loc').disabled)set('status',caption)},1600)}
+</script></html>
