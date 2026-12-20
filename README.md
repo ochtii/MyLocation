@@ -2,11 +2,11 @@
 
 MyLocation zeigt dir auf Android, in welchem politischen Bezirk Österreichs du gerade bist. Auf der Karte kannst du auch einen anderen Ort antippen. Der Marker zeigt dann den gewählten Punkt.
 
-## Funktionen auf einen Blick (Stand 1.51)
+## Funktionen auf einen Blick (Stand 1.56)
 
 **Kartenmenü und Legende** (1.51): Das Filter-Symbol unter dem Kompass bündelt Kartenstil, Orte auf der Karte, Grenzen & Farben und Kartenebenen. Das Info-Symbol darunter zeigt die Legende für alles, was gerade aktiv ist.
 
-**Route & Navigation** (neu in 1.49): Unter **In der Nähe** hat jeder Treffer auf der Karte im Popup den Knopf **Route hierher**. Der Routenplaner rechnet vom aktuellen Standort zu Fuß, mit dem Rad oder mit dem Auto (OSRM-Server der FOSSGIS mit OpenStreetMap-Daten). Er zeigt Strecke, Dauer, Ankunftszeit und eine Wegbeschreibung, deren Schritte auf der Karte anspringbar sind. **3D-Ansicht** fliegt die Route über das Geländemodell. **Navigation starten** zeigt oben die Abbiegekarte mit „Dann …“, unten Restzeit, Kilometer und Ankunft, die Position als blauen Pfeil und folgt der Route, standardmäßig in 3D (umschaltbar im Kartenmenü unter „Navigation“). Dazu kommen deutsche Sprachansagen (abschaltbar) und eine automatische Neuberechnung, wenn du von der Route abkommst. Der Bildschirm bleibt während der Navigation an. Start, Ziel und Profil gehen an routing.openstreetmap.de.
+**Route & Navigation** (neu in 1.49): Unter **In der Nähe** hat jeder Treffer auf der Karte im Popup den Knopf **Route hierher**. Der Routenplaner rechnet vom aktuellen Standort zu Fuß, mit dem Rad oder mit dem Auto (OSRM-Server der FOSSGIS mit OpenStreetMap-Daten). Er zeigt Strecke, Dauer, Ankunftszeit und eine Übersichtskarte der ganzen Route, wahlweise schnellste oder kürzeste Strecke. Schließen des Planers entfernt die Route wieder. **3D-Ansicht** fliegt die Route über das Geländemodell. **Navigation starten** zeigt oben die Abbiegekarte mit „Dann …“, unten Restzeit, Kilometer und Ankunft, die Position als blauen Pfeil (zu Fuß als blauen Punkt mit Blickkegel, Route gepunktet, näherer Zoom bis 21) und folgt der Route, standardmäßig in 3D (umschaltbar im Kartenmenü unter „Navigation“). Dazu kommen deutsche Sprachansagen (abschaltbar) und eine automatische Neuberechnung, wenn du von der Route abkommst. Der Bildschirm bleibt während der Navigation an. Start, Ziel und Profil gehen an routing.openstreetmap.de.
 
 **Touren** (1.46, 1.48): Die Aufzeichnung läuft nativ in einem Vordergrunddienst. Im Modus **Automatisch** startet eine Tour ab 150 m Fortbewegung oder 50 Schritten am Stück. Sie endet nach 15 Minuten im Umkreis von 150 m ohne Gehen, das Ende wird auf die Ankunft gesetzt, und sie wird selbst gespeichert. **Auto-Stopp sperren** hält eine Tour offen. Pausen zählen ab einer einstellbaren Stillstandszeit oder per Pause-Knopf. Im manuellen Modus läuft eine Tour nur bei offenem Tour-Bildschirm und wird nach **Tour beenden** gespeichert oder verworfen. Die Timeline zeigt Höhe, Tempo, Pausen und Highlights (Top-Speed, Beschleunigung, Bremsung, Querkraft). Das Tour-Archiv bietet Anzeigen, GPX-Export, 3D-Replay und Löschen. Benötigt Standort „Immer zulassen“, Benachrichtigungen, „Körperliche Aktivität“ und keine Akku-Optimierung.
 
@@ -96,7 +96,7 @@ Das Menü oben rechts öffnet die Werkzeuge. Nach der Standortabfrage oder dem A
 
 Das Kompasssymbol auf der Karte öffnet eine eigene Kompassrose. Die feste Spitze oben zeigt in Blickrichtung. Gradzahl und Himmelsrichtung folgen der Drehung des Geräts. Halte das Handy flach. Die Kartenansicht und eine laufende Messung bleiben erhalten.
 
-Tippe direkt beim Kompass auf die separate Kartentaste **Nord**, um auf **Auto** umzuschalten. Dann zeigt die Oberkante der Karte in Blickrichtung. Beim Verschieben und Zoomen pausiert die Drehung. Ohne Sensordaten oder bei ausgeschalteter Option bleibt Norden oben. Die Einstellung wird gespeichert.
+Die Karte dreht sich nicht mit dem Handy. Mit zwei Fingern lässt sie sich frei drehen, die Kompassnadel zeigt dann, wo Norden ist. Ein Tipp auf den Kompass richtet die Karte wieder nach Norden aus, ein weiterer Tipp öffnet die Kompassrose. In der Navigation schaltet der Knopf **Route** zwischen Route oben und Norden oben um.
 
 | Funktion | Bedienung |
 | --- | --- |

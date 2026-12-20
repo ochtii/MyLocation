@@ -12,13 +12,12 @@ function widgetLocate(){
 function instrument(angle,air){
  if(Number.isFinite(air)){pressure=air;baroSample(air)}
  if(Number.isFinite(angle))azimuth=angle;
- if(Number.isFinite(angle))updateRotation();
+ if(Number.isFinite(angle)){updateRotation();if(typeof navCone==='function')navCone()}
  if(el("compassView").open && Number.isFinite(angle))drawCompass();
  set('pressureText',unit(pressure,' hPa'));
  set('angle',unit(azimuth,'°',0));
  if(azimuth!==null){
   if(ownPoint && !compass && el("directionToggle").checked)refreshExtras(true);
-  el('north').style.transform='rotate('+(-azimuth)+'deg)';
   if(compass?.getElement())compass.getElement().firstChild.style.transform='rotate('+azimuth+'deg)';
  }
 }
@@ -154,55 +153,79 @@ function drawCompass(){
 }
 
 // Keep controls outside the rotating scene. Leaflet still projects north-up.
-let updateRotation=()=>{},paintRotation=()=>{},navView=null,navCourse=null,navNorth=false;
+// The map turns only by hand (two fingers) or, during navigation, along the route; never with the phone.
+let updateRotation=()=>{},paintRotation=()=>{},resizeRotation=()=>{},navView=null,navCourse=null,navNorth=false,navFree=false;
 function initRotation(map){
  const frame=el('map'),surface=map.getContainer(),pane=map.getPane('mapPane');
  frame.append(map.getContainer().querySelector('.leaflet-control-container'));
  const scene=document.createElement('div');
  scene.style.cssText='position:absolute;left:0;top:0;width:0;height:0';
  pane.before(scene);scene.append(pane);
- const button=el('rotateMap');
- let enabled=option('rotateMap',false),degrees=0,expanded=false,frameId=0;
- const fingers=new Set();
+ const button=el('rotateMap'),needle=el('north');
+ let manual=0,degrees=0,expanded=false,frameId=0,twist=null;
+ const fingers=new Set(),touches=new Map();
  function resize(){
   // A square covering the diagonal keeps tiles and vector layers in all corners.
-  const w=frame.clientWidth,h=frame.clientHeight,d=Math.ceil(Math.hypot(w,h));
-  const x=expanded?Math.ceil((d-w)/2):0,y=expanded?Math.ceil((d-h)/2):0;
+  // Tilted 3D navigation needs a much larger square, so the far side of the plane reaches past the top edge.
+  const w=frame.clientWidth,h=frame.clientHeight,tilt=frame.classList.contains('tilt');
+  const d=tilt?Math.ceil(Math.max(w,h)*3.2):Math.ceil(Math.hypot(w,h));
+  const x=expanded||tilt?Math.ceil((d-w)/2):0,y=expanded||tilt?Math.ceil((d-h)/2):0;
   surface.style.inset=(-y)+'px '+(-x)+'px';
+  surface.style.setProperty('--navShift',tilt?Math.round(h*.2)+'px':'0px');
   scene.style.transformOrigin=(w/2+x)+'px '+(h/2+y)+'px';
   map.invalidateSize({animate:false,pan:true});
+ }
+ const dist0=a=>Math.abs(((a%360)+540)%360-180);
+ const follows=()=>!!navView&&!navFree;
+ const target=()=>follows()?(navNorth||!Number.isFinite(navCourse)?0:navCourse):manual;
+ function apply(){
+  scene.style.transform='rotate('+(-degrees)+'deg)';
+  surface.style.setProperty('--upright',degrees+'deg');
+  needle.style.transform='rotate('+(-degrees)+'deg)';
+  const turned=dist0(degrees)>0.5;
+  el('bearingBtn').classList.toggle('turned',turned);
  }
  function tick(){
   frameId=0;
   if(fingers.size)return;
-    // Navigation ignores the compass: the map follows the route direction (or stays north up).
-  const navOn=!!navView,heading=navOn?navCourse:azimuth;
-  const active=(navOn?!navNorth:enabled) && Number.isFinite(heading);
-  if(active!==expanded){expanded=active;paintMode();resize()}
+  const heading=target(),active=dist0(heading)>0.1||dist0(degrees)>0.1;
+  if(active&&!expanded){expanded=true;resize()}
   const delta=((heading-degrees+540)%360)-180;
-  if(!active)degrees=0;
-  else if(Math.abs(delta)<0.2)degrees=heading;
-  else{
-   degrees=(degrees+delta*0.4+360)%360;
-   frameId=requestAnimationFrame(tick);
-  }
-  scene.style.transform='rotate('+(-degrees)+'deg)';
-  surface.style.setProperty('--upright',degrees+'deg');
+  if(Math.abs(delta)<0.2)degrees=(heading+360)%360;
+  else{degrees=(degrees+delta*0.35+360)%360;frameId=requestAnimationFrame(tick)}
+  if(expanded&&!frameId&&dist0(heading)<0.1&&dist0(degrees)<0.1){degrees=0;expanded=false;resize()}
+  apply();
  }
- updateRotation=()=>{if(!frameId&&(enabled||expanded||navView))frameId=requestAnimationFrame(tick)};
+ resizeRotation=resize;
+ updateRotation=()=>{if(!frameId)frameId=requestAnimationFrame(tick)};
  function paintMode(){
-  if(navView){button.setAttribute('aria-pressed',String(!navNorth));set('orientationLabel',navNorth?'Nord':'Route');return}
-  button.setAttribute('aria-pressed',String(enabled));
-  set('orientationLabel',enabled?(Number.isFinite(azimuth)?'Auto':'Warte…'):'Nord');
+  button.hidden=!navView;
+  if(navView){button.setAttribute('aria-pressed',String(!navNorth&&!navFree));set('orientationLabel',navFree?'Frei':navNorth?'Nord':'Route')}
  }
  paintMode();paintRotation=paintMode;
+ // During navigation: Route (follows the course) ⇄ Nord; after turning by hand the first tap goes back to Route.
  button.onclick=()=>{
-  if(navView){navNorth=!navNorth;paintMode();updateRotation();notice(navNorth?'Norden oben.':'Karte folgt der Route.');return}
-  enabled=!enabled;
-  if(window.Native)Native.save('rotateMap',enabled);
-  paintMode();updateRotation();
-  notice(!enabled?'Norden ist oben.':Number.isFinite(azimuth)?'Karte dreht sich mit deiner Blickrichtung.':'Warte auf Kompassdaten. Bis dahin bleibt Norden oben.');
+  if(!navView)return;
+  if(navFree){navFree=false;navNorth=false}else navNorth=!navNorth;
+  paintMode();updateRotation();notice(navNorth?'Norden oben.':'Karte folgt der Route.');
  };
+ // Mini compass: tap turns a rotated map back to north, otherwise opens the compass.
+ window.northUp=()=>{
+  if(dist0(degrees)<0.5)return false;
+  manual=0;if(navView){navFree=false;navNorth=true;paintMode()}updateRotation();return true;
+ };
+ // Two-finger twist turns the map; small angle changes are left to pinch zoom.
+ surface.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;touches.set(e.pointerId,[e.clientX,e.clientY]);if(touches.size===2)twist={start:null,from:degrees,on:false}},true);
+ surface.addEventListener('pointermove',e=>{
+  if(!touches.has(e.pointerId))return;touches.set(e.pointerId,[e.clientX,e.clientY]);
+  if(touches.size!==2||!twist)return;
+  const [p,q]=[...touches.values()],angle=Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI;
+  if(twist.start===null){twist.start=angle;return}
+  const d=((angle-twist.start+540)%360)-180;
+  if(!twist.on){if(Math.abs(d)<12)return;twist.on=true;twist.start=angle;twist.from=degrees;if(navView){navFree=true;paintMode()}if(!expanded){expanded=true;resize()}return}
+  degrees=(twist.from-d+360)%360;manual=degrees;apply();
+ },true);
+ for(const name of ['pointerup','pointercancel'])window.addEventListener(name,e=>{touches.delete(e.pointerId);if(touches.size<2)twist=null},true);
  surface.addEventListener('pointerdown',e=>fingers.add(e.pointerId),true);
  for(const name of ['pointerup','pointercancel'])window.addEventListener(name,e=>{
   if(fingers.delete(e.pointerId))updateRotation();

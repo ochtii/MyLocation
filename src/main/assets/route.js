@@ -4,8 +4,8 @@
 const routeURL='https://routing.openstreetmap.de/routed-';
 const routeModes={foot:['foot','Zu Fuß','Losgehen'],bike:['bike','Rad','Losfahren'],car:['car','Auto','Losfahren']};
 let routeTarget=null,routeMode='foot',routeData=null,routeLayer2=null,routeJob=0,lastGpsFix=null,replayRoute=null;
-let nav=null;
-try{routeMode=localStorage.getItem('routeMode')||'foot'}catch(e){}
+let nav=null,routeOpt='fast',routeMini=null,routeMiniLayer=null;
+try{routeMode=localStorage.getItem('routeMode')||'foot';routeOpt=localStorage.getItem('routeOpt')||'fast'}catch(e){}
 
 // Popup content for a place with a route button.
 function routePopup(text,ll,name){
@@ -20,7 +20,11 @@ function openRoute(ll,name){
  el('routeView').showModal();el('routeView').scrollTop=0;
  markRouteMode();calcRoute();
 }
-function markRouteMode(){for(const b of el('routeModes').children)b.setAttribute('aria-pressed',String(b.dataset.mode===routeMode))}
+function markRouteMode(){
+ for(const b of el('routeModes').children)b.setAttribute('aria-pressed',String(b.dataset.mode===routeMode));
+ for(const b of el('routeOpts').children)b.setAttribute('aria-pressed',String(b.dataset.opt===routeOpt));
+}
+function setRouteOpt(o){routeOpt=o;try{localStorage.setItem('routeOpt',o)}catch(e){}markRouteMode();calcRoute()}
 function setRouteMode(m){routeMode=m;try{localStorage.setItem('routeMode',m)}catch(e){}markRouteMode();calcRoute()}
 // Start: the live position, a GPS fix of the last two minutes, or a fresh fix.
 async function routeStart(){
@@ -34,10 +38,11 @@ async function routeStart(){
 }
 async function fetchRoute(from,to,mode){
  const url=routeURL+routeModes[mode][0]+'/route/v1/driving/'+from[1].toFixed(6)+','+from[0].toFixed(6)+';'+to.lng.toFixed(6)+','+to.lat.toFixed(6)+
-  '?overview=full&geometries=geojson&steps=true&annotations=duration,distance';
+  '?overview=full&geometries=geojson&steps=true&annotations=duration,distance'+(routeOpt==='short'?'&alternatives=3':'');
  const d=await jsonAt(url);
  if(d.code!=='Ok'||!d.routes?.length)throw Error(d.message||'Keine Route gefunden');
- const r=d.routes[0],coords=r.geometry.coordinates.map(c=>[c[1],c[0]]);
+ // OSRM optimises for time; "Kürzeste" picks the shortest of the alternatives it offers.
+ const r=routeOpt==='short'?d.routes.reduce((a,b)=>b.distance<a.distance?b:a):d.routes[0],coords=r.geometry.coordinates.map(c=>[c[1],c[0]]);
  // Cumulative distance along the line, and the distance at which each step starts.
  const cum=[0];for(let i=1;i<coords.length;i++)cum.push(cum[i-1]+map.distance(coords[i-1],coords[i]));
  const ann=r.legs[0].annotation||{};
@@ -49,7 +54,7 @@ async function fetchRoute(from,to,mode){
 }
 async function calcRoute(){
  const job=++routeJob;
- el('routeNav').disabled=el('route3d').disabled=true;el('routeSteps').textContent='';
+ el('routeNav').disabled=el('route3d').disabled=true;
  set('routeSummary','Route wird berechnet …');
  try{
   const from=await routeStart();
@@ -57,33 +62,42 @@ async function calcRoute(){
   if(!from){set('routeSummary','Kein Standort. Bitte GPS einschalten und erneut versuchen.');return}
   const r=await fetchRoute(from,routeTarget.ll,routeMode);
   if(job!==routeJob)return;
-  routeData=r;drawRoute(r,true);routeChip();
+  routeData=r;drawRoute(r,true);routePreview(r);
   set('routeSummary',routeModes[routeMode][1]+' · '+unit(r.distance/1000,' km',r.distance<10000?2:1)+' · '+routeTime(r.duration)+' · Ankunft ca. '+clockShort(Date.now()+r.duration*1000));
-  const box=el('routeSteps');
-  for(const s of r.steps){
-   const row=document.createElement('button');row.className='linkButton routeStep';
-   row.textContent=arrow(s.maneuver)+'  '+s.text+(s.distance>0&&s.maneuver.type!=='arrive'?' · '+distText(s.distance):'');
-   row.onclick=()=>{el('routeView').close();map.setView([s.maneuver.location[1],s.maneuver.location[0]],17)};
-   box.append(row);
-  }
   el('routeNav').disabled=el('route3d').disabled=false;
  }catch(e){if(job===routeJob)set('routeSummary','Route nicht verfügbar: '+(e.message||'Dienst nicht erreichbar'))}
 }
+// Walking routes are dotted, cycling and driving routes a solid line with a darker edge.
+function routeLines(r,group,scale=1){
+ if(r.mode==='foot')L.polyline(r.coords,{color:'#1a73e8',weight:7*scale,opacity:1,dashArray:'0.1 '+Math.round(12*scale),lineCap:'round',interactive:false}).addTo(group);
+ else{
+  L.polyline(r.coords,{color:'#1557b0',weight:10*scale,opacity:.95,interactive:false}).addTo(group);
+  L.polyline(r.coords,{color:'#4b8cf5',weight:6*scale,opacity:1,interactive:false}).addTo(group);
+ }
+ L.circleMarker(r.to,{radius:8*scale,color:'#fff',weight:3,fillColor:'#d93025',fillOpacity:1,interactive:false}).addTo(group);
+}
 function drawRoute(r,fit){
  if(routeLayer2)routeLayer2.remove();
- routeLayer2=L.layerGroup().addTo(map);
- L.polyline(r.coords,{color:'#1557b0',weight:10,opacity:.95,interactive:false}).addTo(routeLayer2);
- L.polyline(r.coords,{color:'#4b8cf5',weight:6,opacity:1,interactive:false}).addTo(routeLayer2);
- L.circleMarker(r.to,{radius:8,color:'#fff',weight:3,fillColor:'#d93025',fillOpacity:1}).bindTooltip(routeTarget?.name||'Ziel').addTo(routeLayer2);
+ routeLayer2=L.layerGroup().addTo(map);routeLines(r,routeLayer2);
  if(fit)map.fitBounds(L.latLngBounds(r.coords),{padding:[40,40],maxZoom:17});
 }
-function clearRoute(){if(routeLayer2)routeLayer2.remove();routeLayer2=null;routeData=null;routeChip()}
-// Small bar on the map while a route is shown: tap reopens the planner, × removes the route.
-function routeChip(){
- const show=!!routeData&&!nav;el('routeChip').hidden=!show;
- if(show)set('routeChipText',routeModes[routeData.mode][1]+' · '+unit(routeData.distance/1000,' km',routeData.distance<10000?1:0)+' · '+routeTime(routeData.duration)+' → '+(routeTarget?.name||'Ziel'));
+function clearRoute(){if(routeLayer2)routeLayer2.remove();routeLayer2=null;routeData=null}
+// Overview of the whole route from above in the planner.
+function routePreview(r){
+ const box=el('routePreview');
+ if(!routeMini){
+  routeMini=L.map(box,{zoomControl:false,attributionControl:false,dragging:false,touchZoom:false,scrollWheelZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,tap:false,zoomSnap:.25});
+  routeMini.tiles=null;
+ }
+ const mid=L.latLngBounds(r.coords).getCenter(),austria=district(mid.lat,mid.lng)!=='–';
+ const url=austria?'https://maps.wien.gv.at/basemap/geolandbasemap/normal/google3857/{z}/{y}/{x}.png':'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
+ if(routeMini.tiles?._url!==url){if(routeMini.tiles)routeMini.tiles.remove();routeMini.tiles=L.tileLayer(url,{maxZoom:19}).addTo(routeMini)}
+ if(routeMiniLayer)routeMiniLayer.remove();
+ routeMiniLayer=L.layerGroup().addTo(routeMini);routeLines(r,routeMiniLayer,.75);
+ L.circleMarker(r.coords[0],{radius:6,color:'#fff',weight:3,fillColor:'#1a73e8',fillOpacity:1,interactive:false}).addTo(routeMiniLayer);
+ routeMini.invalidateSize({animate:false});
+ routeMini.fitBounds(L.latLngBounds(r.coords),{padding:[22,22],maxZoom:18,animate:false});
 }
-function reopenRoute(){if(!routeData)return;el('routeView').showModal();markRouteMode()}
 const routeTime=s=>s<3600?Math.max(1,Math.round(s/60))+' min':Math.floor(s/3600)+' h '+String(Math.round(s%3600/60)).padStart(2,'0')+' min';
 const distText=m=>m<1000?(m<100?Math.round(m/5)*5:Math.round(m/10)*10)+' m':unit(m/1000,' km',1);
 function arrow(m){
@@ -124,9 +138,10 @@ function route3d(){
 // ---- Navigation ----
 function startNavigation(){
  if(!routeData)return;
- el('routeView').close();
  nav={route:routeData,index:0,off:0,said:new Set(),rerouting:false,lastReroute:0,target:routeTarget,ownLive:!live};
- for(const id of ['navBar','navBottom','navSpeed'])el(id).hidden=false;document.body.classList.add('navigating');el('routeChip').hidden=true;
+ el('routeView').close();
+ if(routeData.mode==='foot')map.setMaxZoom(21);
+ for(const id of ['navBar','navBottom','navSpeed'])el(id).hidden=false;document.body.classList.add('navigating');
  paintNavVoice();map.invalidateSize({animate:false});
  try{Device.keepAwake(true)}catch(e){}
  // Map collapses to full screen, view as chosen last time (3D: tilted, route direction up).
@@ -141,10 +156,11 @@ function stopNavigation(message){
  if(!nav)return;
  if(window.setSheet&&nav.sheetWas===false)setSheet(false);
  const ownLive=nav.ownLive;
- nav=null;for(const id of ['navBar','navBottom','navSpeed','navRecenter'])el(id).hidden=true;document.body.classList.remove('navigating');routeChip();
+ if(map.getMaxZoom()>19)map.setMaxZoom(19);
+ nav=null;for(const id of ['navBar','navBottom','navSpeed','navRecenter'])el(id).hidden=true;document.body.classList.remove('navigating');clearRoute();
  if(navMarker){navMarker.remove();navMarker=null}map.invalidateSize({animate:false});
  try{Device.keepAwake(false)}catch(e){}
- navView=null;navCourse=null;navNorth=false;el('map').classList.remove('tilt');updateRotation();paintRotation();
+ navView=null;navCourse=null;navNorth=false;navFree=false;el('map').classList.remove('tilt');resizeRotation();updateRotation();paintRotation();
  // Live mode ends with the navigation only if the navigation started it.
  if(ownLive&&live)stopLive();
  if(message)notice(message);
@@ -155,11 +171,19 @@ function navTiltChanged(on){try{localStorage.setItem('navView',on?'3d':'2d')}cat
 function setNavVoice(on){if(window.Native)Native.save('navVoice',on);paintNavVoice()}
 function toggleNavVoice(){const on=!option('navVoice',true);setNavVoice(on);notice(on?'Sprachansagen an':'Sprachansagen aus')}
 function paintNavVoice(){const on=option('navVoice',true);el('navMute').setAttribute('aria-pressed',String(on));el('navWaves').style.display=on?'':'none';el('navMuted').style.display=on?'none':'';el('navVoiceMenu').checked=on}
-function navRecenter(){centerLive();if(nav&&fix)map.setView([fix.lat,fix.lon],navView==='3d'?18:17,{animate:false});el('navRecenter').hidden=true}
+// Walking gets a closer view (sidewalks, crossings), the map itself zooms up to 22.
+const navZoom=()=>nav?.route.mode==='foot'?(navView==='3d'?20:19):(navView==='3d'?18:17);
+function navRecenter(){navFree=false;paintRotation();updateRotation();centerLive();if(nav&&fix)map.setView([fix.lat,fix.lon],navZoom(),{animate:false});el('navRecenter').hidden=true}
 function setNavView(v){
  navView=v;el('map').classList.toggle('tilt',v==='3d');
- if(fix)map.setView([fix.lat,fix.lon],v==='3d'?18:17,{animate:false});
- map.invalidateSize({animate:false,pan:true});updateRotation();paintRotation();
+ resizeRotation();
+ if(fix)map.setView([fix.lat,fix.lon],navZoom(),{animate:false});
+ updateRotation();paintRotation();
+}
+// Walking: a light beam shows where the phone points (compass), independent of the route direction.
+function navCone(){
+ const b=navMarker?.getElement()?.querySelector('b');if(!b)return;
+ b.hidden=!Number.isFinite(azimuth);if(!b.hidden)b.style.transform='rotate('+Math.round(azimuth)+'deg)';
 }
 function speak(t){try{if(window.Device&&Device.speak&&option('navVoice',true))Device.speak(t)}catch(e){}}
 // Nearest point on the route line from the current index onwards (and a little back).
@@ -179,6 +203,7 @@ function project(r,pos,from){
 function navUpdate(d){
  if(!nav||!Number.isFinite(d.lat))return;
  const r=nav.route,pos=[d.lat,d.lon];
+ if(!nav.zoomed){nav.zoomed=true;map.setView(pos,navZoom(),{animate:false})}
  const pr=project(r,pos,nav.index);
  const limit=r.mode==='car'?60:35;
  if(pr.d>limit&&(d.acc||99)<40){nav.off++;}else{nav.off=0;nav.index=pr.i;}
@@ -196,9 +221,15 @@ function navUpdate(d){
  if(n2){set('navNextArrow',arrow(n2.maneuver));set('navNextText',n2.maneuver.type==='arrive'?'Ziel':n2.name||n2.text)}
  set('navSpeedVal',Number.isFinite(d.speed)?Math.round(d.speed*3.6):'–');el('navRecenter').hidden=follow;
  // Own position as a direction arrow pointing along the route.
- const icon='<div class="navChevron" style="transform:rotate('+Math.round(navCourse||0)+'deg)"></div>';
- if(!navMarker)navMarker=L.marker(pos,{interactive:false,keyboard:false,zIndexOffset:1000,icon:L.divIcon({className:'',html:icon,iconSize:[34,34],iconAnchor:[17,17]})}).addTo(map);
- else{navMarker.setLatLng(pos);const e=navMarker.getElement()?.firstChild;if(e)e.style.transform='rotate('+Math.round(navCourse||0)+'deg)'}
+ // Walking: blue dot with a view beam; cycling and driving: chevron pointing along the route.
+ const foot=r.mode==='foot';
+ if(navMarker&&navMarker.foot!==foot){navMarker.remove();navMarker=null}
+ if(!navMarker){
+  const icon=foot?L.divIcon({className:'',html:'<div class="navDot"><b hidden></b><i></i></div>',iconSize:[170,170],iconAnchor:[85,85]})
+   :L.divIcon({className:'',html:'<div class="navChevron"></div>',iconSize:[34,34],iconAnchor:[17,17]});
+  navMarker=L.marker(pos,{interactive:false,keyboard:false,zIndexOffset:1000,icon}).addTo(map);navMarker.foot=foot;
+ }else navMarker.setLatLng(pos);
+ if(foot)navCone();else{const e=navMarker.getElement()?.firstChild;if(e)e.style.transform='rotate('+Math.round(navCourse||0)+'deg)'}
  const speed=Number.isFinite(d.speed)&&d.speed>1?d.speed:r.distance/Math.max(1,r.duration);
  set('navEta',routeTime(left/speed));set('navRest',unit(left/1000,' km',left<10000?1:0)+' · '+clockShort(Date.now()+left/speed*1000));
  const marks=r.mode==='car'?[[600,400],[200,120],[40,0]]:[[150,90],[30,0]];
@@ -219,4 +250,6 @@ async function reroute(pos){
 }
 addEventListener('load',()=>{
  el('replayView').addEventListener('close',()=>{replayRoute=null});
+ // Closing the planner without navigating removes the route from the map.
+ el('routeView').addEventListener('close',()=>{if(!nav&&!el('replayView').open){routeJob++;clearRoute()}});
 });

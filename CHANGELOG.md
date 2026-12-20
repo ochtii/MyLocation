@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.56 · 20.12.2026
+
+Android-VersionCode 57. Navigation: kleinere Abbiegekarte, 3D-Karte ohne hellen Streifen am oberen Rand, Route verschwindet nach dem Beenden (Routen-Leiste entfernt). Zu Fuß: näherer Zoom (bis 21), blauer Punkt mit Blickkegel nach Handyrichtung, gepunktete Routenlinie. Routenplaner mit Schnellste/Kürzeste und Übersichtskarte der ganzen Route statt Textbeschreibung. Karte dreht sich nicht mehr mit dem Handy, sondern mit zwei Fingern; Tipp auf den Kompass richtet nach Norden aus. Infofeld neu gestaltet (Bezirk, PLZ, Bundesland in einer Leiste, Details-Knopf unten), Wohnung-Ansicht aufgeräumt. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.56.apk`
+
+```
+PENDING
+```
+
 ## 1.55 · 20.12.2026
 
 Android-VersionCode 56. Navigation neu gestaltet nach bewährtem Muster: oben grüne Abbiegekarte mit Pfeil, Entfernung, Straße und „Dann …“ für das nächste Manöver; unten weiße Ankunftsleiste mit Restzeit in Minuten, Kilometern und Ankunftszeit, × zum Beenden und Ton-Knopf; eigene Position als blauer Richtungspfeil, Route blau, Tempo links unten, „Zentrieren“ nach Verschieben der Karte. Kopfzeile, Live-Leiste und Infofeld sind während der Navigation ausgeblendet. 3D-Ansicht und Sprachansagen stehen im Kartenmenü unter „Navigation“ (Standard 3D). Gleicher Signaturschlüssel wie 1.25.

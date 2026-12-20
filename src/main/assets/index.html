@@ -97,14 +97,14 @@ main{padding:0;flex:none;transform:translateY(var(--slide,0px));user-select:none
 <section id="navBottom" hidden><button id="navClose" aria-label="Navigation beenden" onclick="stopNavigation('Navigation beendet')">×</button><div id="navInfo"><b id="navEta"></b><span id="navRest"></span></div><button id="navMute" aria-label="Sprachansagen ein oder aus" aria-pressed="true" onclick="toggleNavVoice()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="navWaves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path id="navMuted" d="M16 9l5 6M21 9l-5 6"/></svg></button></section>
 <button id="navRecenter" hidden onclick="navRecenter()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 18-7-4-7 4z"/></svg>Zentrieren</button>
 <div id="navSpeed" hidden><b id="navSpeedVal">0</b><small>km/h</small></div>
-<div id="map" class="leaflet-container leaflet-touch"><div id="surface"></div><div id="searching" hidden aria-hidden="true"><span class="radar"></span>Standort wird ermittelt …</div><span id="offline" hidden>Karte nicht verfügbar</span><div id="routeChip" hidden><button id="routeChipText" onclick="reopenRoute()"></button><button aria-label="Route entfernen" onclick="clearRoute()">×</button></div></div>
-<main><button type="button" id="grip" aria-label="Vollbildkarte anzeigen" aria-expanded="true" aria-controls="details"><span></span></button><div id="details"><div id="topStatus"><div id="status" role="status">Österreich · Übersicht</div><button hidden id="placeBtn" onclick="locationDetails()">Details ›</button></div>
+<div id="map" class="leaflet-container leaflet-touch"><div id="surface"></div><div id="searching" hidden aria-hidden="true"><span class="radar"></span>Standort wird ermittelt …</div><span id="offline" hidden>Karte nicht verfügbar</span></div>
+<main><button type="button" id="grip" aria-label="Vollbildkarte anzeigen" aria-expanded="true" aria-controls="details"><span></span></button><div id="details"><div id="topStatus"><div id="status" role="status">Österreich · Übersicht</div></div>
 <div class="row address"><div><h1 id="street">Wo bin ich?</h1><div id="city">Standort ermitteln oder auf die Karte tippen.</div></div><button hidden class="copy" id="copyAddress" aria-label="Adresse kopieren" onclick="copyValue(this,addressText)"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="normal"><rect x="8" y="8" width="13" height="14" rx="2.5"/><path d="M15 5a2.5 2.5 0 0 0-2.5-2.5h-7A2.5 2.5 0 0 0 3 5v8a2.5 2.5 0 0 0 2.5 2.5"/></g><path class="success" d="M4 13l5 5L20 6"/></svg><span class="normal">Kopieren</span><span class="success">Kopiert</span></button></div>
-<div class="grid"><div><small>Politischer Bezirk</small><b id="district">–</b></div><div><small>PLZ</small><b id="zip">–</b></div><div class="state"><small>Bundesland</small><b id="state">–</b></div></div>
+<div class="grid facts"><div class="district"><small>Bezirk</small><b id="district">–</b></div><div><small>PLZ</small><b id="zip">–</b></div><div class="state"><small>Bundesland</small><b id="state">–</b></div></div>
 <div class="row coordinates" id="coordinateRow" hidden><div id="coords"></div><button class="copy" id="copyCoords" aria-label="Koordinaten kopieren" onclick="copyValue(this,el('coords').textContent)"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="normal"><rect x="8" y="8" width="13" height="14" rx="2.5"/><path d="M15 5a2.5 2.5 0 0 0-2.5-2.5h-7A2.5 2.5 0 0 0 3 5v8a2.5 2.5 0 0 0 2.5 2.5"/></g><path class="success" d="M4 13l5 5L20 6"/></svg><span class="normal">Kopieren</span><span class="success">Kopiert</span></button></div>
 <div class="row"><button id="centerLive" hidden onclick="centerLive()">Zentrieren</button><button id="loc" onclick="locate()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg><span id="label">Standort ermitteln</span></button>
-<button id="share" disabled onclick="sharePoint()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Teilen</button></div></div></main>
-<dialog><strong id="appTitle">MyLocation · 1.55</strong><p id="appVersion">Version 1.55</p><p>Ziehe das Infofeld nach unten für die Vollbildkarte. Ziehe den Griff hoch oder tippe ihn an, um das Feld wieder einzublenden.</p><p>Beim Antippen von „Standort ermitteln“ fragt die App deine Position einmalig ab. Für Hausnummern den genauen Standort erlauben. Die Adresse kann zum nächstgelegenen Gebäude gehören.</p>
+<button hidden id="placeBtn" onclick="locationDetails()"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Details</button><button id="share" disabled aria-label="Teilen" onclick="sharePoint()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button></div></div></main>
+<dialog><strong id="appTitle">MyLocation · 1.56</strong><p id="appVersion">Version 1.56</p><p>Ziehe das Infofeld nach unten für die Vollbildkarte. Ziehe den Griff hoch oder tippe ihn an, um das Feld wieder einzublenden.</p><p>Beim Antippen von „Standort ermitteln“ fragt die App deine Position einmalig ab. Für Hausnummern den genauen Standort erlauben. Die Adresse kann zum nächstgelegenen Gebäude gehören.</p>
 <p>„Live“ aktualisiert die Position im Vordergrund. Tippe auf die Messwerte für GPS-Details. Verschiebe die Karte zum freien Erkunden. „Zentrieren“ folgt wieder deiner Position. Die Live-Tour läuft auch im Hintergrund weiter, bis du „Stopp“ oder in der Benachrichtigung „Tour beenden“ tippst. Teilen übermittelt eine Momentaufnahme.</p><p>Der Android-Adressdienst kann Koordinaten online verarbeiten. Je nach Ansicht erhält OpenStreetMap, basemap.at oder NASA GIBS den angezeigten Kartenausschnitt und deine IP-Adresse. Live-Touren bleiben bis zur nächsten Tour oder dem Beenden der App im Arbeitsspeicher. GPX-Exporte und Standortfotos können genaue Koordinaten enthalten. Das Widget speichert den letzten Bezirk mit Uhrzeit. Für die Aktualisierung antippen.</p>
 <p>Wetter automatisch beim Öffnen der Ortsdetails mit auf drei Dezimalstellen gerundeten Koordinaten © Open-Meteo (CC BY 4.0), Kataster © BEV. Für österreichische Standorte fragt die App beim Öffnen der Ortsdetails automatisch die passende BEV-Kachel ab. Der Grenzabstand ist eine Schätzung, kein Vermessungsergebnis. Weitere Bibliotheken siehe NOTICE.txt. Homescreen-Widget über die Widget-Auswahl von Android hinzufügen. Es zeigt die letzte Messung mit Zeitpunkt.</p><p>Ab Zoomstufe 13 stehen die Bezirksnamen beidseits der Grenze, wenn genug Platz ist. „Grenzen“ und „Farben“ lassen sich einzeln umschalten. Die Einstellung bleibt gespeichert. Bezirke werden lokal bestimmt. Grenzen vereinfacht, Stand 2021, Abweichungen möglich. Wien wird mit Gemeindebezirk angezeigt.</p>
 <p>Geodaten © Statistik Austria und <a href="https://github.com/ginseng666/GeoJSON-TopoJSON-Austria">Flooh Perlot</a>, gerundet, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Karten © OpenStreetMap-Mitwirkende, basemap.at, NASA GIBS Blue Marble. Darstellung mit Leaflet.</p>
@@ -159,7 +159,7 @@ Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <div style="overflow:auto;max-height:34vh"><table><thead><tr><th>System / ID</th><th>Fix</th><th>C/N₀</th><th>Höhenwinkel</th><th>Azimut</th><th>MHz</th><th>Basisband</th><th>Almanach</th><th>Ephemeriden</th></tr></thead><tbody id="satRows"></tbody></table></div>
 <p>Signalstärke in dB-Hz. Grün markierte Satelliten fließen in die Positionsbestimmung ein. Die Leiste zeigt die Meereshöhe, sofern verfügbar, sonst die Höhe über dem WGS-84-Ellipsoid.</p>
 <p>„–“ bedeutet, dass der Wert fehlt. Für Satellitendaten genauen Standort erlauben und ins Freie gehen.</p></dialog>
-<div id="orientationControls"><button id="bearingBtn" aria-label="Kompass öffnen" aria-haspopup="dialog" onclick="openCompass()"><svg id="north" viewBox="0 0 32 32"><path fill="#ed6043" d="M16 1L23 18L16 15L9 18Z"/><path fill="#869eac" d="M16 31L9 18L16 15L23 18Z"/></svg><span id="angle">–</span></button>
+<div id="orientationControls"><button id="bearingBtn" aria-label="Karte nach Norden ausrichten oder Kompass öffnen" onclick="if(!northUp())openCompass()"><svg id="north" viewBox="0 0 32 32"><path fill="#ed6043" d="M16 1L23 18L16 15L9 18Z"/><path fill="#869eac" d="M16 31L9 18L16 15L23 18Z"/></svg><span id="angle">–</span></button>
 <button id="rotateMap" aria-label="Karte mit Blickrichtung drehen" aria-pressed="false">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v12l6-2 6 2 6-2V9l-6 2-6-2-6 2M9 10v9m6-8v10M5 6a9 9 0 0 1 14 0m-4 0h4V2"/></svg>
 <span id="orientationLabel">Nord</span></button>
@@ -213,12 +213,12 @@ Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <button onclick="el('roomView').close();openFlat()">Zur Wohnung</button>
 <button onclick="deleteRoom()">Raum löschen</button></dialog>
 <dialog class="extra" id="flatView"><div class="title"><h2>Wohnung</h2><button aria-label="Schließen" onclick="el('flatView').close()">×</button></div>
-<div class="pair tiles" id="flatTiles"></div><p id="flatHint"></p>
-<h3>Räume</h3><p id="flatEmpty">Noch keine Räume. Scanne den ersten Raum mit der Kamera, er wird automatisch hier gespeichert.</p>
-<div id="flatRooms"></div>
-<button onclick="scanRoom()">Raum scannen</button>
-<button id="flatPdf" onclick="flatPDF()">Wohnung als PDF</button>
-<button id="flatClear" onclick="clearFlat()">Alle Räume löschen</button></dialog>
+<div id="flatEmpty"><svg viewBox="0 0 48 48"><path d="M6 22L24 8l18 14v18H6z"/><path d="M18 40V28h12v12"/></svg><b>Noch keine Räume</b><span>Scanne einen Raum mit der Kamera, er landet automatisch hier.</span></div>
+<div id="flatData"><div id="flatHead"><div><small>Wohnfläche</small><b id="flatArea"></b></div><div><small>Räume</small><b id="flatCount"></b></div></div>
+<dl id="flatFacts"></dl><p id="flatHint" class="fine"></p>
+<h3>Räume</h3><div id="flatRooms"></div></div>
+<button id="flatScan" onclick="scanRoom()">Raum scannen</button>
+<div id="flatMore"><button id="flatPdf" class="linkButton" onclick="flatPDF()">Als PDF</button><button id="flatClear" class="linkButton" onclick="clearFlat()">Alle löschen</button></div></dialog>
 <dialog class="extra" id="baroView"><div class="title"><h2>Höhenmesser</h2><button aria-label="Schließen" onclick="el('baroView').close()">×</button></div>
 <div class="pair tiles"><div><small>Barometrische Höhe</small><b id="baroAlt">–</b></div><div><small>Stockwerk</small><b id="baroFloorNow">–</b></div>
 <div><small>Über Gelände</small><b id="baroAbove">–</b></div><div><small>Gelände (Laserscan)</small><b id="baroGroundText">–</b></div>
@@ -292,7 +292,7 @@ Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <label>Dunkler Modus<input type="checkbox" id="theme"></label>
 <p>Luftdruck am Gerät <b id="pressureText">–</b>. Für die Blickrichtung das Handy flach halten. QR-Code und Foto verwenden den angezeigten Punkt. Während einer Live-Tour ist der GPX-Import gesperrt.</p>
 </details>
-<button class="infoLink" onclick="document.querySelector('dialog').showModal()">Info, Datenschutz &amp; Dienste<span id="infoVersion"> · Version 1.55</span></button>
+<button class="infoLink" onclick="document.querySelector('dialog').showModal()">Info, Datenschutz &amp; Dienste<span id="infoVersion"> · Version 1.56</span></button>
 </dialog>
 <dialog id="place" class="extra"><div class="title"><h2>Ortsdetails</h2><button aria-label="Schließen" onclick="el('place').close()">×</button></div>
 <div id="placeFields"></div>
@@ -331,9 +331,10 @@ Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <dialog id="routeView" class="extra"><div class="title"><h2>Route</h2><button aria-label="Schließen" onclick="this.closest('dialog').close()">×</button></div>
 <p id="routeTarget"></p>
 <div id="routeModes"><button data-mode="foot" onclick="setRouteMode('foot')">Zu Fuß</button><button data-mode="bike" onclick="setRouteMode('bike')">Rad</button><button data-mode="car" onclick="setRouteMode('car')">Auto</button></div>
+<div id="routeOpts"><button data-opt="fast" onclick="setRouteOpt('fast')">Schnellste</button><button data-opt="short" onclick="setRouteOpt('short')">Kürzeste</button></div>
+<div id="routePreview"></div>
 <p id="routeSummary"></p>
 <div id="routeActions"><button id="route3d" onclick="route3d()" disabled>3D-Ansicht</button><button id="routeNav" onclick="startNavigation()" disabled>Navigation starten</button></div>
-<h3>Wegbeschreibung</h3><div id="routeSteps"></div>
 <button class="linkButton" onclick="clearRoute();this.closest('dialog').close()">Route ausblenden</button>
 <p class="fine">Routing © OSRM / FOSSGIS, Kartendaten © OpenStreetMap-Mitwirkende. Ohne Gewähr, Verkehrsregeln vor Ort gehen vor.</p></dialog>
 <dialog id="replayView"><div class="title"><h2>3D-Replay</h2><button aria-label="Schließen" onclick="el('replayView').close()">×</button></div>
@@ -393,9 +394,9 @@ function showFix(y,x,acc){
  if(acc)circle=L.circle(point,{radius:acc,color:'#008367',weight:1,fillOpacity:.12}).addTo(map);
  marker=L.marker(point,{icon:L.divIcon({className:'',html:'<div style="transform-origin:19px 45px;transform:rotate(var(--upright,0deg))"><div class="pin"></div></div>',iconSize:[38,44],iconAnchor:[19,45]})}).addTo(map);
  map.stop();
- const zoom=acc===null?Math.max(map.getZoom(),14):acc>500?12:17;
+ const zoom=nav?map.getZoom():acc===null?Math.max(map.getZoom(),14):acc>500?12:17;
  const distance=map.getCenter().distanceTo(point);
- if(acc===null || window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+ if(nav || acc===null || window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
     (zoom===map.getZoom() && distance<5)){
    map.setView(point,zoom,{animate:false});
  }else{

@@ -67,18 +67,23 @@ function openFlat(){
  loadFlat();
  el('tools').close();
  const t=flatStats();
- tiles('flatTiles',[['Wohnfläche',m2(t.area)],['Räume',String(flat.length)],
-  ['Wandfläche brutto',t.wall?m2(t.wall):'–'],['Rauminhalt',t.volume?unit(t.volume,' m³',1):'–'],
-  ['Farbe Wände + Decke',t.paint?'≈ '+unit(Math.ceil(t.paint*2)/2,' l',1):'–'],['Bodenbelag +10 %',m2(t.floor)]]);
+ set('flatArea',m2(t.area));set('flatCount',String(flat.length));
+ const facts=el('flatFacts');facts.textContent='';
+ for(const [k,v] of [['Wandfläche brutto',t.wall?m2(t.wall):'–'],['Rauminhalt',t.volume?unit(t.volume,' m³',1):'–'],
+  ['Farbe Wände + Decke',t.paint?'≈ '+unit(Math.ceil(t.paint*2)/2,' l',1):'–'],['Bodenbelag inkl. 10 %',m2(t.floor)]]){
+  const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;facts.append(dt,dd);
+ }
  set('flatHint',t.missing?t.missing+(t.missing===1?' Raum ohne':' Räume ohne')+' Raumhöhe, Wand und Farbe zählen nur gemessene Räume.':'');
  const list=el('flatRooms');list.textContent='';
  for(const r of flat){
   const s=roomStats(r),b=document.createElement('button');
-  b.className='roomRow';b.textContent=r.name+' · '+m2(s.area)+(s.h?' · '+unit(s.h,' m',2)+' hoch':'');
-  b.onclick=()=>showRoom(r);list.append(b);
+  b.className='roomRow';
+  const name=document.createElement('span'),info=document.createElement('small');
+  name.textContent=r.name;info.textContent=m2(s.area)+(s.h?' · '+unit(s.h,' m',2)+' hoch':'');
+  b.append(name,info);b.onclick=()=>showRoom(r);list.append(b);
  }
- el('flatEmpty').hidden=flat.length>0;
- el('flatPdf').disabled=el('flatClear').disabled=!flat.length;
+ el('flatEmpty').hidden=flat.length>0;el('flatData').hidden=el('flatMore').hidden=!flat.length;
+ set('flatScan',flat.length?'Weiteren Raum scannen':'Raum scannen');
  if(!el('flatView').open)el('flatView').showModal();
 }
 function clearFlat(){
