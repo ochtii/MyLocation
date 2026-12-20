@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.43 · 20.12.2026
+
+Android-VersionCode 44. Grundstücksbericht: Die Flächenwidmung zeigt die Bezeichnung samt Kurzzeichen statt eines Zahlencodes, etwa im Burgenland „Bauland - Gemischtes Baugebiet (BM)“ statt „10006“. Reine Zahlencodes erscheinen nur noch, wenn der Dienst keinen Namen liefert. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.43.apk`
+
+```
+b44dae37de078a47500d70349266ee6c6ce87d6e6383c1370639bec6314bf6dc
+```
+
 ## 1.42 · 20.12.2026
 
 Android-VersionCode 43. Ortsdetails: Außerhalb Wiens listet „Grenzen & Nachbarn“ alle angrenzenden Gemeinden mit Luftlinie zur Gemeindegrenze, jede mit ihren Katastralgemeinden samt KG-Nummer, dazu die Katastralgemeinden der eigenen Gemeinde mit Fläche. Der neue Steckbrief zeigt Einwohner, Entwicklung seit 2016, Fläche und Dichte für Bundesland, Bezirk (auch Wiener Gemeindebezirke) und Gemeinde, dazu die Katastralgemeinde am Punkt mit Fläche und Anteil an der Gemeinde. Flächen und Zuordnung aus den BEV-Verwaltungsgrenzen, Stichtag 1.10.2026. Fehlerbehebung: Die Ortsdetails ließen sich seit 1.31 nur einmal pro App-Start öffnen. Gleicher Signaturschlüssel wie 1.25.
