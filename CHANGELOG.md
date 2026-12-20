@@ -7,7 +7,7 @@ Android-VersionCode 61. Neues, klareres geoGURU-Icon und Logo (flach, gut erkenn
 SHA-256 von `geoGURU-1.60.apk`
 
 ```
-PENDING
+319084506131d2db97305b9c5ef33b3e254ed8613cc9cd7572ced2a830ce272d
 ```
 
 ## 1.59 · 20.12.2026
