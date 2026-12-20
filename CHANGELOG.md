@@ -7,7 +7,7 @@ Android-VersionCode 62. Navigation: Fußwege als große blaue Punkte mit weißem
 SHA-256 von `geoGURU-1.61.apk`
 
 ```
-PENDING
+c0e73c719688b3aa7f108b6e4b7e94c24a484f3a3354311841a133b7cc0e28b5
 ```
 
 ## 1.60 · 20.12.2026
