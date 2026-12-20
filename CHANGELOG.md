@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.44 · 20.12.2026
+
+Android-VersionCode 45. Grundstücksbericht: Die Flächenwidmung steht jetzt in allen Bundesländern als Klartext da. Oberösterreich übersetzt die Kennzahl nach der Planzeichenverordnung 2025 (etwa „Bauland – Wohngebiet“ statt 11006), Salzburg die INSPIRE-Codes (etwa „Bauland – Kerngebiete“ statt eines Datums), Vorarlberg liest die Antwort des Dienstes wieder richtig, die Steiermark zeigt Name, Kürzel und Bebauungsdichte. Bei mehreren Ebenen (Tirol) erscheinen bis zu zwei Widmungen. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.44.apk`
+
+```
+3ecbd69c4ca9cc331275ed4cc52a50f5a01f300c79c283b06a0e479a31b23aa1
+```
+
 ## 1.43 · 20.12.2026
 
 Android-VersionCode 44. Grundstücksbericht: Die Flächenwidmung zeigt die Bezeichnung samt Kurzzeichen statt eines Zahlencodes, etwa im Burgenland „Bauland - Gemischtes Baugebiet (BM)“ statt „10006“. Reine Zahlencodes erscheinen nur noch, wenn der Dienst keinen Namen liefert. Gleicher Signaturschlüssel wie 1.25.
