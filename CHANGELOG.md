@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.61 · 20.12.2026
+
+Android-VersionCode 62. Navigation: Fußwege als große blaue Punkte mit weißem Rand, Linien dicker. Graue Punktlinie verbindet die eigene Position mit dem Routenanfang (das Routing setzt den Start auf den nächsten Weg) und das Routenende mit dem Ziel. Während der Navigation verschwindet der bereits gegangene Teil, die Linie beginnt immer bei dir. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `geoGURU-1.61.apk`
+
+```
+PENDING
+```
+
 ## 1.60 · 20.12.2026
 
 Android-VersionCode 61. Neues, klareres geoGURU-Icon und Logo (flach, gut erkennbar auch klein). Gleicher Signaturschlüssel wie 1.25.

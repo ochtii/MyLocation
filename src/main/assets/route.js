@@ -50,7 +50,7 @@ async function fetchRoute(from,to,mode){
  let at=0;const steps=r.legs[0].steps.map(s=>{const o={...s,start:at,text:stepText(s,mode)};at+=s.distance;return o});
  // Scale step starts onto the line length, both are measured slightly differently.
  const k=cum[cum.length-1]/Math.max(1,at);steps.forEach(s=>s.start*=k);
- return {mode,coords,cum,times:times.length===coords.length?times:null,steps,distance:r.distance,duration:r.duration,to:[to.lat,to.lng]};
+ return {mode,from:[from[0],from[1]],coords,cum,times:times.length===coords.length?times:null,steps,distance:r.distance,duration:r.duration,to:[to.lat,to.lng]};
 }
 async function calcRoute(){
  const job=++routeJob;
@@ -68,12 +68,17 @@ async function calcRoute(){
  }catch(e){if(job===routeJob)set('routeSummary','Route nicht verfügbar: '+(e.message||'Dienst nicht erreichbar'))}
 }
 // Walking routes are dotted, cycling and driving routes a solid line with a darker edge.
+// Walking routes are big blue dots with a white rim, cycling and driving a solid line with a darker edge.
+// Grey dots join the own position and the target to the routable network (OSRM snaps to the nearest way).
 function routeLines(r,group,scale=1){
- if(r.mode==='foot')L.polyline(r.coords,{color:'#1a73e8',weight:7*scale,opacity:1,dashArray:'0.1 '+Math.round(12*scale),lineCap:'round',interactive:false}).addTo(group);
- else{
-  L.polyline(r.coords,{color:'#1557b0',weight:10*scale,opacity:.95,interactive:false}).addTo(group);
-  L.polyline(r.coords,{color:'#4b8cf5',weight:6*scale,opacity:1,interactive:false}).addTo(group);
- }
+ const dots=(w,gap,color)=>({color,weight:w*scale,opacity:1,dashArray:'0.1 '+Math.round(gap*scale),lineCap:'round',interactive:false});
+ const lines=r.mode==='foot'?[L.polyline(r.coords,dots(16,22,'#ffffff')),L.polyline(r.coords,dots(11,22,'#1a73e8'))]
+  :[L.polyline(r.coords,{color:'#1557b0',weight:11*scale,opacity:.95,interactive:false}),L.polyline(r.coords,{color:'#4b8cf5',weight:7*scale,opacity:1,interactive:false})];
+ const link=(a,b)=>[L.polyline([a,b],dots(10,15,'#ffffff')),L.polyline([a,b],dots(6,15,'#5f6368'))];
+ group.startLink=r.from?link(r.from,r.coords[0]):[];
+ group.endLink=link(r.coords[r.coords.length-1],r.to);
+ for(const l of [...group.startLink,...group.endLink,...lines])l.addTo(group);
+ group.lines=lines;
  L.circleMarker(r.to,{radius:8*scale,color:'#fff',weight:3,fillColor:'#d93025',fillOpacity:1,interactive:false}).addTo(group);
 }
 function drawRoute(r,fit){
@@ -196,7 +201,7 @@ function project(r,pos,from){
   const dx=B.x-A.x,dy=B.y-A.y,len=dx*dx+dy*dy;
   const t=len?Math.max(0,Math.min(1,((P.x-A.x)*dx+(P.y-A.y)*dy)/len)):0;
   const Q=L.point(A.x+t*dx,A.y+t*dy),ll=map.unproject(Q,17),d=map.distance(pos,ll);
-  if(d<best.d)best={d,i,along:r.cum[i]+t*(r.cum[i+1]-r.cum[i])};
+  if(d<best.d)best={d,i,ll,along:r.cum[i]+t*(r.cum[i+1]-r.cum[i])};
  }
  return best;
 }
@@ -210,6 +215,11 @@ function navUpdate(d){
  if(!nav.off){const a=r.coords[pr.i],b=r.coords[Math.min(r.coords.length-1,pr.i+1)];if(a!==b){const y=Math.sin((b[1]-a[1])*Math.PI/180)*Math.cos(b[0]*Math.PI/180),x=Math.cos(a[0]*Math.PI/180)*Math.sin(b[0]*Math.PI/180)-Math.sin(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.cos((b[1]-a[1])*Math.PI/180);navCourse=(Math.atan2(y,x)*180/Math.PI+360)%360;updateRotation()}}
  else if(Number.isFinite(d.bearing)&&(d.speed||0)>1.5){navCourse=d.bearing;updateRotation()}
  if(nav.off>=3&&!nav.rerouting&&Date.now()-nav.lastReroute>15000){reroute(pos);return}
+ // The line starts where you are: the walked part disappears, a grey link leads from you onto the route.
+ if(routeLayer2?.lines&&pr.ll){
+  const rest=[pr.ll,...r.coords.slice(pr.i+1)];routeLayer2.lines.forEach(l=>l.setLatLngs(rest));
+  routeLayer2.startLink.forEach(l=>l.setLatLngs(pr.d>4?[pos,pr.ll]:[]));
+ }
  const total=r.cum[r.cum.length-1],left=Math.max(0,total-pr.along);
  const toEnd=map.distance(pos,r.to);
  if(toEnd<25||(left<20&&pr.d<limit)){speak('Ziel erreicht');stopNavigation('Ziel erreicht');return}
