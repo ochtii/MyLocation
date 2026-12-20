@@ -7,7 +7,7 @@ Android-VersionCode 52. Kartenmenü: Neues Filter-Symbol unter dem Kompass öffn
 SHA-256 von `MyLocation-1.51.apk`
 
 ```
-PENDING
+0c8a501bb8dab15029af279e9abfaa28c6400e8e6dc4540aa9b81f0ba0857440
 ```
 
 ## 1.50 · 20.12.2026
