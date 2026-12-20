@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.47 · 20.12.2026
+
+Android-VersionCode 48. Zwangsversteigerungen: Die Detailansicht ist neu gestaltet. Oben stehen Objektart, Adresse, Termin und Entfernung, darunter ein Preisblock mit Schätzwert, geringstem Gebot (mit Anteil in Prozent) und Vadium. Die Kennzahlen (Fläche, Grundstück, Schätzwert je m²) erscheinen nur noch einmal. Termin und Objekt sind kompakte Listen, Beschreibung und Hinweise normaler Text mit „Mehr anzeigen“. Gutachten und Pläne sind Zeilen mit Dateityp und Größe, Fotos kleine Schaltflächen. Enthält die Touren-Änderungen aus 1.46. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.47.apk`
+
+```
+d17142a6d5464a8bb8ac2856ea5c1ef96e2cdb7d445a37dbda83d621995e2e67
+```
+
 ## 1.46 · 20.12.2026
 
 Android-VersionCode 47. Touren: Die Aufzeichnung läuft jetzt nativ und unabhängig von der Oberfläche. Im Modus „Automatisch aufzeichnen“ wartet ein Vordergrunddienst stromsparend (Funknetz-Ortung, Bewegungssensor), prüft bei Bewegung mit GPS, startet ab 300 m Fortbewegung eine Tour, beendet sie nach fünf Minuten Stillstand und speichert sie selbst. Der Dienst startet nach Neustart und App-Update neu und wird von Android nach dem Beenden wiederhergestellt. Die App fragt Standort „Immer zulassen“, Benachrichtigungen und das Abschalten der Akku-Optimierung ab. Im manuellen Modus läuft eine Tour nur bei offenem Tour-Bildschirm, nach „Tour beenden“ wird gespeichert oder verworfen. Neu ist das Tour-Archiv mit Anzeigen, GPX-Export, 3D-Replay und Löschen. Live-Standort zeichnet keine eigene Tour mehr auf. Gleicher Signaturschlüssel wie 1.25.
