@@ -46,6 +46,6 @@ function initMaps(map){
   map.fire('basestyle');
  }
  map.setMinZoom(1);map.setMaxZoom(19);
- select.onchange=()=>{window.Device?.saveMapStyle?.(select.value);refresh();el('tools').close()};
+ select.onchange=()=>{window.Device?.saveMapStyle?.(select.value);refresh()};
  map.on('moveend zoomend',refresh);refresh();
 }

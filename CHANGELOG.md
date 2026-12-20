@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.51 · 20.12.2026
+
+Android-VersionCode 52. Kartenmenü: Neues Filter-Symbol unter dem Kompass öffnet ein Menü mit Kartenstil, „Orte auf der Karte“ (Trinkbrunnen, WC, Defi, Bankomat, Sitzbank, Parkgarage), Grenzen & Farben und allen Kartenebenen; eine Zahl am Symbol zeigt aktive Filter. Das Info-Symbol darunter zeigt eine Legende nur für das, was gerade sichtbar ist. Suche: PLZ allein findet die Gemeinde bzw. den Wiener Bezirk; Straßen findet man mit Ort oder PLZ davor oder dahinter, auch abgekürzt und ohne Umlaute („7536 berg“, „güttenbach bergstraße“, „1120 schwenkg“), schon beim Tippen. Route: × im 3D geht zurück zum Routenplaner, eine Leiste auf der Karte öffnet die Route wieder oder blendet sie aus. 3D: Straßenkarte mit Namen (basemap.at) oder Satellit mit Beschriftung, umschaltbar, mit scharfem Detailbild rund um die Position. Das 3D-Replay schließt den Tour-Bildschirm nicht mehr. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.51.apk`
+
+```
+PENDING
+```
+
 ## 1.50 · 20.12.2026
 
 Android-VersionCode 51. 3D-Replay und 3D-Route: Das Gelände trägt jetzt das Luftbild von basemap.at (außerhalb Österreichs die OpenStreetMap-Karte), mit Hangschattierung und feinerem Geländenetz statt der einfarbigen Fläche. Das Luftbild wird nach dem Gelände nachgeladen und bleibt auch in Schrägsicht scharf. Gleicher Signaturschlüssel wie 1.25.

@@ -20,11 +20,10 @@ function openReplay(){
  const c=el('replayGl');
  const gl=c.getContext('webgl',{antialias:true});
  if(!gl){notice('3D-Ansicht wird von diesem Gerät nicht unterstützt.');return}
- if(el('tour').open)el('tour').close();
- if(el('tools').open)el('tools').close();
  el('replayView').showModal();
  stopReplay();
- replay={source,gl,state:'loading',pos:0,playing:false,speed:1,mode:'chase',yaw:0,pitch:.5,zoom:1,heading:null,last:0};
+ let style='map';try{style=localStorage.getItem('replayStyle')||'map'}catch(e){}
+ replay={source,gl,style,state:'loading',pos:0,playing:false,speed:1,mode:'chase',yaw:0,pitch:.65,zoom:1,heading:null,last:0};
  set('replayInfo','Gelände wird geladen …');
  buildReplay(replay).catch(e=>{if(replay)set('replayInfo','Gelände nicht verfügbar · '+(e.message||'Fehler'))});
 }
@@ -76,8 +75,8 @@ async function buildReplay(r){
  for(let j=0,q=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;idx.set([a,c,b,b,c,d],q);q+=6}
  const gl=r.gl,shader=(type,src)=>{const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);return sh};
  const prog=gl.createProgram();
- gl.attachShader(prog,shader(gl.VERTEX_SHADER,'attribute vec3 p;attribute vec3 c;attribute vec2 uv;attribute float s;uniform mat4 m;uniform vec3 eye;uniform float fog;varying vec3 v;varying vec2 t;varying float l;varying float f;void main(){gl_Position=m*vec4(p,1.);f=clamp(distance(p,eye)/fog,0.,1.);f*=f;v=c;t=uv;l=s;}'));
- gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 v;varying vec2 t;varying float l;varying float f;uniform sampler2D img;uniform float tex;void main(){vec3 a=texture2D(img,t).rgb*(.45+.65*l);gl_FragColor=vec4(mix(mix(v,a,tex),vec3(.78,.86,.92),f),1.);}'));
+ gl.attachShader(prog,shader(gl.VERTEX_SHADER,'attribute vec3 p;attribute vec3 c;attribute vec2 uv;attribute float s;uniform mat4 m;uniform vec3 eye;uniform float fog;uniform vec4 dr;varying vec3 v;varying vec2 t;varying vec2 d;varying float l;varying float f;void main(){gl_Position=m*vec4(p,1.);f=clamp(distance(p,eye)/fog,0.,1.);f*=f;v=c;t=uv;l=s;d=(p.xz-dr.xy)/dr.zw;}'));
+ gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 v;varying vec2 t;varying vec2 d;varying float l;varying float f;uniform sampler2D img;uniform sampler2D near;uniform float tex;uniform float dOn;void main(){vec3 a=texture2D(img,t).rgb;float e=smoothstep(0.,.06,min(min(d.x,1.-d.x),min(d.y,1.-d.y)))*dOn;if(e>0.)a=mix(a,texture2D(near,d).rgb,e);a*=.55+.55*l;gl_FragColor=vec4(mix(mix(v,a,tex),vec3(.78,.86,.92),f),1.);}'));
  gl.linkProgram(prog);gl.useProgram(prog);
  const buffer=(data,name,size)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);const l=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,size,gl.FLOAT,false,0,0)};
  buffer(pos,'p',3);buffer(col,'c',3);buffer(shade,'s',1);
@@ -88,50 +87,101 @@ async function buildReplay(r){
  gl.enable(gl.DEPTH_TEST);
  const track=rows.map(row=>{const h=sample(...row.p);return {...row,xyz:toXYZ(row.p[0],row.p[1],h+4/ex),ground:h}});
  Object.assign(r,{groundY:(x,zz)=>(sample(lat0-zz/ky,lon0+x/kx)-lo)*ex,prog,count:idx.length,track,half,lo,hi,ex,state:'ready',t0:rows[0].t,t1:rows[rows.length-1].t,
-  uM:gl.getUniformLocation(prog,'m'),uEye:gl.getUniformLocation(prog,'eye'),uFog:gl.getUniformLocation(prog,'fog'),uTex:gl.getUniformLocation(prog,'tex'),texOn:0});
- replayImagery(r,box,geo,uvBuf).catch(()=>{});
+  uM:gl.getUniformLocation(prog,'m'),uEye:gl.getUniformLocation(prog,'eye'),uFog:gl.getUniformLocation(prog,'fog'),uTex:gl.getUniformLocation(prog,'tex'),uDr:gl.getUniformLocation(prog,'dr'),uDOn:gl.getUniformLocation(prog,'dOn'),texOn:0,dOn:0,box,geo,uvBuf,lat0,lon0,kx,ky});
+ gl.uniform1i(gl.getUniformLocation(prog,'img'),0);gl.uniform1i(gl.getUniformLocation(prog,'near'),1);
+ replayImagery(r).catch(()=>{});
  // Default pace: the whole tour in about a minute.
  r.speed=Math.max(1,(r.t1-r.t0)/60000);
- set('replayInfo',(r.source.timed?'':'GPX ohne Zeiten · gleichmäßig 50 km/h · ')+'Ziehen dreht die Ansicht');
  replayButtons();r.playing=true;r.last=performance.now();
  r.frame=requestAnimationFrame(t=>replayFrame(r,t));
 }
-// Drapes an aerial photo (basemap.at, Austria) or, where there is none, the OpenStreetMap map over
-// the terrain. Tiles are mosaicked into one power-of-two texture so mipmaps keep the oblique view sharp.
-async function replayImagery(r,box,geo,uvBuf){
- const gl=r.gl,maxTex=Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE)||2048);
- const tile=(lat,lon,z)=>{const p=map.project([lat,lon],z);return [p.x/256,p.y/256]};
- let z=18;
- for(;z>5;z--){const [a,b]=tile(box.n,box.w,z),[c,d]=tile(box.s,box.e,z),nx=Math.floor(c)-Math.floor(a)+1,ny=Math.floor(d)-Math.floor(b)+1;
-  if(nx*ny<=100&&Math.max(nx,ny)*256<=maxTex*1.5)break}
- const [fx0,fy0]=tile(box.n,box.w,z),[fx1,fy1]=tile(box.s,box.e,z);
+// Map or aerial photo draped over the terrain: one coarse texture for the whole area (vertex UVs) and a
+// sharp detail texture around the current position (z17), reloaded as the replay moves on.
+// Karte: basemap.at with street names (OpenStreetMap outside Austria). Satellit: basemap.at orthophoto
+// with street and place names on top.
+const replayTiles=new Map();
+function replayTileURLs(style,z,x,y,austria){
+ const b='https://maps.wien.gv.at/basemap/';
+ if(!austria)return [['https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png']];
+ if(style==='sat')return [[b+'bmaporthofoto30cm/normal/google3857/'+z+'/'+y+'/'+x+'.jpeg','https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png'],[b+'bmapoverlay/normal/google3857/'+z+'/'+y+'/'+x+'.png']];
+ return [[b+'geolandbasemap/normal/google3857/'+z+'/'+y+'/'+x+'.png','https://tile.openstreetmap.org/'+z+'/'+x+'/'+y+'.png']];
+}
+async function replayTile(url){
+ if(replayTiles.has(url))return replayTiles.get(url);
+ const task=(async()=>{const img=new Image();img.src='data:image/'+(url.endsWith('png')?'png':'jpeg')+';base64,'+await download(url);await img.decode();return img})();
+ replayTiles.set(url,task);task.catch(()=>replayTiles.delete(url));
+ if(replayTiles.size>400)replayTiles.delete(replayTiles.keys().next().value);
+ return task;
+}
+// Mosaics the tiles of a box at zoom z into a power-of-two canvas.
+async function replayMosaic(r,box,z,size){
+ const tile=(lat,lon)=>{const p=map.project([lat,lon],z);return [p.x/256,p.y/256]};
+ const [fx0,fy0]=tile(box.n,box.w),[fx1,fy1]=tile(box.s,box.e);
  const x0=Math.floor(fx0),y0=Math.floor(fy0),nx=Math.floor(fx1)-x0+1,ny=Math.floor(fy1)-y0+1;
- let size=256;while(size<Math.max(nx,ny)*256&&size<maxTex)size*=2;
  const cv=document.createElement('canvas');cv.width=cv.height=size;const ctx=cv.getContext('2d');
- ctx.fillStyle='#c9d3c4';ctx.fillRect(0,0,size,size);
- const sx=size/(nx*256),sy=size/(ny*256);
- const load=async url=>{const img=new Image();img.src='data:image/'+(url.endsWith('png')?'png':'jpeg')+';base64,'+await download(url,true);await img.decode();return img};
- const austria=box.s<49.1&&box.n>46.3&&box.w<17.2&&box.e>9.5;
- let photos=0,maps=0;
- set('replayInfo','Luftbild wird geladen …');
+ ctx.fillStyle='#dfe5dc';ctx.fillRect(0,0,size,size);
+ const sx=size/(nx*256),sy=size/(ny*256),austria=box.s<49.1&&box.n>46.3&&box.w<17.2&&box.e>9.5,style=r.style;
+ let ok=0;
  await Promise.all([...Array(nx*ny).keys()].map(async k=>{
-  const tx=x0+k%nx,ty=y0+Math.floor(k/nx);let img=null;
-  if(austria)try{img=await load('https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/'+z+'/'+ty+'/'+tx+'.jpeg');photos++}catch(e){}
-  if(!img)try{img=await load('https://tile.openstreetmap.org/'+Math.min(z,19)+'/'+tx+'/'+ty+'.png');maps++}catch(e){}
-  if(img&&replay===r)ctx.drawImage(img,(tx-x0)*256*sx,(ty-y0)*256*sy,256*sx+.5,256*sy+.5);
+  const tx=x0+k%nx,ty=y0+Math.floor(k/nx);
+  for(const choices of replayTileURLs(style,z,tx,ty,austria)){
+   for(const url of choices){
+    try{const img=await replayTile(url);ctx.drawImage(img,(tx-x0)*256*sx,(ty-y0)*256*sy,256*sx+.5,256*sy+.5);ok++;break}catch(e){}
+   }
+  }
  }));
- if(replay!==r)return;
- if(!photos&&!maps){set('replayInfo','Luftbild nicht verfügbar · Ziehen dreht die Ansicht');return}
- const uv=new Float32Array(geo.length);
- for(let k=0;k<geo.length;k+=2){const [u,v]=tile(geo[k],geo[k+1],z);uv[k]=(u-x0)/nx;uv[k+1]=(v-y0)/ny}
- gl.bindBuffer(gl.ARRAY_BUFFER,uvBuf);gl.bufferData(gl.ARRAY_BUFFER,uv,gl.STATIC_DRAW);
- const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+ const n2=Math.atan(Math.sinh(Math.PI*(1-2*y0/2**z)))*180/Math.PI,s2=Math.atan(Math.sinh(Math.PI*(1-2*(y0+ny)/2**z)))*180/Math.PI;
+ return {cv,ok,x0,y0,nx,ny,z,n:n2,s:s2,w:x0/2**z*360-180,e:(x0+nx)/2**z*360-180};
+}
+function replayTexture(gl,unit,old,cv){
+ const t=old||gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,cv);gl.generateMipmap(gl.TEXTURE_2D);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  const ext=gl.getExtension('EXT_texture_filter_anisotropic');if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
- r.texOn=1;r.credit=photos?(maps?'Luftbild © basemap.at, Karte © OpenStreetMap':'Luftbild © basemap.at'):'Karte © OpenStreetMap';
- set('replayInfo',(r.source.timed?'':'GPX ohne Zeiten · gleichmäßig 50 km/h · ')+'Ziehen dreht die Ansicht · '+r.credit);
+ gl.activeTexture(gl.TEXTURE0);return t;
+}
+async function replayImagery(r){
+ const gl=r.gl,box=r.box,geo=r.geo,job=r.imageryJob=(r.imageryJob||0)+1;
+ const maxTex=Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE)||2048);
+ const tile=(lat,lon,z)=>{const p=map.project([lat,lon],z);return [p.x/256,p.y/256]};
+ let z=17;
+ for(;z>5;z--){const [a,b]=tile(box.n,box.w,z),[c,d]=tile(box.s,box.e,z),nx=Math.floor(c)-Math.floor(a)+1,ny=Math.floor(d)-Math.floor(b)+1;
+  if(nx*ny<=64&&Math.max(nx,ny)*256<=maxTex)break}
+ set('replayInfo',(r.style==='sat'?'Satellitenbild':'Karte')+' wird geladen …');
+ const m=await replayMosaic(r,box,z,maxTex>=4096?4096:2048);
+ if(replay!==r||job!==r.imageryJob)return;
+ if(!m.ok){r.texOn=0;set('replayInfo','Kartenbild nicht verfügbar · Ziehen dreht die Ansicht');return}
+ const uv=new Float32Array(geo.length);
+ for(let k=0;k<geo.length;k+=2){const [u,v]=tile(geo[k],geo[k+1],z);uv[k]=(u-m.x0)/m.nx;uv[k+1]=(v-m.y0)/m.ny}
+ gl.bindBuffer(gl.ARRAY_BUFFER,r.uvBuf);gl.bufferData(gl.ARRAY_BUFFER,uv,gl.STATIC_DRAW);
+ r.coarseTex=replayTexture(gl,0,r.coarseTex,m.cv);r.texOn=1;
+ r.detail=null;r.dOn=0;
+ replayInfoText(r);
+}
+// Sharp texture around a point: 8×8 tiles at z17 (about 1.5 km in Austria), only while it is near the view.
+async function replayDetail(r,center){
+ if(r.detailBusy||!r.texOn)return;
+ r.detailBusy=true;const job=r.imageryJob;
+ try{
+  const lat=r.lat0-center[2]/r.ky,lon=r.lon0+center[0]/r.kx,z=17,size=2048;
+  const p=map.project([lat,lon],z),half=size/2;
+  const nw=map.unproject([p.x-half,p.y-half],z),se=map.unproject([p.x+half,p.y+half],z);
+  const m=await replayMosaic(r,{n:nw.lat,s:se.lat,w:nw.lng,e:se.lng},z,size);
+  if(replay!==r||job!==r.imageryJob||!m.ok)return;
+  r.detailTex=replayTexture(r.gl,1,r.detailTex,m.cv);
+  const xw=(m.w-r.lon0)*r.kx,xe=(m.e-r.lon0)*r.kx,zn=-(m.n-r.lat0)*r.ky,zs=-(m.s-r.lat0)*r.ky;
+  r.detail={xw,zn,dx:xe-xw,dz:zs-zn,cx:(xw+xe)/2,cz:(zn+zs)/2,size:Math.min(xe-xw,zs-zn)};r.dOn=1;
+ }finally{r.detailBusy=false}
+}
+function replayInfoText(r){
+ const credit=r.style==='sat'?'Luftbild & Namen © basemap.at':'Karte © basemap.at / OpenStreetMap';
+ set('replayInfo',(r.source.timed?'':'GPX ohne Zeiten · gleichmäßig 50 km/h · ')+'Ziehen dreht, zwei Finger zoomen · '+credit);
+}
+function replayStyle(){
+ const r=replay;if(!r||r.state!=='ready')return;
+ r.style=r.style==='sat'?'map':'sat';try{localStorage.setItem('replayStyle',r.style)}catch(e){}
+ replayButtons();replayImagery(r).catch(()=>{});
 }
 function replayAt(r,time){
  const tr=r.track;let a=0,b=tr.length-1;
@@ -178,7 +228,10 @@ function replayFrame(r,now){
  const near=Math.max(5,r.half*.002),far=r.half*8;
  const mvp=M.mul(M.persp(.9,cw/ch,near,far),M.look(eye,at));
  gl.viewport(0,0,c.width,c.height);gl.clearColor(.78,.86,.92,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- gl.uniformMatrix4fv(r.uM,false,mvp);gl.uniform1f(r.uTex,r.texOn);gl.uniform3fv(r.uEye,eye);gl.uniform1f(r.uFog,r.half*(r.mode==='chase'?2.5:5));
+ gl.uniformMatrix4fv(r.uM,false,mvp);gl.uniform1f(r.uTex,r.texOn);
+ const dt2=r.detail;gl.uniform1f(r.uDOn,dt2?r.dOn:0);if(dt2)gl.uniform4f(r.uDr,dt2.xw,dt2.zn,dt2.dx,dt2.dz);else gl.uniform4f(r.uDr,0,0,1,1);
+ if(r.texOn&&r.mode==='chase'&&(!dt2||Math.hypot(cur.xyz[0]-dt2.cx,cur.xyz[2]-dt2.cz)>dt2.size*.22))replayDetail(r,cur.xyz);
+ gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,r.detailTex||null);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,r.coarseTex||null);gl.uniform3fv(r.uEye,eye);gl.uniform1f(r.uFog,r.half*(r.mode==='chase'?2.5:5));
  gl.drawElements(gl.TRIANGLES,r.count,gl.UNSIGNED_SHORT,0);
  // Overlay: track behind (orange) and ahead (white), marker and figures.
  const ctx=o.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);
@@ -208,6 +261,7 @@ function replayButtons(){
  set('replayPlay',replay.playing?'Pause':'Abspielen');
  set('replaySpeed','Tempo ×'+unit(replay.speed,'',replay.speed<10?1:0));
  set('replayMode',replay.mode==='chase'?'Übersicht':'Verfolgen');
+ set('replayStyleBtn',replay.style==='sat'?'Karte':'Satellit');
 }
 function replayToggle(){
  const r=replay;if(!r||r.state!=='ready')return;
@@ -220,7 +274,7 @@ function replayFaster(){
  const k=steps.findIndex(s=>Math.abs(r.speed-base*s)<base*s*.01);
  r.speed=base*steps[(k+1)%steps.length];replayButtons();
 }
-function replaySwitch(){const r=replay;if(!r)return;r.mode=r.mode==='chase'?'orbit':'chase';r.yaw=r.mode==='chase'?0:r.heading||0;r.pitch=r.mode==='chase'?.5:.6;r.zoom=1;replayButtons()}
+function replaySwitch(){const r=replay;if(!r)return;r.mode=r.mode==='chase'?'orbit':'chase';r.yaw=r.mode==='chase'?0:r.heading||0;r.pitch=r.mode==='chase'?.65:.6;r.zoom=1;replayButtons()}
 function replaySeek(v){const r=replay;if(!r||r.state!=='ready')return;r.pos=v/1000*(r.t1-r.t0);r.heading=null}
 function setupReplay(){
  const c=el('replayHud'),pointers=new Map();let pinch=null;

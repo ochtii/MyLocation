@@ -37,6 +37,7 @@ function editDistance(a,b){
  return prev[b.length];
 }
 function localMatches(q){
+ if(/^\s*\d{4}\s*$/.test(q))return plzPlaces(q.trim());
  const key=foldQuery(q);if(key.length<2)return [];
  const out=[];
  for(const p of buildPlaceIndex()){
@@ -85,11 +86,17 @@ function renderHits(box,groups,pending){
  if(pending){const p=document.createElement('p');p.className='searchPending';p.textContent='Suche in Ortschaften und Adressen …';box.append(p)}
  else if(!seen.length)box.textContent='Kein Treffer. Ort, Ortsteil oder Straße mit Ort versuchen, z. B. „Hauptstraße 5 Güttenbach“.';
 }
+let suggestTimer;
 function suggestPlaces(){
  const q=el('queryAT').value.trim();
- searchJob++;
+ const job=++searchJob;clearTimeout(suggestTimer);
  if(q.length<2){el('matches').textContent='';return}
- renderHits(el('matches'),[localMatches(q)],false);
+ const local=localMatches(q),split=splitPlaceQuery(q);
+ // "7536 berg", "Güttenbach Bergstr": streets of that place while typing, after a short pause.
+ if(split&&fold(split.street.replace(/\s*\d+[a-z]?$/i,'')).length>=3){
+  renderHits(el('matches'),[local],true);
+  suggestTimer=setTimeout(()=>streetSearch(split).catch(()=>[]).then(r=>{if(job===searchJob)renderHits(el('matches'),[r,local],false)}),650);
+ }else renderHits(el('matches'),[local],false);
 }
 // OSM: populated places whose name starts with the query, inside Austria.
 async function osmPlaces(q){
@@ -162,20 +169,100 @@ async function bevAddresses(q){
  out.push(...plain);
  return out.filter(f=>[3,4,5,11,12].includes(Number(f.properties.objectType))).map(f=>bevHit(f,kgNames)).filter(Boolean);
 }
+
+// ---- PLZ and "Ort Straße" search ----
+// The query is split into a place part (PLZ or Gemeinde name, at the start or the end) and a
+// street part. Streets are then looked up in OpenStreetMap inside that Gemeinde (or Wiener Bezirk),
+// matching the street part at the start of any word, umlaut and ß tolerant.
+const viennaDistrict=plz=>{const m=/^1(\d\d)0$/.exec(plz);if(!m||+m[1]<1||+m[1]>23)return null;return areas.find(a=>a[0].startsWith('Wien '+(+m[1])+'.'))||null};
+function plzPlaces(plz){
+ const out=[],w=viennaDistrict(plz);
+ if(w){const [name,[a,b,c,d]]=w;out.push({name:plz+' '+name.replace(/^Wien \d+\. /,'Wien, '),kind:'PLZ',detail:'Wiener Gemeindebezirk',lat:(b+d)/2,lon:(a+c)/2,zoom:14,ctx:{label:plz+' '+name,boxes:[[b,a,d,c]],test:(y,x)=>district(y,x)===name}})}
+ for(const id of plzTowns[plz]||[]){
+  const p=buildPlaceIndex().find(q=>q.id===id);if(!p)continue;
+  const m=municipalities.find(q=>q[0]===id);
+  out.push({...p,name:plz+' '+p.name,kind:'PLZ',ctx:{label:plz+' '+p.name,boxes:[[m[4]/1e5,m[3]/1e5,m[6]/1e5,m[5]/1e5]],test:(y,x)=>town(y,x)[0]===id}});
+ }
+ return out;
+}
+function townContext(p){
+ if(p.kind==='Bezirk'){const a=areas.find(q=>q[0]===p.name);if(!a)return null;const [w,s2,e,n]=a[1];return {label:p.name,boxes:[[s2,w,n,e]],test:(y,x)=>district(y,x)===p.name}}
+ const m=municipalities.find(q=>q[0]===p.id);if(!m)return null;
+ return {label:p.name,boxes:[[m[4]/1e5,m[3]/1e5,m[6]/1e5,m[5]/1e5]],test:(y,x)=>town(y,x)[0]===p.id};
+}
+// Splits "7536 berg", "Güttenbach Bergstraße 5", "bergstraße güttenbach" into place + street.
+function splitPlaceQuery(q){
+ const words=q.trim().split(/[\s,]+/).filter(Boolean);
+ if(words.length<2)return null;
+ const tries=[];
+ for(let k=Math.min(4,words.length-1);k>=1;k--){tries.push([words.slice(0,k),words.slice(k)]);tries.push([words.slice(-k),words.slice(0,-k)])}
+ for(const [place,rest] of tries){
+  const text=place.join(' '),street=rest.join(' ');
+  if(/^\d{4}$/.test(text)){const ctx=plzPlaces(text);if(ctx.length)return {places:ctx,street}}
+  if(/^\d/.test(text)||/^\d+[a-z]?$/i.test(street))continue;
+  const key=foldName(text);if(key.length<3)continue;
+  const hits=buildPlaceIndex().filter(p=>p.key===key||(key.length>=5&&p.key.startsWith(key)));
+  if(hits.length&&hits.length<=4)return {places:hits.map(p=>({...p,ctx:townContext(p)})).filter(p=>p.ctx),street};
+ }
+ return null;
+}
+function streetPattern(t){
+ const f=fold(t).replace(/\s+/g,' ').trim();
+ let re='';
+ for(let i=0;i<f.length;i++){
+  const c=f[i];
+  if(f.startsWith('ss',i)){re+='(ss|ß)';i++;continue}
+  if(f.startsWith('str ',i)||(f.startsWith('str',i)&&i+3===f.length)){re+='str';i+=2;continue}
+  re+={a:'(a|ä|ae)',o:'(o|ö|oe)',u:'(u|ü|ue)',' ':'[ -]'}[c]||c.replace(/[\\^$.|?*+()[\]{}"]/g,'\\$&');
+ }
+ return '(^|[ -])'+re;
+}
+async function streetSearch(split){
+ const m=split.street.match(/^(.*?)[\s,]+(\d+[a-z]?(\/\d+)?)$/i);
+ const name=(m?m[1]:split.street).trim(),number=m?m[2]:null;
+ if(fold(name).length<2)return [];
+ const re=streetPattern(name),out=[];
+ for(const place of split.places.slice(0,3)){
+  const boxes=place.ctx.boxes.map(([s2,w,n,e])=>'('+s2.toFixed(5)+','+w.toFixed(5)+','+n.toFixed(5)+','+e.toFixed(5)+')');
+  const q='[out:json][timeout:25];('+boxes.map(b=>'way["highway"]["name"~"'+re+'",i]'+b+';').join('')+');out tags center 120;'+
+   (number?'('+boxes.map(b=>'nwr["addr:housenumber"="'+number.replace(/"/g,'')+'"]["addr:street"~"'+re+'",i]'+b+';').join('')+');out tags center 10;':'');
+  const data=await jsonAt(osmURL+encodeURIComponent(q));
+  const streets=new Map();
+  for(const e of data.elements||[]){
+   const c=e.center||e;if(!Number.isFinite(c.lat)||!place.ctx.test(c.lat,c.lon))continue;
+   if(e.tags?.['addr:housenumber']){out.push({name:e.tags['addr:street']+' '+e.tags['addr:housenumber'],kind:'Adresse',detail:place.ctx.label,lat:c.lat,lon:c.lon,zoom:19,rank:-1});continue}
+   const n=e.tags?.name;if(!n)continue;
+   const st=streets.get(n)||{n,pts:[]};st.pts.push([c.lat,c.lon]);streets.set(n,st);
+  }
+  const key=fold(name);
+  for(const {n,pts} of streets.values()){
+   // Middle way of the street as target, so long streets do not point at one end.
+   pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const [lat,lon]=pts[Math.floor(pts.length/2)];
+   const f=fold(n),rank=f.startsWith(key)?0:1;
+   out.push({name:n+(number?' (Nr. '+number+' nicht in OSM)':''),kind:'Straße',detail:place.ctx.label,lat,lon,zoom:17,rank});
+  }
+ }
+ const hasAddress=out.some(r=>r.kind==='Adresse');
+ return out.filter(r=>!(hasAddress&&r.kind==='Straße'&&number)).map(r=>r.kind==='Straße'&&!number?{...r,name:r.name.replace(/ \(Nr.*$/,'')}:r)
+  .sort((a,b)=>a.rank-b.rank||a.name.length-b.name.length).slice(0,25);
+}
 async function addressSearch(e){
  e.preventDefault();
  const q=el('queryAT').value.trim(),box=el('matches');
  if(q.length<2)return;
  const job=++searchJob,local=localMatches(q);
  const hasNumber=/\d/.test(q);
- const groups=hasNumber?[[],local,[],[]]:[local,[],[],[]];
+ const split=splitPlaceQuery(q);
+ const groups=hasNumber?[[],local,[],[],[]]:[local,[],[],[],[]];
+ if(split)groups.unshift([]);
  renderHits(box,groups,true);
  el('searchAT').disabled=true;
  const safe=p=>p.catch(()=>[]);
  const tasks=[
-  safe(bevAddresses(q)).then(r=>{const parcels=r.filter(x=>x.parcel);groups[0]=parcels.concat(hasNumber?r.filter(x=>!x.parcel):groups[0]);if(!hasNumber)groups[3]=r.filter(x=>!x.parcel)}),
-  safe(geocode(q)).then(r=>{groups[2]=r}),
-  ...(hasNumber?[]:[safe(osmPlaces(q)).then(r=>{groups[1]=r})])
+  safe(bevAddresses(q)).then(r=>{const o=split?1:0,parcels=r.filter(x=>x.parcel);groups[o]=parcels.concat(hasNumber?r.filter(x=>!x.parcel):groups[o]);if(!hasNumber)groups[o+3]=r.filter(x=>!x.parcel)}),
+  safe(geocode(q)).then(r=>{groups[split?3:2]=r}),
+  ...(split?[safe(streetSearch(split)).then(r=>{groups[0]=r})]:[]),
+  ...(hasNumber||split?[]:[safe(osmPlaces(q)).then(r=>{groups[1]=r})])
  ].map(t=>t.then(()=>{if(job===searchJob)renderHits(box,groups,true)}));
  await Promise.all(tasks);
  if(job===searchJob){renderHits(box,groups,false);sharedSearchDone(groups)}

@@ -58,7 +58,7 @@ async function calcRoute(){
   if(!from){set('routeSummary','Kein Standort. Bitte GPS einschalten und erneut versuchen.');return}
   const r=await fetchRoute(from,routeTarget.ll,routeMode);
   if(job!==routeJob)return;
-  routeData=r;drawRoute(r,true);
+  routeData=r;drawRoute(r,true);routeChip();
   set('routeSummary',routeModes[routeMode][1]+' · '+unit(r.distance/1000,' km',r.distance<10000?2:1)+' · '+routeTime(r.duration)+' · Ankunft ca. '+clockShort(Date.now()+r.duration*1000));
   const box=el('routeSteps');
   for(const s of r.steps){
@@ -78,7 +78,13 @@ function drawRoute(r,fit){
  L.circleMarker(r.to,{radius:8,color:'#fff',weight:3,fillColor:'#7c3aed',fillOpacity:1}).bindTooltip(routeTarget?.name||'Ziel').addTo(routeLayer2);
  if(fit)map.fitBounds(L.latLngBounds(r.coords),{padding:[40,40],maxZoom:17});
 }
-function clearRoute(){if(routeLayer2)routeLayer2.remove();routeLayer2=null;routeData=null}
+function clearRoute(){if(routeLayer2)routeLayer2.remove();routeLayer2=null;routeData=null;routeChip()}
+// Small bar on the map while a route is shown: tap reopens the planner, × removes the route.
+function routeChip(){
+ const show=!!routeData&&!nav;el('routeChip').hidden=!show;
+ if(show)set('routeChipText',routeModes[routeData.mode][1]+' · '+unit(routeData.distance/1000,' km',routeData.distance<10000?1:0)+' · '+routeTime(routeData.duration)+' → '+(routeTarget?.name||'Ziel'));
+}
+function reopenRoute(){if(!routeData)return;el('routeView').showModal();markRouteMode()}
 const routeTime=s=>s<3600?Math.max(1,Math.round(s/60))+' min':Math.floor(s/3600)+' h '+String(Math.round(s%3600/60)).padStart(2,'0')+' min';
 const distText=m=>m<1000?(m<100?Math.round(m/5)*5:Math.round(m/10)*10)+' m':unit(m/1000,' km',1);
 function arrow(m){
@@ -113,7 +119,7 @@ function route3d(){
  if(!routeData)return;
  const r=routeData,t0=Date.now();
  replayRoute=r.coords.map((p,i)=>({p,t:t0+(r.times?r.times[i]:r.cum[i]/(r.distance/Math.max(1,r.duration)))*1000,elev:null,speed:null}));
- el('routeView').close();openReplay();
+ openReplay();
 }
 
 // ---- Navigation ----
@@ -121,7 +127,7 @@ function startNavigation(){
  if(!routeData)return;
  el('routeView').close();
  nav={route:routeData,index:0,off:0,said:new Set(),rerouting:false,lastReroute:0,target:routeTarget};
- el('navBar').hidden=false;document.body.classList.add('navigating');
+ el('navBar').hidden=false;document.body.classList.add('navigating');el('routeChip').hidden=true;
  try{Device.keepAwake(true)}catch(e){}
  set('navText','Warte auf GPS …');set('navDist','');set('navArrow','●');set('navRest','');
  if(!live)startLive();
@@ -130,7 +136,7 @@ function startNavigation(){
 }
 function stopNavigation(message){
  if(!nav)return;
- nav=null;el('navBar').hidden=true;document.body.classList.remove('navigating');
+ nav=null;el('navBar').hidden=true;document.body.classList.remove('navigating');routeChip();
  try{Device.keepAwake(false)}catch(e){}
  if(message)notice(message);
 }

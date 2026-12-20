@@ -107,10 +107,10 @@ function radiusChanged(final){
  if(final){if(window.Native&&Native.saveNumber)Native.saveNumber('poiRadius',r);if(poiKey)findPoi(poiKey)}
 }
 function clearPoi(){poiJob++;poiKey=null;poiAll=[];poiLayer?.remove();el('nearRows').textContent='';el('clearPoi').hidden=true;el('showAllPoi').hidden=true;markPoiKey()}
-function markPoiKey(){for(const b of el('poiKeys').querySelectorAll('.poiList'))b.setAttribute('aria-pressed',String(b.dataset.key===poiKey))}
+function markPoiKey(){for(const b of document.querySelectorAll('.poiList'))b.setAttribute('aria-pressed',String(b.dataset.key===poiKey));if(window.mapMenuBadge)mapMenuBadge()}
 function showAllPoi(){
  if(!poiAll.length)return;
- for(const id of ['near','tools'])el(id).close();
+ for(const id of ['near','tools','mapMenu'])el(id).close();
  map.fire('dragstart');
  const bounds=L.latLngBounds(poiAll.concat([map.getCenter()]));
  map.fitBounds(bounds,{padding:[36,36],maxZoom:18,animate:false});

@@ -215,7 +215,7 @@ function initAtlas(){
   check.type='checkbox';check.id='layer_'+key;
   check.onchange=()=>{
    if(check.checked)activeAtlas.add(key);else activeAtlas.delete(key);
-   set('atlasLabel','Kartenebenen'+(activeAtlas.size?' · '+activeAtlas.size:''));
+   set('atlasLabel','Karte & Ebenen'+(activeAtlas.size?' · '+activeAtlas.size:''));mapMenuBadge();
    scheduleLayers();
   };
   const threshold=document.createElement('small');threshold.textContent='Z'+z;
