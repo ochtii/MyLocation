@@ -7,7 +7,7 @@ Android-VersionCode 60. Luftbildvergleich: Landsat entfernt (30 m pro Pixel, unb
 SHA-256 von `geoGURU-1.59.apk`
 
 ```
-PENDING
+4c65e9ead01ee7c6e1bf9c90bb39f9ca59ddf911e015b8c1b1e3c6f0988bf670
 ```
 
 ## 1.58 · 20.12.2026
