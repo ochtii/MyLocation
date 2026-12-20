@@ -28,7 +28,7 @@ MyLocation zeigt dir auf Android, in welchem politischen Bezirk Österreichs du 
 
 ## Kartenebenen
 
-Die neuen Ebenen unter **Werkzeuge → Kartenebenen** sind beim Start aus. Die Zahl neben der Ebene gibt den Mindestzoom an. Du kannst mehrere Ebenen kombinieren und über **Zur Karte** beide Menüs schließen.
+Die Ebenen im **Kartenmenü** (Filter-Symbol unter dem Kompass, auch Werkzeuge → Karte & Ebenen) sind beim Start aus. Die Zahl neben der Ebene gibt den Mindestzoom an. Mehrere Ebenen lassen sich kombinieren, das Info-Symbol zeigt die Legende.
 
 | Ebene | Ab Zoom | Hinweise |
 | --- | --- | --- |
