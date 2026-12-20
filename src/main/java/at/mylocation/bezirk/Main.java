@@ -17,7 +17,7 @@ public class Main extends Activity implements LocationListener {
  getWindow().setStatusBarColor(Build.VERSION.SDK_INT>=31?getColor(android.R.color.system_accent1_800):0xff103c35);
  lm=(LocationManager)getSystemService(LOCATION_SERVICE);
  w=new WebView(this);setContentView(w);
- WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.40 (at.mylocation.bezirk)");
+ WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.41 (at.mylocation.bezirk)");
  w.setWebChromeClient(new WebChromeClient());
  // Keep the page alive while a tour runs in the background.
  w.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT,false);

@@ -62,9 +62,16 @@ function resultButton(box,r){
  b.onclick=()=>openHit(r);
  box.append(b);
 }
+// A running GPS query would replace the chosen place with the own position when it finishes.
+function cancelLocate(){
+ if(live||!el('loc').disabled)return;
+ try{Device.tracking(false)}catch(e){}
+ searching(false);
+}
 function openHit(r){
  for(const id of ['lookup','tools'])el(id).close();
- if(!live&&!el('loc').disabled){showFix(r.lat,r.lon,null);map.setView([r.lat,r.lon],r.zoom||17,{animate:false});if(r.parcel)parcelReportOpen();return}
+ cancelLocate();
+ if(!live){showFix(r.lat,r.lon,null);map.setView([r.lat,r.lon],r.zoom||17,{animate:false});if(r.parcel)parcelReportOpen();return}
  else{map.fire('dragstart');map.setView([r.lat,r.lon],r.zoom||17);L.popup().setLatLng([r.lat,r.lon]).setContent(document.createTextNode(r.name)).openOn(map)}
 }
 function renderHits(box,groups,pending){

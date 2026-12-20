@@ -5,7 +5,8 @@ const edictBase='https://edikte.justiz.gv.at/edikte/ex/exedi3.nsf/';
 const euro=v=>Number.isFinite(v)?unit(v,' €',0):'–';
 // Set the map point (as the search does); false during a live tour.
 function placeAt(lat,lon,zoom=18){
- if(!live&&!el('loc').disabled){showFix(lat,lon,null);map.setView([lat,lon],zoom,{animate:false});return true}
+ cancelLocate();
+ if(!live){showFix(lat,lon,null);map.setView([lat,lon],zoom,{animate:false});return true}
  map.setView([lat,lon],zoom);notice('Während der Live-Tour bleibt der Punkt beim GPS.');
  return false;
 }

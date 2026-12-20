@@ -91,7 +91,8 @@ function atlasOpen(id){el(id).showModal();el(id).scrollTop=0}
 function jumpAtlas(lat,lon,title){
  for(const id of ['lookup','near','tools'])el(id).close();
  map.setView([lat,lon],18);
- if(!live&&!el('loc').disabled)showFix(lat,lon,null);
+ cancelLocate();
+ if(!live)showFix(lat,lon,null);
  else {if(live)map.fire('dragstart');L.popup().setLatLng([lat,lon]).setContent(document.createTextNode(title)).openOn(map)}
 }
 function choice(box,name,cb){
