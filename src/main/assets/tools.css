@@ -372,3 +372,28 @@ body.navigating #fixStatus{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;
 body.navigating #metrics>span:last-child,body.navigating #metrics span:has(#speed),body.navigating #stopLive{display:none}
 body.navigating #navBar{top:34px}
 body.navigating .leaflet-top{top:140px}
+#offlineTool svg{stroke-linejoin:round}
+#offlineNew{width:100%;margin:6px 0 10px}
+.offlineRow{display:flex;flex-direction:column;gap:6px;border-top:1px solid #809f962f;padding:10px 0}
+.offlineRow strong{display:block;font-size:15px}
+.offlineRow small{display:block;margin-top:2px}
+.offlineActions{display:flex;gap:6px}
+.offlineActions button{flex:1;min-height:38px}
+.offlineDelete{color:#b3261e}
+.offlineTrack{height:8px;border-radius:4px;background:#809f9640;overflow:hidden}
+#offlineBarFill{height:100%;width:0;background:var(--t008267);transition:width .3s}
+#offlineProgress{padding:6px 0 10px}
+#offlineProgress button{width:100%}
+#offlineBar{position:fixed;left:0;right:0;bottom:0;z-index:1300;background:var(--t103c35);color:white;padding:12px 12px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;font-size:14px;border-radius:18px 18px 0 0}
+#offlineBar p{margin:0;white-space:pre-line}
+.offlineOpts{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.offlineOpts label{display:flex;align-items:center;gap:6px}
+.offlineOpts select{font-size:14px;padding:4px}
+.offlineButtons{display:flex;gap:8px}
+.offlineButtons button{flex:1;min-height:44px}
+#offlineGo{background:#f5a623;color:#162248;font-weight:600}
+#offlineGo:disabled{opacity:.45}
+body.offlinePicking main,body.offlinePicking #liveBar{display:none!important}
+.offlineHandle{background:#f5a623;border:3px solid white;border-radius:50%;box-shadow:0 1px 4px #0006}
+.offlineMark{pointer-events:none;display:flex;align-items:flex-end;justify-content:flex-end;padding:4px 6px;box-sizing:border-box;font:600 10px/1 system-ui,sans-serif;color:#16224866;text-shadow:0 0 2px #fff}
+.night .offlineMark{color:#ffffff59;text-shadow:0 0 2px #000}

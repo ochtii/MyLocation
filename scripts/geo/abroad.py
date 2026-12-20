@@ -1,5 +1,5 @@
-"""Build the foreign-country data for abroad.js: one file per country in data/abroad/<CC>.json.gz
-(downloaded by the app on first use and cached) and the small country outlines in
+"""Build the foreign-country data for abroad.js: one file per country in src/main/assets/abroad/<CC>.json.gz
+(bundled, read via Native.abroad) and the small country outlines in
 src/main/assets/countries.js (bundled, used to pick which country files to load).
 
 Sources (run in a scratch directory, files are downloaded when missing):
@@ -99,7 +99,7 @@ lau = fetch('lau.geojson', GISCO + 'lau/geojson/LAU_RG_01M_2024_4326.geojson')['
 nuts = {l: fetch(f'nuts{l}.geojson', GISCO + f'nuts/geojson/NUTS_RG_01M_2024_4326_LEVL_{l}.geojson')['features'] for l in (1, 2, 3)}
 nuts0 = fetch('nuts0.geojson', GISCO + 'nuts/geojson/NUTS_RG_10M_2024_4326_LEVL_0.geojson')['features']
 
-dest = root / 'data/abroad'; dest.mkdir(parents=True, exist_ok=True)
+dest = root / 'src/main/assets/abroad'; dest.mkdir(parents=True, exist_ok=True)
 for cc, (cname, up, low) in COUNTRIES.items():
  towns = [f for f in lau if f['properties']['CNTR_CODE'] == cc]
  geoms = [shape(f['geometry']) for f in towns]

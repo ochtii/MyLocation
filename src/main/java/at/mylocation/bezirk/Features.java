@@ -51,9 +51,11 @@ public class Features implements SensorEventListener{
     for(String prefix:new String[]{"kataster.bev.gv.at/tiles/","kataster.bev.gv.at/at.gv.bev.kataster/api/all/?","voibos.rechenraum.com/voibos/voibos?","data.wien.gv.at/daten/geo?","overpass.openstreetmap.fr/api/interpreter?","s3.amazonaws.com/elevation-tiles-prod/terrarium/","api.open-meteo.com/v1/","maps.wien.gv.at/basemap/","maps.wien.gv.at/wmts/","tile.openstreetmap.org/","gibs.earthdata.nasa.gov/wmts/","inspire.lfrz.gv.at/000801/wms?","edikte.justiz.gv.at/edikte/ex/exedi3.nsf/","sdi.noe.gv.at/at.gv.noe.geoserver/OGD/wms?","ags.doris.at/arcgis/services/","gis.stmk.gv.at/arcgis/services/","gis.ktn.gv.at/arcgis/services/","service.salzburg.gv.at/arcgis/services/","services3.arcgis.com/hG7UfxX49PQ8XkXh/arcgis/rest/services/FLW_Flaechenwidmung/","vogis.cnv.at/mapserver/mapserv?","gisenterprise.bgld.gv.at/arcgis/services/","routing.openstreetmap.de/routed-"})
      if(url.startsWith("https://"+prefix))ok=true;
     if(!ok||url.length()>2048||url.contains(".."))throw new IOException();
+    File saved=a.offline==null?null:a.offline.tileFile(url);
+    if(saved!=null){send("atlasResult("+id+",'"+Base64.encodeToString(read(new FileInputStream(saved),4000000),Base64.NO_WRAP)+"')");return;}
     c=(HttpURLConnection)new URL(url).openConnection();
     c.setInstanceFollowRedirects(false);c.setConnectTimeout(6000);c.setReadTimeout(18000);
-    c.setRequestProperty("User-Agent","geoGURU/1.63 (github.com/ochtii/MyLocation)");
+    c.setRequestProperty("User-Agent","geoGURU/1.64 (github.com/ochtii/MyLocation)");
     if(c.getResponseCode()!=200)throw new IOException();
     byte[] data=read(c.getInputStream(),4000000);
     if(data.length>2 && data[0]==31 && data[1]==(byte)139)data=read(new GZIPInputStream(new ByteArrayInputStream(data)),6000000);
@@ -62,36 +64,15 @@ public class Features implements SensorEventListener{
    finally{if(c!=null)c.disconnect();}
   }});
  }
- // Municipality data of a foreign country (abroad.js): cached in filesDir/abroad, refreshed after
- // 180 days, sent to JS as Base64 of the gzip file.
+ // Municipality data of a foreign country (abroad.js), bundled as assets/abroad/<CC>.json.gz,
+ // sent to JS as Base64 of the gzip file.
  @JavascriptInterface public void abroad(final int id,final String cc){
   pool.execute(new Runnable(){public void run(){
-   HttpURLConnection c=null;
    try{
     if(!cc.matches("[A-Z]{2}"))throw new IOException();
-    File dir=new File(a.getFilesDir(),"abroad");dir.mkdirs();
-    File file=new File(dir,cc+"-2024.json.gz");
-    byte[] data=null;
-    if(!file.exists()||System.currentTimeMillis()-file.lastModified()>180L*86400000L){
-     try{
-      c=(HttpURLConnection)new URL("https://raw.githubusercontent.com/ochtii/MyLocation/main/data/abroad/"+cc+".json.gz").openConnection();
-      c.setConnectTimeout(8000);c.setReadTimeout(30000);
-      c.setRequestProperty("User-Agent","geoGURU/1.63 (github.com/ochtii/MyLocation)");
-      if(c.getResponseCode()!=200)throw new IOException();
-      data=read(c.getInputStream(),12000000);
-      if(data.length<20||data[0]!=31||data[1]!=(byte)139)throw new IOException();
-      File tmp=new File(dir,cc+".tmp");
-      FileOutputStream out=new FileOutputStream(tmp);out.write(data);out.close();
-      if(!tmp.renameTo(file))throw new IOException();
-     }catch(IOException e){data=null;}
-    }
-    if(data==null){
-     if(!file.exists())throw new IOException();
-     data=read(new FileInputStream(file),12000000);
-    }
+    byte[] data=read(a.getAssets().open("abroad/"+cc+".json.gz"),12000000);
     send("abroadResult("+id+",'"+Base64.encodeToString(data,Base64.NO_WRAP)+"')");
    }catch(Exception e){send("abroadResult("+id+",null)");}
-   finally{if(c!=null)c.disconnect();}
   }});
  }
  @JavascriptInterface public String localService(String name){
@@ -246,7 +227,7 @@ public class Features implements SensorEventListener{
     String url=weather?"https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&timeformat=unixtime":
      "https://kataster.bev.gv.at/tiles/kataster/16/"+x+"/"+y+".pbf";
     c=(HttpURLConnection)new URL(url).openConnection();
-    c.setRequestProperty("User-Agent","geoGURU/1.63 (at.mylocation.bezirk)");
+    c.setRequestProperty("User-Agent","geoGURU/1.64 (at.mylocation.bezirk)");
     c.setConnectTimeout(8500);c.setReadTimeout(10000);c.setInstanceFollowRedirects(false);
     byte[] data=read(c.getInputStream(),3000000);
     if(data.length>2 && data[0]==31 && data[1]==(byte)139)data=read(new GZIPInputStream(new ByteArrayInputStream(data)),5000000);
@@ -261,7 +242,7 @@ public class Features implements SensorEventListener{
    try{
     String url="https://voibos.rechenraum.com/voibos/voibos?name=hoehenservice&Koordinate="+lon+","+lat+"&CRS=4326";
     c=(HttpURLConnection)new URL(url).openConnection();
-    c.setRequestProperty("User-Agent","geoGURU/1.63 (at.mylocation.bezirk)");
+    c.setRequestProperty("User-Agent","geoGURU/1.64 (at.mylocation.bezirk)");
     c.setConnectTimeout(8000);c.setReadTimeout(10000);c.setInstanceFollowRedirects(false);
     JSONObject data=new JSONObject(new String(read(c.getInputStream(),65536),"UTF-8"));
     if(!"erfolgreich".equals(data.optString("abfragestatus"))||data.isNull("hoeheDTM"))throw new IOException();
@@ -278,7 +259,7 @@ public class Features implements SensorEventListener{
    try{
     String url="https://api.open-meteo.com/v1/elevation?latitude="+lat1+","+lat2+"&longitude="+lon1+","+lon2;
     c=(HttpURLConnection)new URL(url).openConnection();
-    c.setRequestProperty("User-Agent","geoGURU/1.63 (at.mylocation.bezirk)");
+    c.setRequestProperty("User-Agent","geoGURU/1.64 (at.mylocation.bezirk)");
     c.setConnectTimeout(8000);c.setReadTimeout(10000);c.setInstanceFollowRedirects(false);
     JSONArray values=new JSONObject(new String(read(c.getInputStream(),65536),"UTF-8")).getJSONArray("elevation");
     if(values.length()!=2||values.isNull(0)||values.isNull(1))throw new IOException();

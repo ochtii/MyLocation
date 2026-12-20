@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.64 · 20.12.2026
+
+Android-VersionCode 65. Neu: Offline-Karten (Werkzeuge → Karte). Bereich auf der Karte wählen und basemap.at-Kacheln bis Zoom 14 bis 17, optional mit Luftbild, samt den Orten für „In der Nähe“ speichern. Gespeicherte Bereiche grün in der Auswahl, Download-Datum als Wasserzeichen auf der Karte, Liste mit Größe und Speicherbelegung, Löschen. „In der Nähe“ nutzt ohne Netz die gespeicherten Orte. Die Auslandsdaten (12 Länder) sind jetzt fest in der App und funktionieren offline. Gleicher Signaturschlüssel wie 1.25.
+
 ## 1.63 · 20.12.2026
 
 Android-VersionCode 64. Navigation: schmale Live-Leiste ganz oben mit GPS-Status, Höhe und Genauigkeit (Tempo steht in der Tempoblase). Gleicher Signaturschlüssel wie 1.25.

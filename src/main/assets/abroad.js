@@ -1,6 +1,6 @@
 // Municipality, district and region outside Austria (12 countries), separate from the Austrian
-// data and functions. Country outlines are bundled (countries.js); the municipality file of a
-// country is downloaded on first use (Native.abroad, cached on the device) from data/abroad/<CC>.json.gz,
+// data and functions. Country outlines (countries.js) and the municipality file of each country
+// (assets/abroad/<CC>.json.gz, read via Native.abroad) are bundled,
 // built by scripts/geo/abroad.py from Eurostat GISCO LAU/NUTS 2024 and, for CZ/SK/HU/CH districts, OSM.
 const abroadData={},abroadWaits=new Map(),abroadFailed={};let abroadSeq=0,abroadHere=null,abroadShapes=null,abroadWanted=null;
 const abroadNf=v=>v.toLocaleString('de-AT',{maximumFractionDigits:v<10?2:0});

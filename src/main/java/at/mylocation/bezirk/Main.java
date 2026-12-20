@@ -12,23 +12,29 @@ public class Main extends Activity implements LocationListener {
  WebView w; LocationManager lm; Handler h=new Handler(Looper.getMainLooper());
  Location best; boolean active; long started;
  void js(String s){if(!isDestroyed())w.evaluateJavascript(s,null);}
+ volatile OfflineMaps offline;
  protected void onCreate(Bundle b){
  super.onCreate(b);
  getWindow().setStatusBarColor(Build.VERSION.SDK_INT>=31?getColor(android.R.color.system_accent1_800):0xff103c35);
  lm=(LocationManager)getSystemService(LOCATION_SERVICE);
  w=new WebView(this);setContentView(w);
- WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" geoGURU/1.63 (at.mylocation.bezirk)");
+ WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" geoGURU/1.64 (at.mylocation.bezirk)");
  w.setWebChromeClient(new WebChromeClient());
  // Keep the page alive while a tour runs in the background.
  w.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT,false);
  w.setWebViewClient(new WebViewClient(){
  public void onPageFinished(WebView v,String url){pageReady=true;deliverShare();}
+ // Saved offline map tiles are served from the device, online or not.
+ public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
+  return offline==null?null:offline.tile(r.getUrl().toString());
+ }
  public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
  if("https".equals(r.getUrl().getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,r.getUrl()));}catch(Exception e){}
  return true;}});
  features=new Features(this);w.addJavascriptInterface(features,"Native");
  w.addJavascriptInterface(new Bridge(),"Device");
  w.addJavascriptInterface(survey,"Survey");
+ offline=new OfflineMaps(this);w.addJavascriptInterface(offline,"Offline");
  w.loadUrl("file:///android_asset/index.html");
  receive(getIntent());
  recorder=TourRecorder.get(this);
@@ -162,7 +168,7 @@ public class Main extends Activity implements LocationListener {
   try{
    c=(java.net.HttpURLConnection)new java.net.URL(String.format(Locale.US,"https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=de&lat=%.6f&lon=%.6f",lat,lon)).openConnection();
    c.setConnectTimeout(6000);c.setReadTimeout(10000);
-   c.setRequestProperty("User-Agent","geoGURU/1.63 (github.com/ochtii/MyLocation)");
+   c.setRequestProperty("User-Agent","geoGURU/1.64 (github.com/ochtii/MyLocation)");
    if(c.getResponseCode()==200){
     JSONObject ad=new JSONObject(new String(Features.read(c.getInputStream(),200000),"UTF-8")).getJSONObject("address");
     String road=ad.optString("road",ad.optString("pedestrian",ad.optString("path",""))),num=ad.optString("house_number","");

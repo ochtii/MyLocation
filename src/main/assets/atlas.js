@@ -125,12 +125,13 @@ async function findPoi(key,onMap=false){
  if(onMap)notice(amenities[key]+' werden gesucht …');
  try{
   const query='[out:json][timeout:20];nwr'+selector+'(around:'+radius+','+center.lat.toFixed(4)+','+center.lng.toFixed(4)+');out center 800;';
-  const data=await jsonAt(osmURL+encodeURIComponent(query));
+  let data;
+  try{data=await jsonAt(osmURL+encodeURIComponent(query));if(data.remark)throw Error()}
+  catch(e){data=window.offlinePoi?.(key,center,radius);if(!data)throw e}
   if(token!==poiJob)return;
-  if(data.remark)throw Error();
   const all=data.elements.map(p=>{const ll=L.latLng(p.center||p);return [center.distanceTo(ll),ll,p.tags||{}]}).sort((a,b)=>a[0]-b[0]);
   const rows=all.slice(0,40);
-  box.textContent=amenities[key]+' · '+radiusLabel(radius)+' um Kartenmitte · '+(all.length?(all.length>=800?'mindestens ':'')+all.length+' Treffer'+(all.length>rows.length?', Liste zeigt die nächsten '+rows.length:''):'keine Einträge');
+  box.textContent=(data.offline?'Offline gespeichert am '+data.offline+' · ':'')+amenities[key]+' · '+radiusLabel(radius)+' um Kartenmitte · '+(all.length?(all.length>=800?'mindestens ':'')+all.length+' Treffer'+(all.length>rows.length?', Liste zeigt die nächsten '+rows.length:''):'keine Einträge');
   poiLayer=L.layerGroup().addTo(map);
   L.circle(center,{radius,color:'#007965',weight:2,dashArray:'6 6',fill:false,interactive:false}).addTo(poiLayer);el('clearPoi').hidden=!all.length;
   poiAll=all.map(r=>r[1]);
