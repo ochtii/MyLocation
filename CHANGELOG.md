@@ -7,7 +7,7 @@ Android-VersionCode 53. Kartenmenü aufgeräumt: Orte als kompakte Chips statt g
 SHA-256 von `MyLocation-1.52.apk`
 
 ```
-PENDING
+2bb62335030dfa1fc3bccc4814df87d0e8570c0beae410b3db243c839c54b308
 ```
 
 ## 1.51 · 20.12.2026
