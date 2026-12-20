@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.42 · 20.12.2026
+
+Android-VersionCode 43. Ortsdetails: Außerhalb Wiens listet „Grenzen & Nachbarn“ alle angrenzenden Gemeinden mit Luftlinie zur Gemeindegrenze, jede mit ihren Katastralgemeinden samt KG-Nummer, dazu die Katastralgemeinden der eigenen Gemeinde mit Fläche. Der neue Steckbrief zeigt Einwohner, Entwicklung seit 2016, Fläche und Dichte für Bundesland, Bezirk (auch Wiener Gemeindebezirke) und Gemeinde, dazu die Katastralgemeinde am Punkt mit Fläche und Anteil an der Gemeinde. Flächen und Zuordnung aus den BEV-Verwaltungsgrenzen, Stichtag 1.10.2026. Fehlerbehebung: Die Ortsdetails ließen sich seit 1.31 nur einmal pro App-Start öffnen. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.42.apk`
+
+```
+62cf38a7bd80e979d5922a1667eec2c099458fe0eb7d864fbf482da22bba6082
+```
+
 ## 1.41 · 20.12.2026
 
 Android-VersionCode 42. Fehlerbehebung: Wird ein Ort aus der Suche, aus „In der Nähe“ oder bei einer Versteigerung gewählt, während noch eine Standortabfrage läuft, bricht die App die Abfrage ab und setzt den gewählten Punkt. Ortsdetails und Grundstücksbericht öffnen dann für diesen Ort. Gleicher Signaturschlüssel wie 1.25.
