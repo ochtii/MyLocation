@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.48 · 20.12.2026
+
+Android-VersionCode 49. Touren: Automatischer Start ab 150 m Fortbewegung oder 50 Schritten am Stück (Schrittsensor, Berechtigung „Körperliche Aktivität“). Automatischer Stopp erst nach 15 Minuten im Umkreis von 150 m ohne Gehen; das Tourende wird auf die Ankunft gesetzt. Neuer Schalter „Auto-Stopp sperren“, Einstellung „Pause ab Stillstand“ (1–15 min) und Pause-Knopf in beiden Modi. Neue Timeline mit Höhe, Tempo, Pausen und Highlights (Top-Speed, max. Beschleunigung, max. Bremsung, max. Querkraft links/rechts aus GPS-Tempo und Kursänderung), antippbar mit Punkt auf der Karte; Pausen und Highlights auch als Marker auf der Karte. Kacheln für Gesamtzeit, Zeit in Bewegung, Pausen und maximale G-Kraft. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.48.apk`
+
+```
+985a0a19bf3ffc1f8d8470cb0e71984cd013bbbc6a600c2a7c0c10969b5105fa
+```
+
 ## 1.47 · 20.12.2026
 
 Android-VersionCode 48. Zwangsversteigerungen: Die Detailansicht ist neu gestaltet. Oben stehen Objektart, Adresse, Termin und Entfernung, darunter ein Preisblock mit Schätzwert, geringstem Gebot (mit Anteil in Prozent) und Vadium. Die Kennzahlen (Fläche, Grundstück, Schätzwert je m²) erscheinen nur noch einmal. Termin und Objekt sind kompakte Listen, Beschreibung und Hinweise normaler Text mit „Mehr anzeigen“. Gutachten und Pläne sind Zeilen mit Dateityp und Größe, Fotos kleine Schaltflächen. Enthält die Touren-Änderungen aus 1.46. Gleicher Signaturschlüssel wie 1.25.
