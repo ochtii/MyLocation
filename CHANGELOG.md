@@ -7,7 +7,7 @@ Android-VersionCode 56. Navigation neu gestaltet nach bewährtem Muster: oben gr
 SHA-256 von `MyLocation-1.55.apk`
 
 ```
-PENDING
+8ad34f7f13320135072cee67cadb9469da6e4012aa8d0e2283a57ca2760c9a5c
 ```
 
 ## 1.54 · 20.12.2026
