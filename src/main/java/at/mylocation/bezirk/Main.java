@@ -17,7 +17,7 @@ public class Main extends Activity implements LocationListener {
  getWindow().setStatusBarColor(Build.VERSION.SDK_INT>=31?getColor(android.R.color.system_accent1_800):0xff103c35);
  lm=(LocationManager)getSystemService(LOCATION_SERVICE);
  w=new WebView(this);setContentView(w);
- WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.47 (at.mylocation.bezirk)");
+ WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.48 (at.mylocation.bezirk)");
  w.setWebChromeClient(new WebChromeClient());
  // Keep the page alive while a tour runs in the background.
  w.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT,false);
@@ -113,6 +113,9 @@ public class Main extends Activity implements LocationListener {
  @JavascriptInterface public void tourStart(){h.post(new Runnable(){public void run(){
   if(checkSelfPermission(permission.ACCESS_FINE_LOCATION)!=0){requestPermissions(new String[]{permission.ACCESS_FINE_LOCATION,permission.ACCESS_COARSE_LOCATION},93);return;}
   recorder.startManual();}});}
+ @JavascriptInterface public void tourPause(){h.post(new Runnable(){public void run(){recorder.pause();}});}
+ @JavascriptInterface public void tourResume(){h.post(new Runnable(){public void run(){recorder.resume(true);}});}
+ @JavascriptInterface public void tourOption(final String key,final String value){h.post(new Runnable(){public void run(){recorder.option(key,value);}});}
  @JavascriptInterface public void tourStop(){h.post(new Runnable(){public void run(){recorder.stopManual();}});}
  @JavascriptInterface public void tourSave(){h.post(new Runnable(){public void run(){recorder.savePending();}});}
  @JavascriptInterface public void tourDiscard(){h.post(new Runnable(){public void run(){recorder.discardPending();}});}
@@ -227,10 +230,11 @@ public class Main extends Activity implements LocationListener {
   if(step<=93&&checkSelfPermission(permission.ACCESS_FINE_LOCATION)!=0){requestPermissions(new String[]{permission.ACCESS_FINE_LOCATION,permission.ACCESS_COARSE_LOCATION},93);return;}
   if(step<=94&&Build.VERSION.SDK_INT>=29&&checkSelfPermission("android.permission.ACCESS_BACKGROUND_LOCATION")!=0){requestPermissions(new String[]{"android.permission.ACCESS_BACKGROUND_LOCATION"},94);return;}
   if(step<=95&&Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0){requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},95);return;}
+  if(step<=96&&Build.VERSION.SDK_INT>=29&&checkSelfPermission("android.permission.ACTIVITY_RECOGNITION")!=0){requestPermissions(new String[]{"android.permission.ACTIVITY_RECOGNITION"},96);return;}
   PowerManager pm=(PowerManager)getSystemService(POWER_SERVICE);
-  if(step<=96&&pm!=null&&!pm.isIgnoringBatteryOptimizations(getPackageName()))
+  if(step<=97&&pm!=null&&!pm.isIgnoringBatteryOptimizations(getPackageName()))
    try{startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,android.net.Uri.parse("package:"+getPackageName())));}catch(RuntimeException e){}
-  TrackService.refresh(this);if(recorder.service)recorder.serviceUp();
+  TrackService.refresh(this);if(recorder.service){recorder.steps(true);recorder.serviceUp();}
   js("window.tourChanged&&tourChanged()");
  }
  protected void onResume(){super.onResume();features.resume();}
@@ -266,9 +270,9 @@ public class Main extends Activity implements LocationListener {
  public void onRequestPermissionsResult(int code,String[] p,int[] g){
  if(code==91){survey.resume();return;}
  if(code==92)return;
- if(code==93||code==94||code==95){
+ if(code>=93&&code<=96){
   boolean ok=g.length>0&&g[0]==0;
-  if(!ok&&code!=95){js("tourNotice("+JSONObject.quote(code==93?"Ohne Standortzugriff keine Touren.":"Für automatische Touren im Hintergrund „Immer zulassen“ wählen.")+")");js("window.tourChanged&&tourChanged()");return;}
+  if(!ok&&code<95){js("tourNotice("+JSONObject.quote(code==93?"Ohne Standortzugriff keine Touren.":"Für automatische Touren im Hintergrund „Immer zulassen“ wählen.")+")");js("window.tourChanged&&tourChanged()");return;}
   tourSetup(code+1);return;
  }
  if(code==84){features.photoPermission(g.length>0&&g[0]==0);return;}

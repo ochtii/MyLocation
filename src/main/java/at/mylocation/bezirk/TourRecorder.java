@@ -16,8 +16,9 @@ import org.json.*;
 // Points go to a file as they arrive: "t,lat,lon,elev,acc,speed", "-" starts a new segment.
 public final class TourRecorder implements LocationListener {
  static final int OFF=0,IDLE=1,CHECK=2,ACTIVE=3;
- static final long STILL_END=5*60_000L,CHECK_LIMIT=4*60_000L,LOST_END=15*60_000L;
- static final double START_DISTANCE=300,STILL_RADIUS=60;
+ static final long STILL_END=15*60_000L,CHECK_LIMIT=4*60_000L,STEP_GAP=4000;
+ static final double START_DISTANCE=150,STILL_RADIUS=150;
+ static final int STEP_BOUT=50;
  private static TourRecorder one;
  static synchronized TourRecorder get(Context c){if(one==null)one=new TourRecorder(c.getApplicationContext());return one;}
 
@@ -25,7 +26,8 @@ public final class TourRecorder implements LocationListener {
  final File dir,current,pending;
  int state=OFF; boolean service, screen, gpsOn, idleOn, armed;
  // Current tour.
- boolean recording, manual; long start; double km, seconds, peak; int count;
+ boolean recording, manual, paused, stepsOn; long start, pausedAt; double km, seconds, peak; int count;
+ long boutStart, lastStep; int bout;
  Location last, origin, stillAnchor; long stillSince, lastFixAt, checkSince; boolean breakNext=true;
  final ArrayList<String> lines=new ArrayList<>(); final ArrayList<String> buffer=new ArrayList<>();
  Writer out;
@@ -44,35 +46,48 @@ public final class TourRecorder implements LocationListener {
  void restore(){
   if(!current.exists()||!prefs.getBoolean("recording",false))return;
   recording=true;manual=prefs.getBoolean("manual",false);start=prefs.getLong("start",0);
-  try(BufferedReader r=new BufferedReader(new FileReader(current))){
-   String s;Location prev=null;
-   while((s=r.readLine())!=null){
-    lines.add(s);
-    if(s.equals("-")){prev=null;continue;}
-    String[] f=s.split(",",-1);if(f.length<6)continue;
+  paused=prefs.getBoolean("paused",false);pausedAt=prefs.getLong("pausedAt",0);
+  try(BufferedReader r=new BufferedReader(new FileReader(current))){String s;while((s=r.readLine())!=null)lines.add(s);}catch(Exception e){}
+  recompute();
+  breakNext=true;stillSince=System.currentTimeMillis();stillAnchor=last;
+ }
+ // Distance, moving time, top speed and the last point from the lines.
+ void recompute(){
+  km=seconds=peak=0;count=0;last=null;Location prev=null;
+  for(String s:lines){
+   if(s.equals("-")||s.startsWith("P,")){prev=null;continue;}
+   String[] f=s.split(",",-1);if(f.length<6)continue;
+   try{
     Location l=new Location("file");l.setTime(Long.parseLong(f[0]));l.setLatitude(Double.parseDouble(f[1]));l.setLongitude(Double.parseDouble(f[2]));
-    if(!f[5].isEmpty()){double v=Double.parseDouble(f[5]);peak=Math.max(peak,v*3.6);}
+    if(!f[5].isEmpty())peak=Math.max(peak,Double.parseDouble(f[5])*3.6);
     if(prev!=null){km+=prev.distanceTo(l)/1000;seconds+=(l.getTime()-prev.getTime())/1000.0;}
     prev=l;last=l;count++;
-   }
-  }catch(Exception e){}
-  breakNext=true;stillSince=System.currentTimeMillis();stillAnchor=last;
+   }catch(NumberFormatException ignored){}
+  }
+ }
+ boolean autoStopOff(){return prefs.getBoolean("noAutoStop",false);}
+ void option(String key,String value){
+  if("noAutoStop".equals(key))prefs.edit().putBoolean(key,"true".equals(value)).apply();
+  else if("pauseMin".equals(key))try{prefs.edit().putInt(key,Math.max(1,Math.min(60,Integer.parseInt(value)))).apply();}catch(NumberFormatException ignored){}
+  if(!autoStopOff())stillSince=Math.max(stillSince,System.currentTimeMillis()-1);
+  notifyState();
  }
 
  // ---- Mode and lifecycle ----
  void serviceUp(){
   service=true;
+  if(auto())steps(true);
   if(recording){if(auto()||screen)active();}
   else if(auto()&&(state==OFF||(state==IDLE&&!idleOn)))idle();
   notifyState();
  }
- void serviceDown(){service=false;if(auto()||!screen){stopAll();state=OFF;}}
+ void serviceDown(){service=false;steps(false);if(auto()||!screen){stopAll();state=OFF;}}
  void setAuto(boolean on){
   prefs.edit().putBoolean("auto",on).apply();
   if(on){TrackService.refresh(app);}
   else{
    if(recording&&!manual)end(true);
-   stopAll();state=OFF;TrackService.refresh(app);
+   steps(false);stopAll();state=OFF;TrackService.refresh(app);
    if(recording&&screen)active();
   }
  }
@@ -80,7 +95,7 @@ public final class TourRecorder implements LocationListener {
  void screen(boolean visible){
   screen=visible;
   if(auto())return;
-  if(visible&&recording)active();
+  if(visible&&recording&&!paused)active();
   else if(!visible&&recording){stopAll();state=OFF;breakNext=true;}
  }
  void startManual(){
@@ -89,7 +104,52 @@ public final class TourRecorder implements LocationListener {
   if(auto()||screen)active();
   notifyState();
  }
- void stopManual(){if(recording)end(auto());}
+ void stopManual(){if(recording){if(paused)resume(false);end(auto());}}
+ // Pause by hand: GPS off until "Fortsetzen"; the pause is written as "P,from,to".
+ void pause(){
+  if(!recording||paused)return;
+  paused=true;pausedAt=System.currentTimeMillis();
+  prefs.edit().putBoolean("paused",true).putLong("pausedAt",pausedAt).apply();
+  stopAll();state=OFF;notifyState();
+ }
+ void resume(boolean restart){
+  if(!paused)return;
+  long now=System.currentTimeMillis();
+  write("P,"+pausedAt+","+now);
+  paused=false;breakNext=true;stillSince=now;stillAnchor=null;
+  prefs.edit().putBoolean("paused",false).apply();
+  if(restart&&(auto()||screen))active();
+  notifyState();
+ }
+ // Step detector: 50 steps in a row count as walking, which starts a tour and keeps one alive.
+ final SensorEventListener stepper=new SensorEventListener(){
+  public void onSensorChanged(SensorEvent e){
+   long at=System.currentTimeMillis()-(SystemClock.elapsedRealtimeNanos()-e.timestamp)/1_000_000L;
+   step(at);
+  }
+  public void onAccuracyChanged(Sensor s,int a){}
+ };
+ boolean stepAllowed(){return Build.VERSION.SDK_INT<29||app.checkSelfPermission("android.permission.ACTIVITY_RECOGNITION")==0;}
+ void steps(boolean on){
+  SensorManager sm=(SensorManager)app.getSystemService(Context.SENSOR_SERVICE);
+  if(sm==null)return;
+  if(on&&!stepsOn&&stepAllowed()){
+   Sensor s=sm.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR,true);
+   if(s==null)s=sm.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR);
+   if(s!=null)stepsOn=sm.registerListener(stepper,s,SensorManager.SENSOR_DELAY_NORMAL,5_000_000);
+  }else if(!on&&stepsOn){sm.unregisterListener(stepper);stepsOn=false;}
+ }
+ void step(long at){
+  if(at-lastStep>STEP_GAP){bout=0;boutStart=at;}
+  lastStep=at;bout++;
+  if(bout%STEP_BOUT!=0)return;
+  if(!recording&&auto()&&(state==IDLE||state==CHECK)){
+   begin(false);start=boutStart;prefs.edit().putLong("start",start).apply();
+   for(String s:buffer)write(s);
+   buffer.clear();stillSince=at;
+   active();
+  }else if(recording&&!paused){stillSince=Math.max(stillSince,at);stillAnchor=null;}
+ }
 
  // ---- States ----
  void idle(){
@@ -137,12 +197,35 @@ public final class TourRecorder implements LocationListener {
  }
  // Timeouts also run without fixes (tunnel, garage, no signal).
  final Runnable watch=new Runnable(){public void run(){tickTimers(System.currentTimeMillis());if(state==CHECK||state==ACTIVE)h.postDelayed(this,60_000);}};
+ // Automatic end: 15 minutes within 150 m (or without any fix) and no walking. The tour then ends at
+ // the arrival, not 15 minutes later.
  void tickTimers(long now){
   if(state==CHECK&&now-checkSince>CHECK_LIMIT){if(last!=null)origin=last;idle();}
-  else if(state==ACTIVE&&recording&&!manual&&auto()){
-   if(now-stillSince>STILL_END)end(true);
-   else if(now-lastFixAt>LOST_END)end(true);
+  else if(state==ACTIVE&&recording&&!manual&&!paused&&auto()&&!autoStopOff()){
+   if(now-stillSince>STILL_END)arrive();
   }
+ }
+ void arrive(){
+  long arrival=stillSince;
+  for(int i=lines.size()-1;i>=0;i--){
+   String[] f=lines.get(i).split(",",-1);
+   if(f.length<6||f[0].equals("P"))continue;
+   long t=Long.parseLong(f[0]);
+   if(t<stillSince)break;
+   if(!f[5].isEmpty()&&Double.parseDouble(f[5])>=1.0){arrival=t;break;}
+  }
+  ArrayList<String> keep=new ArrayList<>();
+  for(String s:lines){
+   String[] f=s.split(",",-1);
+   if(f.length>=6&&!f[0].equals("P")&&Long.parseLong(f[0])>arrival)continue;
+   keep.add(s);
+  }
+  while(!keep.isEmpty()&&keep.get(keep.size()-1).equals("-"))keep.remove(keep.size()-1);
+  lines.clear();lines.addAll(keep);recompute();
+  try{if(out!=null)out.close();}catch(IOException ignored){}
+  out=null;
+  try(Writer w=new BufferedWriter(new FileWriter(current))){for(String s:lines){w.write(s);w.write('\n');}}catch(IOException ignored){}
+  end(true);
  }
 
  // ---- Fixes ----
@@ -169,7 +252,7 @@ public final class TourRecorder implements LocationListener {
    }else tickTimers(now);
    return;
   }
-  if(state!=ACTIVE||!recording)return;
+  if(state!=ACTIVE||!recording||paused)return;
   lastFixAt=now;
   if(last!=null&&!breakNext){
    double dt=(l.getTime()-last.getTime())/1000.0,dist=last.distanceTo(l);
@@ -196,14 +279,14 @@ public final class TourRecorder implements LocationListener {
  }
  static String line(Location l){
   String elev=l.hasAltitude()?String.format(Locale.ROOT,"%.1f",Build.VERSION.SDK_INT>=34&&l.hasMslAltitude()?l.getMslAltitudeMeters():l.getAltitude()):"";
-  return l.getTime()+","+String.format(Locale.ROOT,"%.7f,%.7f",l.getLatitude(),l.getLongitude())+","+elev+","+Math.round(l.getAccuracy())+","+(l.hasSpeed()?String.format(Locale.ROOT,"%.2f",l.getSpeed()):"");
+  return l.getTime()+","+String.format(Locale.ROOT,"%.7f,%.7f",l.getLatitude(),l.getLongitude())+","+elev+","+Math.round(l.getAccuracy())+","+(l.hasSpeed()?String.format(Locale.ROOT,"%.2f",l.getSpeed()):"")+","+(l.hasBearing()?String.format(Locale.ROOT,"%.1f",l.getBearing()):"");
  }
 
  // ---- Tour files ----
  void begin(boolean byHand){
-  recording=true;manual=byHand;start=System.currentTimeMillis();km=seconds=peak=0;count=0;last=null;breakNext=true;
+  recording=true;manual=byHand;paused=false;start=System.currentTimeMillis();km=seconds=peak=0;count=0;last=null;breakNext=true;
   lines.clear();current.delete();
-  prefs.edit().putBoolean("recording",true).putBoolean("manual",byHand).putLong("start",start).apply();
+  prefs.edit().putBoolean("recording",true).putBoolean("manual",byHand).putLong("start",start).putBoolean("paused",false).apply();
  }
  void write(String s){
   lines.add(s);
@@ -213,8 +296,8 @@ public final class TourRecorder implements LocationListener {
  void end(boolean save){
   if(!recording)return;
   try{if(out!=null)out.close();}catch(IOException ignored){}
-  out=null;recording=false;
-  prefs.edit().putBoolean("recording",false).apply();
+  out=null;recording=false;paused=false;
+  prefs.edit().putBoolean("recording",false).putBoolean("paused",false).apply();
   boolean worth=count>=5&&km>=(manual?0.01:0.3);
   if(!worth&&!manual){current.delete();}
   else if(save)store(current,manual);
@@ -253,7 +336,9 @@ public final class TourRecorder implements LocationListener {
    JSONObject o=new JSONObject();
    o.put("auto",auto()).put("state",state).put("recording",recording).put("manual",manual).put("start",start)
     .put("km",km).put("seconds",seconds).put("peak",peak).put("points",lines.size())
-    .put("permission",allowed()).put("background",background()).put("battery",batteryFree()).put("screen",screen);
+    .put("permission",allowed()).put("background",background()).put("battery",batteryFree()).put("screen",screen)
+    .put("paused",paused).put("pausedAt",pausedAt).put("noAutoStop",autoStopOff()).put("pauseMin",prefs.getInt("pauseMin",3))
+    .put("steps",stepAllowed()).put("stillSince",stillSince);
    String head=prefs.getString("pendingHead",null);
    if(pending.exists()&&head!=null)o.put("pending",head);
    return o.toString();
@@ -288,7 +373,8 @@ public final class TourRecorder implements LocationListener {
  // Notification text and a nudge to the page.
  void notifyState(){
   String t;
-  if(recording){
+  if(recording&&paused)t="Tour pausiert · "+String.format(Locale.GERMANY,"%.2f km",km);
+  else if(recording){
    long mins=Math.round(seconds/60);
    t="Tour läuft · "+String.format(Locale.GERMANY,"%.2f km",km)+" · "+(mins/60)+":"+String.format(Locale.ROOT,"%02d",mins%60)+" h";
   }else if(state==CHECK)t="Bewegung erkannt · prüfe …";
