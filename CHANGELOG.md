@@ -7,7 +7,7 @@ Android-VersionCode 57. Navigation: kleinere Abbiegekarte, 3D-Karte ohne hellen 
 SHA-256 von `MyLocation-1.56.apk`
 
 ```
-PENDING
+431f8adcef101b355eba59847e5435420e6a67726b687ea3dabf3ea40f3da088
 ```
 
 ## 1.55 · 20.12.2026
