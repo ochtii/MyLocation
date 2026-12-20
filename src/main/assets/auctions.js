@@ -167,26 +167,66 @@ async function edictDetails(a){
  edictCache.set(a.id,e);
  return e;
 }
-function auctionRows(a,e){
- const rows=[];
- const add=(k,v)=>{if(v)rows.push([k,String(v)])};
- add('Versteigerungstermin',e.when||dayText(a.when));add('Ort der Versteigerung',e.where);add('Besichtigung',e.visit);
- add('Schätzwert',e.estimate&&euro(e.estimate));add('Geringstes Gebot',e.minimum&&euro(e.minimum));add('Vadium (10 %)',e.deposit&&euro(e.deposit));
- add('Objektgröße',e.living&&unit(e.living,' m²',1));add('Grundstücksgröße',e.plot&&unit(e.plot,' m²',0));
- if(e.estimate&&e.living)add('Schätzwert je m² Wohnfläche',unit(e.estimate/e.living,' €/m²',0));
- add('Adresse',[e.street,e.town].filter(Boolean).join(', '));add('Kategorie',e.category);
- add('Grundbuch',e.kgNr?'KG '+e.kgNr+' '+e.kgName+(e.ez?' · EZ '+e.ez:'')+(e.gst?' · Gst. '+e.gst:''):'');
- add('Gericht',[e.court,e.file].filter(Boolean).join(' · '));add('Beschreibung',e.description);add('Hinweise',e.notes);
- return rows;
+// Detail sections: label/value rows, long texts as paragraphs.
+function auctionSection(box,title,rows){
+ rows=rows.filter(r=>r[1]);if(!rows.length)return;
+ box.append(heading(title));
+ const list=document.createElement('div');list.className='kv';
+ for(const [k,v] of rows){const l=document.createElement('small'),t=document.createElement('span');l.textContent=k;t.textContent=v;list.append(l,t)}
+ box.append(list);
+}
+function auctionText(box,title,text){
+ if(!text)return;
+ box.append(heading(title));
+ const p=document.createElement('div');p.className='auctionText';p.textContent=text;box.append(p);
+ if(text.length>280){
+  p.classList.add('clamped');
+  const more=document.createElement('button');more.className='moreText';more.textContent='Mehr anzeigen';
+  more.onclick=()=>{const c=p.classList.toggle('clamped');more.textContent=c?'Mehr anzeigen':'Weniger anzeigen'};
+  box.append(more);
+ }
+}
+// "Langgutachten (pdf) (43457 KB)" -> name, "PDF · 42,4 MB"
+function auctionDoc(name){
+ let size='',type='';
+ name=name.replace(/\(\s*([\d.,]+)\s*KB\s*\)/i,(m,k)=>{const kb=Number(k.replace(/\./g,'').replace(',','.'));size=kb>=1024?unit(kb/1024,' MB',1):unit(kb,' KB',0);return ''});
+ name=name.replace(/\(\s*(pdf|jpe?g|png|tiff?|docx?)\s*\)/i,(m,t)=>{type=t.toUpperCase();return ''});
+ return [name.replace(/\s+/g,' ').trim(),[type,size].filter(Boolean).join(' · ')];
+}
+const docIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg>',
+ photoIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-2h4l2 2h4v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+function auctionDocs(e){
+ const links=el('auctionLinks'),photos=el('auctionPhotos');links.textContent='';photos.textContent='';
+ for(const [raw,url] of e.links){
+  const l=document.createElement('a');l.href=url;
+  if(/^Foto \d+$/.test(raw)){l.className='photoChip';l.innerHTML=photoIcon;l.append(raw.replace('Foto ',''));l.setAttribute('aria-label',raw);photos.append(l);continue}
+  const [name,meta]=auctionDoc(raw),t=document.createElement('span'),n=document.createElement('strong'),m=document.createElement('small');
+  l.className='docRow';l.innerHTML=docIcon;n.textContent=name||'Dokument';m.textContent=meta;t.append(n);if(meta)t.append(m);l.append(t);links.append(l);
+ }
+ if(photos.childNodes.length)photos.prepend(Object.assign(document.createElement('small'),{textContent:'Fotos'}));
+ el('auctionDocs').hidden=!e.links.length;
+}
+function auctionPrice(e){
+ const box=el('auctionPrice');box.textContent='';
+ if(!e.estimate&&!e.minimum){box.hidden=true;return}
+ const big=document.createElement('div');big.className='bigPrice';
+ big.append(Object.assign(document.createElement('small'),{textContent:'Schätzwert'}),Object.assign(document.createElement('b'),{textContent:e.estimate?euro(e.estimate):'–'}));
+ box.append(big);
+ const sub=[];
+ if(e.minimum)sub.push(['Geringstes Gebot',euro(e.minimum)+(e.estimate?' ('+Math.round(e.minimum/e.estimate*100)+' %)':'')]);
+ if(e.deposit)sub.push(['Vadium',euro(e.deposit)]);
+ for(const [k,v] of sub){const r=document.createElement('div');r.className='priceRow';r.append(Object.assign(document.createElement('small'),{textContent:k}),Object.assign(document.createElement('span'),{textContent:v}));box.append(r)}
+ box.hidden=false;
 }
 async function openAuction(a){
  auctionCurrent=a;
  if(el('auctionView').open)el('auctionView').close();
- set('auctionTitle',(a.category||groupNames[a.group])+' · '+a.town);
- set('auctionSub',[a.title,a.place].filter(Boolean).join('\n'));
- tiles('auctionTiles',[['Termin',dayText(a.when)],['Entfernung',unit(a.dist/1000,' km',1)]]);
+ const badge=el('auctionBadge');badge.textContent=a.category||groupNames[a.group];badge.style.background=groupColors[a.group];
+ set('auctionTitle',a.place||a.title||a.town);
+ set('auctionSub',[a.place&&a.title&&a.title!==badge.textContent?a.title:'',dayText(a.when),unit(a.dist/1000,' km',a.dist<1e4?1:0)+' entfernt'].filter(Boolean).join(' · '));
+ el('auctionPrice').hidden=true;el('auctionDocs').hidden=true;
+ tiles('auctionTiles',[]);
  const box=el('auctionFields');box.textContent='Edikt wird geladen …';
- el('auctionLinks').textContent='';
  const edict=el('auctionEdict');edict.href=a.url;
  el('auctionReport').disabled=true;
  el('auctionDetail').showModal();el('auctionDetail').scrollTop=0;
@@ -194,13 +234,21 @@ async function openAuction(a){
   const e=await edictDetails(a);
   if(auctionCurrent!==a)return;
   a.edict=e;
-  tiles('auctionTiles',[['Schätzwert',e.estimate?euro(e.estimate):'–'],['Geringstes Gebot',e.minimum?euro(e.minimum):'–'],
-   ['Termin',e.when||dayText(a.when)],['Entfernung',unit(a.dist/1000,' km',1)],
-   ['Wohn-/Nutzfläche',e.living?unit(e.living,' m²',1):'–'],['Grundstück',e.plot?unit(e.plot,' m²',0):'–']]);
+  auctionPrice(e);
+  const t=[];
+  if(e.living)t.push([/wohn/i.test(e.category+a.category)?'Wohnfläche':'Nutzfläche',unit(e.living,' m²',e.living<100?1:0)]);
+  if(e.plot)t.push(['Grundstück',unit(e.plot,' m²',0)]);
+  if(e.estimate&&e.living)t.push(['Schätzwert je m²',unit(e.estimate/e.living,' €/m²',0)]);
+  else if(e.estimate&&e.plot)t.push(['Schätzwert je m² Grund',unit(e.estimate/e.plot,' €/m²',0)]);
+  if(t.length%2)t.push(['Entfernung',unit(a.dist/1000,' km',1)]);
+  tiles('auctionTiles',t);
   box.textContent='';
-  for(const [k,v] of auctionRows(a,e))box.append(field(k,v));
-  const links=el('auctionLinks');
-  for(const [name,url] of e.links){const l=document.createElement('a');l.href=url;l.textContent=name;l.className='linkButton';links.append(l)}
+  auctionSection(box,'Termin',[['Datum',e.when||dayText(a.when)],['Ort',e.where],['Besichtigung',e.visit]]);
+  auctionSection(box,'Objekt',[['Adresse',[e.street,e.town].filter(Boolean).join(', ')],['Kategorie',e.category],
+   ['Grundbuch',e.kgNr?'KG '+e.kgNr+' '+e.kgName+(e.ez?'\nEZ '+e.ez:'')+(e.gst?' · Gst. '+e.gst:''):''],['Gericht',e.court],['Aktenzeichen',e.file]]);
+  auctionText(box,'Beschreibung',e.description);
+  auctionText(box,'Hinweise',e.notes);
+  auctionDocs(e);
  }catch(err){if(auctionCurrent===a)box.textContent='Das Edikt konnte nicht geladen werden. Über „Edikt öffnen“ im Browser ansehen.'}
  el('auctionReport').disabled=false;
 }

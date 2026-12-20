@@ -210,7 +210,36 @@ label[for=roomName]{gap:10px}
 #place .neighbor .nbName{color:#1f2a28}.night #place .neighbor .nbName{color:#e4ecea}
 #auctionList{display:grid;gap:6px;margin:8px 0}
 .linkButton{display:flex;align-items:center;justify-content:center;min-height:44px;margin:6px 0;border-radius:12px;background:var(--tedf5f2);color:inherit;font-weight:bold;text-decoration:none;padding:0 10px;text-align:center}
-#auctionLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 7px}
+#auctionHead{margin:4px 0 12px}
+#auctionBadge{display:inline-block;color:white;font-size:12px;font-weight:bold;padding:3px 9px;border-radius:10px;margin-bottom:6px}
+#auctionTitle{margin:0 0 4px;font-size:17px;line-height:1.3}
+#auctionSub{margin:0}
+#auctionPrice{background:var(--tedf5f2);border-radius:16px;padding:12px 14px;margin-bottom:8px}
+#auctionPrice .bigPrice b{display:block;font-size:24px;line-height:1.2;margin:2px 0 6px}
+#auctionPrice .priceRow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:1px solid #809f962f;padding:6px 0 0;margin-top:6px;font-size:14px}
+#auctionPrice .priceRow span{font-weight:bold;text-align:right}
+#auctionTiles{margin-bottom:8px}
+#auctionTiles>div{padding:9px 11px}#auctionTiles b{display:block;font-size:16px;margin-top:2px}
+#auctionTiles:empty{display:none}
+#auctionActions{margin-bottom:6px}
+#auctionActions>*{margin:0;min-height:48px;font-size:14px}
+#auctionFields>div{border-top:none;padding:0}
+#auctionFields .kv{display:grid;grid-template-columns:minmax(84px,32%) 1fr;gap:7px 12px;font-size:14px;line-height:1.35}
+#auctionFields .kv small{margin:0;padding-top:1px}
+#auctionFields .kv span{white-space:pre-line;overflow-wrap:anywhere}
+#auctionFields .auctionText{font-size:14px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+#auctionFields .auctionText.clamped{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+#auctionFields .moreText{width:auto;min-height:36px;margin:4px 0 0 -7px;background:transparent!important;font-size:13px}
+#auctionLinks{display:grid;gap:6px}
+.docRow{display:flex;align-items:center;gap:12px;min-height:52px;padding:7px 12px;border-radius:12px;background:var(--tedf5f2);color:inherit;text-decoration:none}
+.docRow svg,.photoChip svg{width:22px;height:22px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.docRow span{min-width:0;flex:1}.docRow strong{display:block;font-size:14px;overflow-wrap:anywhere}.docRow small{margin:1px 0 0}
+#auctionPhotos{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}#auctionPhotos>small{width:100%;margin:0}
+.photoChip{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--tedf5f2);color:inherit;text-decoration:none;font-weight:bold;font-size:14px}
+.auctionNote{margin:16px 0 10px}
+.night #auctionPrice,.night .docRow,.night .photoChip{background:var(--t244041)}
+.night a.linkButton,.night .docRow,.night .photoChip{color:var(--tadf2dc)!important}
+.night .docRow small{color:var(--tb4d5d0)!important}
 .night .linkButton{background:var(--t244041);color:var(--tadf2dc)}
 .townRow{padding:8px 2px;border-bottom:1px solid #809f9630}.townRow:last-child{border-bottom:none}
 .townTop{display:flex;align-items:baseline;gap:12px}.townTop .nbName{flex:1;min-width:0;font-size:16px}

@@ -217,13 +217,13 @@ Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <div id="auctionList"></div>
 <p><span id="auctionStand"></span>. Quelle: Ediktsdatei der Justiz, kommende Termine. Der Punkt in der Liste ist zuerst nur ungefähr (Postleitzahl), genau wird er über die Grundstücksnummer im Edikt. Rot Haus, Blau Wohnung, Grün Grundstück, Grau Sonstiges.</p></dialog>
 <dialog class="extra" id="auctionDetail"><div class="title"><h2>Versteigerung</h2><button aria-label="Schließen" onclick="el('auctionDetail').close()">×</button></div>
-<h3 id="auctionTitle"></h3><p id="auctionSub"></p>
+<div id="auctionHead"><span id="auctionBadge"></span><h3 id="auctionTitle"></h3><p id="auctionSub"></p></div>
+<div id="auctionPrice" hidden></div>
 <div class="pair tiles" id="auctionTiles"></div>
-<button id="auctionReport" onclick="auctionReport()">Auf der Karte &amp; Grundstücksbericht</button>
-<a id="auctionEdict" class="linkButton">Edikt im Browser öffnen</a>
+<div class="pair" id="auctionActions"><button id="auctionReport" onclick="auctionReport()">Karte &amp; Bericht</button><a id="auctionEdict" class="linkButton">Edikt öffnen</a></div>
 <div id="auctionFields"></div>
-<h3>Gutachten, Pläne &amp; Fotos</h3><div id="auctionLinks"></div>
-<p>Angaben aus dem Edikt des Gerichts, maßgeblich ist das Edikt selbst. Gutachten und Fotos öffnen im Browser. Bieten nur mit Vadium im Gericht.</p>
+<div id="auctionDocs" hidden><h3>Unterlagen</h3><div id="auctionLinks"></div><div id="auctionPhotos"></div></div>
+<p class="auctionNote">Angaben aus dem Edikt des Gerichts, maßgeblich ist das Edikt selbst. Unterlagen öffnen im Browser. Bieten nur mit Vadium im Gericht.</p>
 <button onclick="el('auctionDetail').close();openAuctions()">Zur Liste</button></dialog>
 <dialog id="tools" class="extra">
 <div class="title"><h2>Werkzeuge</h2><button aria-label="Schließen" onclick="this.closest('dialog').close()">×</button></div>
