@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.53 · 20.12.2026
+
+Android-VersionCode 54. Navigation: Beim Start klappt das Infofeld automatisch ein (Vollbildkarte) und kommt beim Beenden zurück. Neuer Knopf in der Navigationsleiste schaltet zwischen 3D (gekippte Karte, Fahrtrichtung oben, näher dran) und Vogelperspektive (2D von oben) um; die Wahl bleibt gespeichert. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.53.apk`
+
+```
+PENDING
+```
+
 ## 1.52 · 20.12.2026
 
 Android-VersionCode 53. Kartenmenü aufgeräumt: Orte als kompakte Chips statt großer Knöpfe, „Orte ausblenden“ als Link ohne Überlappung, Kartenstil über die volle Breite, kürzerer Hinweistext. Gleicher Signaturschlüssel wie 1.25.

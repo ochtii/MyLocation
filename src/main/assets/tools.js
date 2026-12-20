@@ -154,7 +154,7 @@ function drawCompass(){
 }
 
 // Keep controls outside the rotating scene. Leaflet still projects north-up.
-let updateRotation=()=>{};
+let updateRotation=()=>{},navView=null,navCourse=null;
 function initRotation(map){
  const frame=el('map'),surface=map.getContainer(),pane=map.getPane('mapPane');
  frame.append(map.getContainer().querySelector('.leaflet-control-container'));
@@ -175,11 +175,13 @@ function initRotation(map){
  function tick(){
   frameId=0;
   if(fingers.size)return;
-  const active=enabled && Number.isFinite(azimuth);
+  // In 3D navigation the map follows the route direction instead of the compass.
+  const nav3d=navView==='3d'&&Number.isFinite(navCourse),heading=nav3d?navCourse:azimuth;
+  const active=(enabled||nav3d) && Number.isFinite(heading);
   if(active!==expanded){expanded=active;paintMode();resize()}
-  const delta=((azimuth-degrees+540)%360)-180;
+  const delta=((heading-degrees+540)%360)-180;
   if(!active)degrees=0;
-  else if(Math.abs(delta)<0.2)degrees=azimuth;
+  else if(Math.abs(delta)<0.2)degrees=heading;
   else{
    degrees=(degrees+delta*0.4+360)%360;
    frameId=requestAnimationFrame(tick);
@@ -187,7 +189,7 @@ function initRotation(map){
   scene.style.transform='rotate('+(-degrees)+'deg)';
   surface.style.setProperty('--upright',degrees+'deg');
  }
- updateRotation=()=>{if(!frameId&&(enabled||expanded))frameId=requestAnimationFrame(tick)};
+ updateRotation=()=>{if(!frameId&&(enabled||expanded||navView==='3d'))frameId=requestAnimationFrame(tick)};
  function paintMode(){
   button.setAttribute('aria-pressed',String(enabled));
   set('orientationLabel',enabled?(Number.isFinite(azimuth)?'Auto':'Warte…'):'Nord');

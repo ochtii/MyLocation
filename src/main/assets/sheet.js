@@ -47,6 +47,8 @@ function setupSheet(map) {
   panel.addEventListener('lostpointercapture', e => {
     if (drag && drag.id === e.pointerId) { drag=null; settle(closed); }
   });
+  window.setSheet = next => { if (next !== closed) settle(next); return closed; };
+  window.sheetClosed = () => closed;
   // Prevent a synthetic tap on the map after the handle moves.
   grip.addEventListener('touchstart', e => e.preventDefault(), {passive:false});
   grip.addEventListener('click', e => {
