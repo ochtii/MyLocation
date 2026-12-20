@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.59 · 20.12.2026
+
+Android-VersionCode 60. Luftbildvergleich: Landsat entfernt (30 m pro Pixel, unbrauchbar). Neu historische Orthofotos der Länder Salzburg (1945 bis 2019), Steiermark (1994 bis 2018) und Vorarlberg (1930er bis 2012) neben Wien; Vorauswahl nach Bundesland, Hinweis wenn der Ausschnitt außerhalb liegt. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `geoGURU-1.59.apk`
+
+```
+PENDING
+```
+
 ## 1.58 · 20.12.2026
 
 Android-VersionCode 59. Neuer Name **geoGURU** mit neuem Logo: App-Name, adaptives Launcher-Icon, Logo und Schriftzug in der Kopfzeile, Widget, Benachrichtigungen, PDF-Kopfzeilen, GPX und Fotoordner (Bilder/geoGURU). Paketname bleibt at.mylocation.bezirk, die App aktualisiert sich also wie gewohnt über die alte Version. Gleicher Signaturschlüssel wie 1.25.

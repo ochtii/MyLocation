@@ -27,7 +27,9 @@ function serviceTests(){
   ['Wien · Bebauungsplan',planURL+'16/22724/35748.jpeg'],
   ['Wien · Luftbildarchiv',wmts+'lb2021/farbe'+sample+'jpeg'],
   ['NASA · Blue Marble',nasa+'BlueMarble_NextGeneration/default/GoogleMapsCompatible_Level8/8/88/139.jpeg'],
-  ['NASA · Landsat-Archiv',nasa+'Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual/default/2000-12-01/GoogleMapsCompatible_Level12/12/1420/2234.jpeg']
+  ['Salzburg · Luftbildarchiv',archiveTiles('s162').getTileUrl({z:17,x:70289,y:45665})],
+  ['Steiermark · Luftbildarchiv',archiveTiles('tSW_1994_2001').getTileUrl({z:17,x:71157,y:46063})],
+  ['Vorarlberg · Luftbildarchiv',archiveTiles('vsw195x_25cm').getTileUrl({z:17,x:69084,y:45831})]
  ];
  return checks;
 }
