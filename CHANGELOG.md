@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.54 · 20.12.2026
+
+Android-VersionCode 55. Navigation: Die Karte folgt nur noch der Route (Richtung des aktuellen Abschnitts), Handybewegungen und Kompass drehen nichts mehr, auch nicht im Stand. Der Nord-Knopf heißt in der Navigation „Route“ und schaltet zwischen Route oben und Norden oben um. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.54.apk`
+
+```
+PENDING
+```
+
 ## 1.53 · 20.12.2026
 
 Android-VersionCode 54. Navigation: Beim Start klappt das Infofeld automatisch ein (Vollbildkarte) und kommt beim Beenden zurück. Neuer Knopf in der Navigationsleiste schaltet zwischen 3D (gekippte Karte, näher dran) und Vogelperspektive (2D von oben) um; die Wahl bleibt gespeichert. In beiden Ansichten dreht sich die Karte automatisch: in Bewegung nach der Fahrtrichtung, im Stand nach dem Kompass. Beim Beenden der Navigation endet auch der Live-Modus, wenn die Navigation ihn gestartet hat; manuell gestartetes Live bleibt an. Gleicher Signaturschlüssel wie 1.25.

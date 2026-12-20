@@ -154,7 +154,7 @@ function drawCompass(){
 }
 
 // Keep controls outside the rotating scene. Leaflet still projects north-up.
-let updateRotation=()=>{},navView=null,navCourse=null;
+let updateRotation=()=>{},paintRotation=()=>{},navView=null,navCourse=null,navNorth=false;
 function initRotation(map){
  const frame=el('map'),surface=map.getContainer(),pane=map.getPane('mapPane');
  frame.append(map.getContainer().querySelector('.leaflet-control-container'));
@@ -175,9 +175,9 @@ function initRotation(map){
  function tick(){
   frameId=0;
   if(fingers.size)return;
-  // During navigation (3D and bird's eye) the map turns with the direction of travel, standing still with the compass.
-  const navOn=!!navView,heading=navOn&&Number.isFinite(navCourse)?navCourse:azimuth;
-  const active=(enabled||navOn) && Number.isFinite(heading);
+    // Navigation ignores the compass: the map follows the route direction (or stays north up).
+  const navOn=!!navView,heading=navOn?navCourse:azimuth;
+  const active=(navOn?!navNorth:enabled) && Number.isFinite(heading);
   if(active!==expanded){expanded=active;paintMode();resize()}
   const delta=((heading-degrees+540)%360)-180;
   if(!active)degrees=0;
@@ -191,11 +191,13 @@ function initRotation(map){
  }
  updateRotation=()=>{if(!frameId&&(enabled||expanded||navView))frameId=requestAnimationFrame(tick)};
  function paintMode(){
+  if(navView){button.setAttribute('aria-pressed',String(!navNorth));set('orientationLabel',navNorth?'Nord':'Route');return}
   button.setAttribute('aria-pressed',String(enabled));
   set('orientationLabel',enabled?(Number.isFinite(azimuth)?'Auto':'Warte…'):'Nord');
  }
- paintMode();
+ paintMode();paintRotation=paintMode;
  button.onclick=()=>{
+  if(navView){navNorth=!navNorth;paintMode();updateRotation();notice(navNorth?'Norden oben.':'Karte folgt der Route.');return}
   enabled=!enabled;
   if(window.Native)Native.save('rotateMap',enabled);
   paintMode();updateRotation();

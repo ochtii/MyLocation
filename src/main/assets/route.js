@@ -143,7 +143,7 @@ function stopNavigation(message){
  const ownLive=nav.ownLive;
  nav=null;el('navBar').hidden=true;document.body.classList.remove('navigating');routeChip();
  try{Device.keepAwake(false)}catch(e){}
- navView=null;navCourse=null;el('map').classList.remove('tilt');updateRotation();
+ navView=null;navCourse=null;navNorth=false;el('map').classList.remove('tilt');updateRotation();paintRotation();
  // Live mode ends with the navigation only if the navigation started it.
  if(ownLive&&live)stopLive();
  if(message)notice(message);
@@ -153,7 +153,7 @@ function setNavView(v){
  el('map').classList.toggle('tilt',v==='3d');set('navViewBtn',v==='3d'?'2D':'3D');
  el('navViewBtn').setAttribute('aria-label',v==='3d'?'Vogelperspektive':'3D-Ansicht');
  if(fix)map.setView([fix.lat,fix.lon],v==='3d'?18:17,{animate:false});
- map.invalidateSize({animate:false,pan:true});updateRotation();
+ map.invalidateSize({animate:false,pan:true});updateRotation();paintRotation();
 }
 function speak(t){try{if(window.Device&&Device.speak&&option('navVoice',true))Device.speak(t)}catch(e){}}
 // Nearest point on the route line from the current index onwards (and a little back).
@@ -176,8 +176,7 @@ function navUpdate(d){
  const pr=project(r,pos,nav.index);
  const limit=r.mode==='car'?60:35;
  if(pr.d>limit&&(d.acc||99)<40){nav.off++;}else{nav.off=0;nav.index=pr.i;}
- if((d.speed??1)<0.4&&Number.isFinite(azimuth)){navCourse=null;updateRotation()}
- else if(!nav.off){const a=r.coords[pr.i],b=r.coords[Math.min(r.coords.length-1,pr.i+1)];if(a!==b){const y=Math.sin((b[1]-a[1])*Math.PI/180)*Math.cos(b[0]*Math.PI/180),x=Math.cos(a[0]*Math.PI/180)*Math.sin(b[0]*Math.PI/180)-Math.sin(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.cos((b[1]-a[1])*Math.PI/180);navCourse=(Math.atan2(y,x)*180/Math.PI+360)%360;updateRotation()}}
+ if(!nav.off){const a=r.coords[pr.i],b=r.coords[Math.min(r.coords.length-1,pr.i+1)];if(a!==b){const y=Math.sin((b[1]-a[1])*Math.PI/180)*Math.cos(b[0]*Math.PI/180),x=Math.cos(a[0]*Math.PI/180)*Math.sin(b[0]*Math.PI/180)-Math.sin(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.cos((b[1]-a[1])*Math.PI/180);navCourse=(Math.atan2(y,x)*180/Math.PI+360)%360;updateRotation()}}
  else if(Number.isFinite(d.bearing)&&(d.speed||0)>1.5){navCourse=d.bearing;updateRotation()}
  if(nav.off>=3&&!nav.rerouting&&Date.now()-nav.lastReroute>15000){reroute(pos);return}
  const total=r.cum[r.cum.length-1],left=Math.max(0,total-pr.along);
