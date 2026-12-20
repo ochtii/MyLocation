@@ -7,7 +7,7 @@ Android-VersionCode 58. Luftbildvergleich: Standort-Knopf springt zur eigenen Po
 SHA-256 von `MyLocation-1.57.apk`
 
 ```
-PENDING
+7fd42f8f5318fe2a45dd346816a29cc039c81ecf30ff65262faf052fe4a5ce31
 ```
 
 ## 1.56 · 20.12.2026
