@@ -105,10 +105,11 @@ function liveFix(d){
   else if(d.acc)circle=L.circle(pos,{radius:d.acc,color:'#008367',weight:1,fillOpacity:.12}).addTo(map);
   if(boundary)updateBoundary(pos);
   else if(follow && now>flightUntil)map.panTo(pos,{animate:false});
-  const name=district(...pos);
+  const name=district(...pos),abroad=name==='–'?abroadAt(...pos):null;
   const moved=map.distance(lastAddress,pos);
-  const changed=name!==el('district').textContent;
-  set('district',name);set('state',stateByDistrict[name]||'–');
+  const changed=(abroad?abroadDistrictText(abroad):name)!==el('district').textContent;
+  if(abroad)abroadApply(abroad);
+  else{abroadApply(null);set('district',name);set('state',stateByDistrict[name]||'–')}
   set('coords',d.lat.toFixed(6)+', '+d.lon.toFixed(6));
   if(changed || moved>30){
    if(addressText || changed){

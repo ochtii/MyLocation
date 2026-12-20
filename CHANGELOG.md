@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.62 · 20.12.2026
+
+Android-VersionCode 63. Ausland: Gemeinde, Bezirk und Region mit Einwohnern, Fläche, Dichte und Nachbargemeinden für Deutschland, Tschechien, Slowakei, Ungarn, Slowenien, Italien, Schweiz, Liechtenstein, Belgien, Niederlande, Schweden und Norwegen (eigene Ortsdetails, Daten je Land beim ersten Besuch geladen). Adresse: Fallback auf OpenStreetMap Nominatim, wenn der Android-Adressdienst nichts liefert. Gleicher Signaturschlüssel wie 1.25.
+
 ## 1.61 · 20.12.2026
 
 Android-VersionCode 62. Navigation: Fußwege als große blaue Punkte mit weißem Rand, Linien dicker. Graue Punktlinie verbindet die eigene Position mit dem Routenanfang (das Routing setzt den Start auf den nächsten Weg) und das Routenende mit dem Ziel. Während der Navigation verschwindet der bereits gegangene Teil, die Linie beginnt immer bei dir. Gleicher Signaturschlüssel wie 1.25.

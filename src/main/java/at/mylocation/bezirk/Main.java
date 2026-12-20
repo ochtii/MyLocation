@@ -17,7 +17,7 @@ public class Main extends Activity implements LocationListener {
  getWindow().setStatusBarColor(Build.VERSION.SDK_INT>=31?getColor(android.R.color.system_accent1_800):0xff103c35);
  lm=(LocationManager)getSystemService(LOCATION_SERVICE);
  w=new WebView(this);setContentView(w);
- WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" geoGURU/1.61 (at.mylocation.bezirk)");
+ WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" geoGURU/1.62 (at.mylocation.bezirk)");
  w.setWebChromeClient(new WebChromeClient());
  // Keep the page alive while a tour runs in the background.
  w.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT,false);
@@ -156,7 +156,22 @@ public class Main extends Activity implements LocationListener {
  Address x=new Geocoder(Main.this,Locale.GERMANY).getFromLocation(lat,lon,1).get(0);
  String road=x.getThoroughfare(),num=x.getSubThoroughfare();
  a.put(road==null?"":road+(num==null?"":" "+num));a.put(x.getPostalCode());a.put(x.getLocality()!=null?x.getLocality():x.getSubAdminArea());a.put(x.getCountryCode());
- }catch(Exception e){}
+ }catch(Exception e){
+  // No Android geocoder result (missing service or no hit): OpenStreetMap Nominatim, one request per lookup.
+  java.net.HttpURLConnection c=null;
+  try{
+   c=(java.net.HttpURLConnection)new java.net.URL(String.format(Locale.US,"https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=de&lat=%.6f&lon=%.6f",lat,lon)).openConnection();
+   c.setConnectTimeout(6000);c.setReadTimeout(10000);
+   c.setRequestProperty("User-Agent","geoGURU/1.62 (github.com/ochtii/MyLocation)");
+   if(c.getResponseCode()==200){
+    JSONObject ad=new JSONObject(new String(Features.read(c.getInputStream(),200000),"UTF-8")).getJSONObject("address");
+    String road=ad.optString("road",ad.optString("pedestrian",ad.optString("path",""))),num=ad.optString("house_number","");
+    String place=ad.optString("city",ad.optString("town",ad.optString("village",ad.optString("municipality",""))));
+    a.put(road.isEmpty()?"":road+(num.isEmpty()?"":" "+num));a.put(ad.optString("postcode",""));a.put(place);a.put(ad.optString("country_code","").toUpperCase(Locale.ROOT));
+   }
+  }catch(Exception f){}
+  finally{if(c!=null)c.disconnect();}
+ }
  h.post(new Runnable(){public void run(){js("result("+id+","+a+")");}});
  }}).start();
  }
