@@ -7,7 +7,7 @@ Android-VersionCode 54. Navigation: Beim Start klappt das Infofeld automatisch e
 SHA-256 von `MyLocation-1.53.apk`
 
 ```
-PENDING
+56ba851875f5d46f899c53a7d0b08cffaf019407400281de50917dc113a9ff69
 ```
 
 ## 1.52 · 20.12.2026
