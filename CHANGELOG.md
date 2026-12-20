@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.46 · 20.12.2026
+
+Android-VersionCode 47. Touren: Die Aufzeichnung läuft jetzt nativ und unabhängig von der Oberfläche. Im Modus „Automatisch aufzeichnen“ wartet ein Vordergrunddienst stromsparend (Funknetz-Ortung, Bewegungssensor), prüft bei Bewegung mit GPS, startet ab 300 m Fortbewegung eine Tour, beendet sie nach fünf Minuten Stillstand und speichert sie selbst. Der Dienst startet nach Neustart und App-Update neu und wird von Android nach dem Beenden wiederhergestellt. Die App fragt Standort „Immer zulassen“, Benachrichtigungen und das Abschalten der Akku-Optimierung ab. Im manuellen Modus läuft eine Tour nur bei offenem Tour-Bildschirm, nach „Tour beenden“ wird gespeichert oder verworfen. Neu ist das Tour-Archiv mit Anzeigen, GPX-Export, 3D-Replay und Löschen. Live-Standort zeichnet keine eigene Tour mehr auf. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.46.apk`
+
+```
+d197b3e8fa956a106fe94f8141419701c9f0275bfd27a0b76764ce47814a210b
+```
+
 ## 1.45 · 20.12.2026
 
 Android-VersionCode 46. Grundstücksbericht: Hochwasser und Gefahrenzonen zeigen kein pauschales „Nein“ mehr. Die App unterscheidet „Punkt liegt in der Fläche“, „Nein“ mit der Entfernung zur nächsten berechneten Fläche oder Zone und „nicht untersucht“, wenn es im Umkreis von rund 900 m keine amtliche Berechnung bzw. keinen digitalen Gefahrenzonenplan gibt. Gleicher Signaturschlüssel wie 1.25.
