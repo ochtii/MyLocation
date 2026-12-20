@@ -2,7 +2,7 @@
 
 MyLocation zeigt dir auf Android, in welchem politischen Bezirk Österreichs du gerade bist. Auf der Karte kannst du auch einen anderen Ort antippen. Der Marker zeigt dann den gewählten Punkt.
 
-## Funktionen auf einen Blick (Stand 1.56)
+## Funktionen auf einen Blick (Stand 1.57)
 
 **Kartenmenü und Legende** (1.51): Das Filter-Symbol unter dem Kompass bündelt Kartenstil, Orte auf der Karte, Grenzen & Farben und Kartenebenen. Das Info-Symbol darunter zeigt die Legende für alles, was gerade aktiv ist.
 
@@ -54,7 +54,7 @@ Unter **Werkzeuge → Karte** bleibt die ausgewählte Ansicht auf dem Gerät ges
 
 ## Luftbilder vergleichen
 
-Unter **Werkzeuge → Luftbilder vergleichen** zeigt der Regler links das Archiv und rechts das aktuelle Mosaik von basemap.at. Beide Kartenteile bewegen sich zusammen. Für Wien sind 1938, 1956, 1976, 1992, 2014, 2017, 2019 und 2021 auswählbar. Wer außerhalb Wiens ein Wiener Archivjahr wählt, springt nach Wien. Für andere Regionen Österreichs gibt es gröbere Landsat-Jahresmosaike ab Dezember 1984, 1999 und 2000 mit möglichen Lücken. Die Bilder können lagebedingt leicht versetzt sein.
+Unter **Werkzeuge → Luftbilder vergleichen** zeigt der Regler links das Archiv und rechts das aktuelle Mosaik von basemap.at. Beide Kartenteile bewegen sich zusammen. Für Wien sind 1938, 1956, 1976, 1992, 2014, 2017, 2019 und 2021 auswählbar. Beim Jahreswechsel bleibt der Ausschnitt, wo er ist (Wiener Archivjahre bleiben außerhalb Wiens leer). Der Standort-Knopf unter + / − springt zur eigenen Position und markiert sie in beiden Bildern. Für andere Regionen Österreichs gibt es gröbere Landsat-Jahresmosaike ab Dezember 1984, 1999 und 2000 mit möglichen Lücken. Die Bilder können lagebedingt leicht versetzt sein.
 
 ## GPS-Fläche abgehen
 

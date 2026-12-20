@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.57 · 20.12.2026
+
+Android-VersionCode 58. Luftbildvergleich: Standort-Knopf springt zur eigenen Position und markiert sie in beiden Bildern; beim Wechsel des Jahres bleiben Ausschnitt und Zoom unverändert. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.57.apk`
+
+```
+PENDING
+```
+
 ## 1.56 · 20.12.2026
 
 Android-VersionCode 57. Navigation: kleinere Abbiegekarte, 3D-Karte ohne hellen Streifen am oberen Rand, Route verschwindet nach dem Beenden (Routen-Leiste entfernt). Zu Fuß: näherer Zoom (bis 21), blauer Punkt mit Blickkegel nach Handyrichtung, gepunktete Routenlinie. Routenplaner mit Schnellste/Kürzeste und Übersichtskarte der ganzen Route statt Textbeschreibung. Karte dreht sich nicht mehr mit dem Handy, sondern mit zwei Fingern; Tipp auf den Kompass richtet nach Norden aus. Infofeld neu gestaltet (Bezirk, PLZ, Bundesland in einer Leiste, Details-Knopf unten), Wohnung-Ansicht aufgeräumt. Gleicher Signaturschlüssel wie 1.25.

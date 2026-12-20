@@ -355,3 +355,4 @@ body:not(.fullmap) .leaflet-bottom{bottom:24px}
 body.navigating .coneWrap{display:none}
 main .grid.facts .state{justify-content:flex-start;align-items:flex-start;flex-direction:column;padding:10px 12px}
 main .grid.facts small{margin:0 0 3px!important}main .grid.facts b{font-size:15.5px!important}
+#historyLocate svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
