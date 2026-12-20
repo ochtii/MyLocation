@@ -7,7 +7,7 @@ Android-VersionCode 55. Navigation: Die Karte folgt nur noch der Route (Richtung
 SHA-256 von `MyLocation-1.54.apk`
 
 ```
-PENDING
+13d62d53ecf3e4dd25bb6c0e5dec33c59d16de9ea69defa0c6d25c40e69d9343
 ```
 
 ## 1.53 · 20.12.2026
