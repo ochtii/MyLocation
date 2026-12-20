@@ -255,12 +255,6 @@ label[for=roomName]{gap:10px}
 #routeActions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
 #routeActions button{background:var(--t006e59);color:white}#routeActions button:disabled{opacity:.45}
 .routeStep{display:block;font-weight:normal!important;margin:0!important;border-radius:0!important;background:transparent!important;width:100%;text-align:left;border-top:1px solid #809f962f;padding:9px 2px!important}
-#navBar{position:relative;margin:6px 8px 0;z-index:1100;display:flex;align-items:center;gap:12px;background:#3b1f73;color:white;border-radius:14px;padding:10px 12px;box-shadow:0 4px 14px #0005}
-#navBar[hidden]{display:none}
-#navArrow{font-size:44px;line-height:1;min-width:48px;text-align:center}
-#navBar div{flex:1;display:flex;flex-direction:column;min-width:0}
-#navDist{font-size:24px}#navText{font-size:15px;overflow-wrap:anywhere}#navRest{font-size:12px;color:#e6dcff;margin-top:2px}
-#navBar button{background:#ffffff22;color:white;border:1px solid #ffffff55;padding:8px 10px}
 #replayView .replayBar{display:grid;grid-template-columns:1fr 1fr}
 #routeChip{position:absolute;left:10px;right:70px;bottom:28px;z-index:900;display:flex;gap:4px;background:#3b1f73;border-radius:12px;box-shadow:0 3px 10px #0004;padding:3px}
 #routeChip[hidden]{display:none}
@@ -284,4 +278,33 @@ label[for=roomName]{gap:10px}
 .legendSwatch{width:36px!important;height:18px!important;max-width:none;flex:none;margin:0!important;border:0!important;background:none!important}
 #map.tilt{perspective:900px;background:linear-gradient(#bcd3e6,#e3edf3 40%)}
 #map.tilt #surface{transform:rotateX(52deg) scale(1.25);transform-origin:50% 62%}
-#navBar #navViewBtn{min-width:48px;padding:8px}
+/* Navigation, laid out like common turn-by-turn apps: maneuver card on top, arrival bar at the bottom. */
+body.navigating header,body.navigating #liveBar,body.navigating main,body.navigating #centerLive,body.navigating #bearingBtn,body.navigating #legendBtn,body.navigating .leaflet-control-zoom{display:none!important}
+body.navigating .pin{display:none}
+#navBar{position:fixed;top:8px;left:8px;right:8px;z-index:1200;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px #0005;color:white}
+#navBar[hidden],#navBottom[hidden],#navSpeed[hidden],#navRecenter[hidden]{display:none!important}
+#navMain{display:flex;align-items:center;gap:14px;background:#0b6b4b;padding:14px 16px}
+#navArrow{font-size:46px;line-height:1;min-width:50px;text-align:center}
+#navMain div{display:flex;flex-direction:column;min-width:0}
+#navDist{font-size:30px;line-height:1.1}#navText{font-size:18px;font-weight:bold;overflow-wrap:anywhere}
+#navNext{background:#08523a;padding:7px 16px;font-size:15px;display:flex;align-items:center;gap:8px}
+#navNext b{font-size:20px}
+body.navigating .leaflet-top{top:170px}
+#navBottom{position:fixed;left:0;right:0;bottom:0;z-index:1200;display:flex;align-items:center;gap:12px;background:white;color:#202124;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;box-shadow:0 -3px 14px #0003}
+.night #navBottom{background:#1f2427;color:#e8eaed}
+#navInfo{flex:1;display:flex;flex-direction:column;align-items:center}
+#navEta{font-size:26px;color:#188038}.night #navEta{color:#81c995}
+#navRest{font-size:15px;opacity:.8}
+#navBottom button{width:52px;height:52px;min-width:52px;border-radius:26px;margin:0;padding:0;background:#f1f3f4;color:inherit;font-size:26px;font-weight:normal}
+.night #navBottom button{background:#2d3337}
+#navClose{color:#d93025!important}
+#navMute svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+#navMute svg path:first-child{fill:currentColor}
+#navRecenter{position:fixed;left:12px;bottom:96px;z-index:1200;width:auto;display:flex;gap:6px;padding:0 16px;min-height:44px;border-radius:22px;background:white;color:#1a73e8;box-shadow:0 2px 8px #0004;font-weight:bold}
+#navRecenter svg{width:18px;height:18px;fill:#1a73e8}
+#navSpeed{position:fixed;left:12px;bottom:150px;z-index:1200;width:58px;height:58px;border-radius:50%;background:white;color:#202124;box-shadow:0 2px 8px #0004;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+#navSpeed b{font-size:20px}#navSpeed small{font-size:10px}
+.night #navSpeed,.night #navRecenter{background:#1f2427;color:#e8eaed}
+.navChevron{width:34px;height:34px;border-radius:50%;background:white;box-shadow:0 1px 6px #0006;position:relative}
+.navChevron:after{content:"";position:absolute;left:8px;top:5px;width:18px;height:22px;background:#1a73e8;clip-path:polygon(50% 0,100% 100%,50% 75%,0 100%)}
+#routeChip{background:#1a73e8}

@@ -8,6 +8,7 @@ function openMapMenu(){
   b.onclick=()=>{if(poiKey===key){clearPoi();return}findPoi(key,true)};keys.append(b);
  }
  markPoiKey();
+ el('navTilt').checked=navPref()==='3d';paintNavVoice();
  const radius=+el('poiRadius').value;
  set('mapPoiHint','Alle Treffer im Umkreis von '+radiusLabel(radius)+' um die Kartenmitte. Nochmal tippen blendet aus.');
  el('mapMenu').showModal();el('mapMenu').scrollTop=0;
@@ -76,7 +77,7 @@ function openLegend(){
  if(shown('plan'))row(legendSwatch('fill','#c9b28a',{a:.8}),'Bebauungsplan Wien','Amtlicher Plan der Stadt Wien als Bild. Details im Wiener Auskunftssystem.'+zl('plan'));
  const extras=[];
  if(poiKey&&poiLayer)extras.push(()=>{row(legendSwatch('dot','#007965'),amenities[poiKey],'Treffer aus OpenStreetMap.');row(legendSwatch('circle','#007965',{dash:[3,3]}),'Suchumkreis',radiusLabel(+el('poiRadius').value)+' um die Kartenmitte bei der Suche.')});
- if(typeof routeData!=='undefined'&&routeData)extras.push(()=>{row(legendSwatch('halo','#7c3aed'),'Route · '+routeModes[routeData.mode][1],'Ziel als violetter Punkt.')});
+ if(typeof routeData!=='undefined'&&routeData)extras.push(()=>{row(legendSwatch('line','#4b8cf5',{w:5}),'Route · '+routeModes[routeData.mode][1],'Ziel als roter Punkt. In der Navigation zeigt der blaue Pfeil deine Position und Richtung.')});
  if(flight&&map.hasLayer(flight))extras.push(()=>row(legendSwatch('line','#1463cd',{w:4}),'Tour','Aufgezeichneter Weg. Gelb: Position in der Timeline, orange Punkte: Pausen.'));
  if(routeLayer&&map.hasLayer(routeLayer))extras.push(()=>row(legendSwatch('dash','#c34c18',{w:3,dash:[6,4]}),'GPX-Track','Geladene GPX-Datei.'));
  if(tunnelLine&&map.hasLayer(tunnelLine))extras.push(()=>row(legendSwatch('dash','#ed7141',{w:4,dash:[4,5]}),'Tunnel-Schätzung','Weg ohne GPS, aus Sensoren geschätzt.'));

@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.55 · 20.12.2026
+
+Android-VersionCode 56. Navigation neu gestaltet nach bewährtem Muster: oben grüne Abbiegekarte mit Pfeil, Entfernung, Straße und „Dann …“ für das nächste Manöver; unten weiße Ankunftsleiste mit Restzeit in Minuten, Kilometern und Ankunftszeit, × zum Beenden und Ton-Knopf; eigene Position als blauer Richtungspfeil, Route blau, Tempo links unten, „Zentrieren“ nach Verschieben der Karte. Kopfzeile, Live-Leiste und Infofeld sind während der Navigation ausgeblendet. 3D-Ansicht und Sprachansagen stehen im Kartenmenü unter „Navigation“ (Standard 3D). Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.55.apk`
+
+```
+PENDING
+```
+
 ## 1.54 · 20.12.2026
 
 Android-VersionCode 55. Navigation: Die Karte folgt nur noch der Route (Richtung des aktuellen Abschnitts), Handybewegungen und Kompass drehen nichts mehr, auch nicht im Stand. Der Nord-Knopf heißt in der Navigation „Route“ und schaltet zwischen Route oben und Norden oben um. Gleicher Signaturschlüssel wie 1.25.

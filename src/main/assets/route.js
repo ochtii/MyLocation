@@ -18,7 +18,6 @@ function openRoute(ll,name){
  routeTarget={ll,name:name||'Ziel'};
  set('routeTarget',routeTarget.name);
  el('routeView').showModal();el('routeView').scrollTop=0;
- el('navVoice').checked=option('navVoice',true);
  markRouteMode();calcRoute();
 }
 function markRouteMode(){for(const b of el('routeModes').children)b.setAttribute('aria-pressed',String(b.dataset.mode===routeMode))}
@@ -73,9 +72,9 @@ async function calcRoute(){
 function drawRoute(r,fit){
  if(routeLayer2)routeLayer2.remove();
  routeLayer2=L.layerGroup().addTo(map);
- L.polyline(r.coords,{color:'#ffffff',weight:9,opacity:.9,interactive:false}).addTo(routeLayer2);
- L.polyline(r.coords,{color:'#7c3aed',weight:5,opacity:.95,interactive:false}).addTo(routeLayer2);
- L.circleMarker(r.to,{radius:8,color:'#fff',weight:3,fillColor:'#7c3aed',fillOpacity:1}).bindTooltip(routeTarget?.name||'Ziel').addTo(routeLayer2);
+ L.polyline(r.coords,{color:'#1557b0',weight:10,opacity:.95,interactive:false}).addTo(routeLayer2);
+ L.polyline(r.coords,{color:'#4b8cf5',weight:6,opacity:1,interactive:false}).addTo(routeLayer2);
+ L.circleMarker(r.to,{radius:8,color:'#fff',weight:3,fillColor:'#d93025',fillOpacity:1}).bindTooltip(routeTarget?.name||'Ziel').addTo(routeLayer2);
  if(fit)map.fitBounds(L.latLngBounds(r.coords),{padding:[40,40],maxZoom:17});
 }
 function clearRoute(){if(routeLayer2)routeLayer2.remove();routeLayer2=null;routeData=null;routeChip()}
@@ -127,12 +126,13 @@ function startNavigation(){
  if(!routeData)return;
  el('routeView').close();
  nav={route:routeData,index:0,off:0,said:new Set(),rerouting:false,lastReroute:0,target:routeTarget,ownLive:!live};
- el('navBar').hidden=false;document.body.classList.add('navigating');el('routeChip').hidden=true;
+ for(const id of ['navBar','navBottom','navSpeed'])el(id).hidden=false;document.body.classList.add('navigating');el('routeChip').hidden=true;
+ paintNavVoice();map.invalidateSize({animate:false});
  try{Device.keepAwake(true)}catch(e){}
  // Map collapses to full screen, view as chosen last time (3D: tilted, route direction up).
  nav.sheetWas=window.sheetClosed?sheetClosed():true;if(window.setSheet)setSheet(true);
- setNavView(localStorage.getItem('navView')||'3d');
- set('navText','Warte auf GPS …');set('navDist','');set('navArrow','●');set('navRest','');
+ setNavView(navPref());
+ set('navText','Warte auf GPS …');set('navDist','');set('navArrow','●');set('navRest','');set('navEta',routeTime(routeData.duration));el('navNext').hidden=true;
  if(!live)startLive();
  speak(routeData.steps[0]?.text||'Route gestartet');
  if(live&&fix)navUpdate(fix);
@@ -141,17 +141,23 @@ function stopNavigation(message){
  if(!nav)return;
  if(window.setSheet&&nav.sheetWas===false)setSheet(false);
  const ownLive=nav.ownLive;
- nav=null;el('navBar').hidden=true;document.body.classList.remove('navigating');routeChip();
+ nav=null;for(const id of ['navBar','navBottom','navSpeed','navRecenter'])el(id).hidden=true;document.body.classList.remove('navigating');routeChip();
+ if(navMarker){navMarker.remove();navMarker=null}map.invalidateSize({animate:false});
  try{Device.keepAwake(false)}catch(e){}
  navView=null;navCourse=null;navNorth=false;el('map').classList.remove('tilt');updateRotation();paintRotation();
  // Live mode ends with the navigation only if the navigation started it.
  if(ownLive&&live)stopLive();
  if(message)notice(message);
 }
+let navMarker=null;
+const navPref=()=>{try{return localStorage.getItem('navView')||'3d'}catch(e){return '3d'}};
+function navTiltChanged(on){try{localStorage.setItem('navView',on?'3d':'2d')}catch(e){}if(nav)setNavView(on?'3d':'2d')}
+function setNavVoice(on){if(window.Native)Native.save('navVoice',on);paintNavVoice()}
+function toggleNavVoice(){const on=!option('navVoice',true);setNavVoice(on);notice(on?'Sprachansagen an':'Sprachansagen aus')}
+function paintNavVoice(){const on=option('navVoice',true);el('navMute').setAttribute('aria-pressed',String(on));el('navWaves').style.display=on?'':'none';el('navMuted').style.display=on?'none':'';el('navVoiceMenu').checked=on}
+function navRecenter(){centerLive();if(nav&&fix)map.setView([fix.lat,fix.lon],navView==='3d'?18:17,{animate:false});el('navRecenter').hidden=true}
 function setNavView(v){
- navView=v;try{localStorage.setItem('navView',v)}catch(e){}
- el('map').classList.toggle('tilt',v==='3d');set('navViewBtn',v==='3d'?'2D':'3D');
- el('navViewBtn').setAttribute('aria-label',v==='3d'?'Vogelperspektive':'3D-Ansicht');
+ navView=v;el('map').classList.toggle('tilt',v==='3d');
  if(fix)map.setView([fix.lat,fix.lon],v==='3d'?18:17,{animate:false});
  map.invalidateSize({animate:false,pan:true});updateRotation();paintRotation();
 }
@@ -186,8 +192,15 @@ function navUpdate(d){
  if(k<0)k=r.steps.length-1;
  const s=r.steps[k],dist=Math.max(0,s.start-pr.along);
  set('navArrow',arrow(s.maneuver));set('navText',s.text);set('navDist',distText(dist));
+ const n2=r.steps[k+1];el('navNext').hidden=!n2||n2.start-s.start>300||s.maneuver.type==='arrive';
+ if(n2){set('navNextArrow',arrow(n2.maneuver));set('navNextText',n2.maneuver.type==='arrive'?'Ziel':n2.name||n2.text)}
+ set('navSpeedVal',Number.isFinite(d.speed)?Math.round(d.speed*3.6):'–');el('navRecenter').hidden=follow;
+ // Own position as a direction arrow pointing along the route.
+ const icon='<div class="navChevron" style="transform:rotate('+Math.round(navCourse||0)+'deg)"></div>';
+ if(!navMarker)navMarker=L.marker(pos,{interactive:false,keyboard:false,zIndexOffset:1000,icon:L.divIcon({className:'',html:icon,iconSize:[34,34],iconAnchor:[17,17]})}).addTo(map);
+ else{navMarker.setLatLng(pos);const e=navMarker.getElement()?.firstChild;if(e)e.style.transform='rotate('+Math.round(navCourse||0)+'deg)'}
  const speed=Number.isFinite(d.speed)&&d.speed>1?d.speed:r.distance/Math.max(1,r.duration);
- set('navRest',unit(left/1000,' km',left<10000?1:0)+' · '+routeTime(left/speed)+' · Ankunft '+clockShort(Date.now()+left/speed*1000));
+ set('navEta',routeTime(left/speed));set('navRest',unit(left/1000,' km',left<10000?1:0)+' · '+clockShort(Date.now()+left/speed*1000));
  const marks=r.mode==='car'?[[600,400],[200,120],[40,0]]:[[150,90],[30,0]];
  marks.forEach(([hi,lo],j)=>{
   const key=k+':'+j;
