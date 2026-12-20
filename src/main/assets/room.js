@@ -152,7 +152,7 @@ function plansPDF(entries){
   while(first||index<e.rows.length){
    let content='0.05 0.22 0.2 rg\n';
    const text=(x,y,t,size=10,bold=false)=>content+='BT /'+(bold?'B':'R')+' '+size+' Tf '+x+' '+(842-y)+' Td ('+escape(t)+') Tj ET\n';
-   text(40,42,'MyLocation   /   '+e.kind,19,true);text(410,40,date);
+   text(40,42,'geoGURU   /   '+e.kind,19,true);text(410,40,date);
    let y=120;
    if(first){
     text(40,69,e.title,13,true);

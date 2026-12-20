@@ -1,8 +1,10 @@
-# MyLocation
+# geoGURU
 
-MyLocation zeigt dir auf Android, in welchem politischen Bezirk Österreichs du gerade bist. Auf der Karte kannst du auch einen anderen Ort antippen. Der Marker zeigt dann den gewählten Punkt.
+![geoGURU](docs/geoguru-logo.jpg)
 
-## Funktionen auf einen Blick (Stand 1.57)
+geoGURU (früher MyLocation) zeigt dir auf Android, in welchem politischen Bezirk Österreichs du gerade bist. Auf der Karte kannst du auch einen anderen Ort antippen. Der Marker zeigt dann den gewählten Punkt.
+
+## Funktionen auf einen Blick (Stand 1.58)
 
 **Kartenmenü und Legende** (1.51): Das Filter-Symbol unter dem Kompass bündelt Kartenstil, Orte auf der Karte, Grenzen & Farben und Kartenebenen. Das Info-Symbol darunter zeigt die Legende für alles, was gerade aktiv ist.
 

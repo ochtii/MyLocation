@@ -53,7 +53,7 @@ public class Features implements SensorEventListener{
     if(!ok||url.length()>2048||url.contains(".."))throw new IOException();
     c=(HttpURLConnection)new URL(url).openConnection();
     c.setInstanceFollowRedirects(false);c.setConnectTimeout(6000);c.setReadTimeout(18000);
-    c.setRequestProperty("User-Agent","MyLocationAT/1.57 (github.com/ochtii/MyLocation)");
+    c.setRequestProperty("User-Agent","geoGURU/1.58 (github.com/ochtii/MyLocation)");
     if(c.getResponseCode()!=200)throw new IOException();
     byte[] data=read(c.getInputStream(),4000000);
     if(data.length>2 && data[0]==31 && data[1]==(byte)139)data=read(new GZIPInputStream(new ByteArrayInputStream(data)),6000000);
@@ -214,7 +214,7 @@ public class Features implements SensorEventListener{
     String url=weather?"https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&timeformat=unixtime":
      "https://kataster.bev.gv.at/tiles/kataster/16/"+x+"/"+y+".pbf";
     c=(HttpURLConnection)new URL(url).openConnection();
-    c.setRequestProperty("User-Agent","MyLocationAT/1.57 (at.mylocation.bezirk)");
+    c.setRequestProperty("User-Agent","geoGURU/1.58 (at.mylocation.bezirk)");
     c.setConnectTimeout(8500);c.setReadTimeout(10000);c.setInstanceFollowRedirects(false);
     byte[] data=read(c.getInputStream(),3000000);
     if(data.length>2 && data[0]==31 && data[1]==(byte)139)data=read(new GZIPInputStream(new ByteArrayInputStream(data)),5000000);
@@ -229,7 +229,7 @@ public class Features implements SensorEventListener{
    try{
     String url="https://voibos.rechenraum.com/voibos/voibos?name=hoehenservice&Koordinate="+lon+","+lat+"&CRS=4326";
     c=(HttpURLConnection)new URL(url).openConnection();
-    c.setRequestProperty("User-Agent","MyLocationAT/1.57 (at.mylocation.bezirk)");
+    c.setRequestProperty("User-Agent","geoGURU/1.58 (at.mylocation.bezirk)");
     c.setConnectTimeout(8000);c.setReadTimeout(10000);c.setInstanceFollowRedirects(false);
     JSONObject data=new JSONObject(new String(read(c.getInputStream(),65536),"UTF-8"));
     if(!"erfolgreich".equals(data.optString("abfragestatus"))||data.isNull("hoeheDTM"))throw new IOException();
@@ -246,7 +246,7 @@ public class Features implements SensorEventListener{
    try{
     String url="https://api.open-meteo.com/v1/elevation?latitude="+lat1+","+lat2+"&longitude="+lon1+","+lon2;
     c=(HttpURLConnection)new URL(url).openConnection();
-    c.setRequestProperty("User-Agent","MyLocationAT/1.57 (at.mylocation.bezirk)");
+    c.setRequestProperty("User-Agent","geoGURU/1.58 (at.mylocation.bezirk)");
     c.setConnectTimeout(8000);c.setReadTimeout(10000);c.setInstanceFollowRedirects(false);
     JSONArray values=new JSONObject(new String(read(c.getInputStream(),65536),"UTF-8")).getJSONArray("elevation");
     if(values.length()!=2||values.isNull(0)||values.isNull(1))throw new IOException();
@@ -283,7 +283,7 @@ public class Features implements SensorEventListener{
    boolean load=content.isEmpty();
    Intent i=new Intent(load?Intent.ACTION_OPEN_DOCUMENT:Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE);
    i.setType(load?"*/*":"application/gpx+xml");
-   if(!load)i.putExtra(Intent.EXTRA_TITLE,"MyLocation-"+System.currentTimeMillis()+".gpx");
+   if(!load)i.putExtra(Intent.EXTRA_TITLE,"geoGURU-"+System.currentTimeMillis()+".gpx");
    try{a.startActivityForResult(i,load?81:82);}catch(Exception e){toast("Dateiauswahl nicht verfügbar");}
   }});
  }
@@ -375,12 +375,12 @@ public class Features implements SensorEventListener{
    try(FileOutputStream stream=new FileOutputStream(f)){out.compress(Bitmap.CompressFormat.JPEG,93,stream);}
    if(android.os.Build.VERSION.SDK_INT>=29){
     ContentValues values=new ContentValues();values.put("_display_name",f.getName());values.put("mime_type","image/jpeg");
-    values.put("relative_path","Pictures/MyLocation");values.put("is_pending",1);
+    values.put("relative_path","Pictures/geoGURU");values.put("is_pending",1);
     Uri u=null;
     try{
      u=a.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI,values);
      try(OutputStream stream=a.getContentResolver().openOutputStream(u)){out.compress(Bitmap.CompressFormat.JPEG,93,stream);}
-     values.clear();values.put("is_pending",0);a.getContentResolver().update(u,values,null,null);toast("Foto in Pictures/MyLocation gespeichert");
+     values.clear();values.put("is_pending",0);a.getContentResolver().update(u,values,null,null);toast("Foto in Pictures/geoGURU gespeichert");
     }catch(Exception e){if(u!=null)a.getContentResolver().delete(u,null,null);toast("Bitte über Teilen speichern");}
    }
    share(f,"image/jpeg");

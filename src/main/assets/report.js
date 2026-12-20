@@ -55,7 +55,7 @@ function protocolPDF(doc,image){
  while(index<doc.points.length){
   let content='0.05 0.22 0.2 rg\n';
   const text=(x,y,t,size=10,bold=false)=>content+='BT /'+(bold?'B':'R')+' '+size+' Tf '+x+' '+(842-y)+' Td ('+escape(t)+') Tj ET\n';
-  text(40,42,'MyLocation   /   Messprotokoll',19,true);text(410,40,doc.date);
+  text(40,42,'geoGURU   /   Messprotokoll',19,true);text(410,40,doc.date);
   text(40,69,doc.title,13,true);
   text(40,90,doc.summary,11);
   let y=120;
@@ -75,7 +75,7 @@ function protocolPDF(doc,image){
    index++;y+=20;
   }
   text(40,791,'WGS 84 · Näherungswerte zur Orientierung · keine amtliche Vermessung',9);
-  text(40,809,doc.points.some(p=>p.mock)?'Enthält simulierte Positionen':'MyLocation 1.23',9);
+  text(40,809,doc.points.some(p=>p.mock)?'Enthält simulierte Positionen':'geoGURU',9);
   text(495,809,'Seite '+(pages.length+1),9);
   const id=objects.push(stream(content))-1;
   pages.push(objects.push('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /R 3 0 R /B 4 0 R >> /XObject << /Map 5 0 R >> >> /Contents '+id+' 0 R >>')-1);

@@ -38,7 +38,7 @@ public final class TrackService extends Service {
   int flags=PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT;
   String body=live?(r.recording?text+" · "+tourText:text):tourText;
   Notification.Builder b=new Notification.Builder(c,CHANNEL)
-   .setSmallIcon(R.drawable.pin).setContentTitle(live?"MyLocation · Live":"MyLocation · Touren").setContentText(body)
+   .setSmallIcon(R.drawable.pin).setContentTitle(live?"geoGURU · Live":"geoGURU · Touren").setContentText(body)
    .setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false).setCategory(Notification.CATEGORY_NAVIGATION)
    .setContentIntent(PendingIntent.getActivity(c,41,open,flags));
   if(live){

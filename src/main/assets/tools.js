@@ -65,7 +65,7 @@ function showQR(){
 }
 function shoot(){
  if(!point)return;
- const note=['MyLocation  ·  '+new Date().toLocaleString('de-AT'),el('coords').textContent,!ownPoint?'Kartenpunkt':live&&fix?'Messung '+clock(fix.time)+' · ± '+unit(fix.acc,' m'):caption,addressText];
+ const note=['geoGURU  ·  '+new Date().toLocaleString('de-AT'),el('coords').textContent,!ownPoint?'Kartenpunkt':live&&fix?'Messung '+clock(fix.time)+' · ± '+unit(fix.acc,' m'):caption,addressText];
  if(el('district').textContent!=='–')note.push(el('district').textContent+' · '+el('state').textContent);
  if(live&&fix&&Number.isFinite(currentHeight))note.push('Höhe '+unit(currentHeight,' m'));
  el('tools').close();Native.camera(note.filter(v=>v).join('\n'));
@@ -83,7 +83,7 @@ function closeOverlay(){
 function showVersion(){
  let v=null;try{v=JSON.parse(Native.version())}catch(e){}
  if(!v||!v.name)return;
- set('appTitle','MyLocation · '+v.name);set('infoVersion',' · Version '+v.name);
+ set('appTitle','geoGURU · '+v.name);set('infoVersion',' · Version '+v.name);
  set('appVersion','Version '+v.name+' · Build '+v.code+(v.updated?' · installiert '+new Date(v.updated).toLocaleDateString('de-AT'):''));
 }
 function initTools(){

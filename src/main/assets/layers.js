@@ -168,7 +168,7 @@ async function contourTile(x,y,level,z,group){
  paths.forEach((p,i)=>{if(p.length)atlasLine(group,p,'#905627',i?1.6:.8)});
 }
 function profileUrl(a,b,n){
- return terrainURL+'profilservice&beschriftung=MyLocation&CRS=4326&ueberhoehung=1&hintergrund=bmapgrau&stuetzpunktanzahl='+n+'&output=JSONDownload&startkoordinate='+a.lng+','+a.lat+'&zielkoordinate='+b.lng+','+b.lat;
+ return terrainURL+'profilservice&beschriftung=geoGURU&CRS=4326&ueberhoehung=1&hintergrund=bmapgrau&stuetzpunktanzahl='+n+'&output=JSONDownload&startkoordinate='+a.lng+','+a.lat+'&zielkoordinate='+b.lng+','+b.lat;
 }
 async function terrainProfile(){
  const [a,b]=taps;if(!a||!b)return;

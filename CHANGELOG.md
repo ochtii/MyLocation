@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.58 · 20.12.2026
+
+Android-VersionCode 59. Neuer Name **geoGURU** mit neuem Logo: App-Name, adaptives Launcher-Icon, Logo und Schriftzug in der Kopfzeile, Widget, Benachrichtigungen, PDF-Kopfzeilen, GPX und Fotoordner (Bilder/geoGURU). Paketname bleibt at.mylocation.bezirk, die App aktualisiert sich also wie gewohnt über die alte Version. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `geoGURU-1.58.apk`
+
+```
+PENDING
+```
+
 ## 1.57 · 20.12.2026
 
 Android-VersionCode 58. Luftbildvergleich: Standort-Knopf springt zur eigenen Position und markiert sie in beiden Bildern; beim Wechsel des Jahres bleiben Ausschnitt und Zoom unverändert. Gleicher Signaturschlüssel wie 1.25.

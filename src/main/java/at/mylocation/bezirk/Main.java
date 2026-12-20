@@ -17,7 +17,7 @@ public class Main extends Activity implements LocationListener {
  getWindow().setStatusBarColor(Build.VERSION.SDK_INT>=31?getColor(android.R.color.system_accent1_800):0xff103c35);
  lm=(LocationManager)getSystemService(LOCATION_SERVICE);
  w=new WebView(this);setContentView(w);
- WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.57 (at.mylocation.bezirk)");
+ WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" geoGURU/1.58 (at.mylocation.bezirk)");
  w.setWebChromeClient(new WebChromeClient());
  // Keep the page alive while a tour runs in the background.
  w.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT,false);
@@ -55,7 +55,7 @@ public class Main extends Activity implements LocationListener {
     for(int k=0;k<6;k++){
      java.net.HttpURLConnection c=(java.net.HttpURLConnection)new java.net.URL(url).openConnection();
      c.setInstanceFollowRedirects(false);c.setConnectTimeout(8000);c.setReadTimeout(8000);
-     c.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android) MyLocationAT");
+     c.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android) geoGURU");
      int code=c.getResponseCode();String next=c.getHeaderField("Location");c.disconnect();
      if(code/100!=3||next==null)break;
      url=new java.net.URL(new java.net.URL(url),next).toString();

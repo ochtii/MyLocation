@@ -321,7 +321,7 @@ function updateTour(force=false){
 function exportGpx(){
  if(!trip.length)return;
  const segments=trip.map(seg=>'<trkseg>'+seg.map(r=>'<trkpt lat="'+r.p[0]+'" lon="'+r.p[1]+'">'+(Number.isFinite(r.elev)?'<ele>'+r.elev+'</ele>':'')+'<time>'+new Date(r.t).toISOString()+'</time></trkpt>').join('')+'</trkseg>').join('');
- Native.document('<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="MyLocation" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>MyLocation</name>'+segments+'</trk></gpx>');
+ Native.document('<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="geoGURU" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>geoGURU</name>'+segments+'</trk></gpx>');
 }
 function loadGpx(xml){
  try{
