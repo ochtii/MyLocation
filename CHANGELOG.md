@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.41 · 20.12.2026
+
+Android-VersionCode 42. Fehlerbehebung: Wird ein Ort aus der Suche, aus „In der Nähe“ oder bei einer Versteigerung gewählt, während noch eine Standortabfrage läuft, bricht die App die Abfrage ab und setzt den gewählten Punkt. Ortsdetails und Grundstücksbericht öffnen dann für diesen Ort. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.41.apk`
+
+```
+18e0d3d83c879147241015dbc9f56c71e8b24a81609ca503e0afb1144cdaa7ea
+```
+
 ## 1.40 · 19.12.2026
 
 Android-VersionCode 41. Neu: Zwangsversteigerungen aus der Ediktsdatei der Justiz unter Werkzeuge. Alle kommenden Versteigerungen in Österreich, filterbar nach Art (Haus, Wohnung, Grundstück, Sonstiges) und Umkreis, als Liste oder farbige Punkte auf der Karte. Jedes Edikt zeigt Schätzwert, geringstes Gebot, Vadium, Termin, Besichtigung, Flächen, Beschreibung und die Links zu Gutachten, Plänen und Fotos. „Auf der Karte & Grundstücksbericht“ findet das Grundstück über Katastralgemeinde und Grundstücksnummer aus dem Edikt und öffnet den Bericht. Der Grundstücksbericht zeigt die Flächenwidmung jetzt in allen Bundesländern über die Dienste der Länder (Niederösterreich als Widmungsumhüllende). Unter Dienste lassen sich alle Widmungsdienste und die Ediktsdatei testen. Gleicher Signaturschlüssel wie 1.25.
