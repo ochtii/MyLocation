@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.63 · 20.12.2026
+
+Android-VersionCode 64. Navigation: schmale Live-Leiste ganz oben mit GPS-Status, Höhe und Genauigkeit (Tempo steht in der Tempoblase). Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `geoGURU-1.63.apk`
+
+```
+PENDING
+```
+
 ## 1.62 · 20.12.2026
 
 Android-VersionCode 63. Ausland: Gemeinde, Bezirk und Region mit Einwohnern, Fläche, Dichte und Nachbargemeinden für Deutschland, Tschechien, Slowakei, Ungarn, Slowenien, Italien, Schweiz, Liechtenstein, Belgien, Niederlande, Schweden und Norwegen (eigene Ortsdetails, Daten je Land beim ersten Besuch geladen). Adresse: Fallback auf OpenStreetMap Nominatim, wenn der Android-Adressdienst nichts liefert. Gleicher Signaturschlüssel wie 1.25.

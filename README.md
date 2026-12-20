@@ -4,7 +4,7 @@
 
 geoGURU (früher MyLocation) zeigt dir auf Android, in welchem politischen Bezirk Österreichs du gerade bist. Auf der Karte kannst du auch einen anderen Ort antippen. Der Marker zeigt dann den gewählten Punkt.
 
-## Funktionen auf einen Blick (Stand 1.62)
+## Funktionen auf einen Blick (Stand 1.63)
 
 **Ausland** (neu in 1.62): In Deutschland, Tschechien, der Slowakei, Ungarn, Slowenien, Italien, der Schweiz, Liechtenstein, Belgien, den Niederlanden, Schweden und Norwegen zeigt die Karte Gemeinde, Bezirk (Kreis, Okres, Járás, Provinz, Arrondissement, Bezirk) und Region (Bundesland, Kraj, Komitat, Kanton, Provinz, Län, Fylke) samt Adresse. Die Ortsdetails zeigen Einwohner 2024, Fläche und Dichte jeder Ebene und die Nachbargemeinden. Die Daten (Eurostat GISCO 2024, Bezirke in CZ/SK/HU/CH aus OpenStreetMap) lädt die App pro Land beim ersten Besuch von GitHub (`data/abroad/`, erzeugt mit `scripts/geo/abroad.py`) und speichert sie am Gerät. Die Auslandsfunktionen sind von den österreichischen getrennt (`abroad.js`).
 
