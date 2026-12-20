@@ -55,19 +55,20 @@ async function buildReplay(r){
   const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,h=(a,b)=>heights[b*W+a];
   return (h(i,j)*(1-u)+h(i+1,j)*u)*(1-v)+(h(i,j+1)*(1-u)+h(i+1,j+1)*u)*v;
  };
- const N=128,ex=half>15000?1.8:1.4;
+ const N=200,ex=half>15000?1.8:1.4;
  let lo=Infinity,hi=-Infinity;const grid=new Float32Array((N+1)*(N+1));
  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
   const h=sample(box.n-(box.n-box.s)*j/N,box.w+(box.e-box.w)*i/N);grid[j*(N+1)+i]=h;lo=Math.min(lo,h);hi=Math.max(hi,h);
  }
  const toXYZ=(lat,lon,h)=>[(lon-lon0)*kx,(h-lo)*ex,-(lat-lat0)*ky];
- const pos=new Float32Array((N+1)*(N+1)*3),col=new Float32Array((N+1)*(N+1)*3),cell=2*half/N;
+ const pos=new Float32Array((N+1)*(N+1)*3),col=new Float32Array((N+1)*(N+1)*3),shade=new Float32Array((N+1)*(N+1)),geo=new Float32Array((N+1)*(N+1)*2),cell=2*half/N;
  for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
   const k=j*(N+1)+i,h=grid[k];
   pos.set([-half+cell*i,(h-lo)*ex,-half+cell*j],k*3);
   const hx=grid[j*(N+1)+Math.min(N,i+1)]-grid[j*(N+1)+Math.max(0,i-1)],hz=grid[Math.min(N,j+1)*(N+1)+i]-grid[Math.max(0,j-1)*(N+1)+i];
   const nx=-hx*ex/(2*cell),nz=-hz*ex/(2*cell),len=Math.hypot(nx,1,nz);
-  const light=Math.max(.25,(nx*-.5+1*.75+nz*-.43)/len);
+  const light=Math.max(.25,(nx*-.5+1*.75+nz*-.43)/len);shade[k]=light;
+  geo.set([box.n-(box.n-box.s)*j/N,box.w+(box.e-box.w)*i/N],k*2);
   const t=(h-lo)/Math.max(1,hi-lo),base=h>1800?[.92,.92,.9]:t<.5?[.36+.3*t,.58+.1*t,.33]:[.62+.2*(t-.5),.6-.1*(t-.5),.42];
   col.set(base.map(v=>Math.min(1,v*light*1.15)),k*3);
  }
@@ -75,21 +76,62 @@ async function buildReplay(r){
  for(let j=0,q=0;j<N;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+1,c=a+N+1,d=c+1;idx.set([a,c,b,b,c,d],q);q+=6}
  const gl=r.gl,shader=(type,src)=>{const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);return sh};
  const prog=gl.createProgram();
- gl.attachShader(prog,shader(gl.VERTEX_SHADER,'attribute vec3 p;attribute vec3 c;uniform mat4 m;uniform vec3 eye;uniform float fog;varying vec3 v;void main(){gl_Position=m*vec4(p,1.);float f=clamp(distance(p,eye)/fog,0.,1.);v=mix(c,vec3(.78,.86,.92),f*f);}'));
- gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 v;void main(){gl_FragColor=vec4(v,1.);}'));
+ gl.attachShader(prog,shader(gl.VERTEX_SHADER,'attribute vec3 p;attribute vec3 c;attribute vec2 uv;attribute float s;uniform mat4 m;uniform vec3 eye;uniform float fog;varying vec3 v;varying vec2 t;varying float l;varying float f;void main(){gl_Position=m*vec4(p,1.);f=clamp(distance(p,eye)/fog,0.,1.);f*=f;v=c;t=uv;l=s;}'));
+ gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 v;varying vec2 t;varying float l;varying float f;uniform sampler2D img;uniform float tex;void main(){vec3 a=texture2D(img,t).rgb*(.45+.65*l);gl_FragColor=vec4(mix(mix(v,a,tex),vec3(.78,.86,.92),f),1.);}'));
  gl.linkProgram(prog);gl.useProgram(prog);
  const buffer=(data,name,size)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);const l=gl.getAttribLocation(prog,name);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,size,gl.FLOAT,false,0,0)};
- buffer(pos,'p',3);buffer(col,'c',3);
+ buffer(pos,'p',3);buffer(col,'c',3);buffer(shade,'s',1);
+ const uvBuf=gl.createBuffer(),uvLoc=gl.getAttribLocation(prog,'uv');
+ gl.bindBuffer(gl.ARRAY_BUFFER,uvBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array((N+1)*(N+1)*2),gl.STATIC_DRAW);
+ gl.enableVertexAttribArray(uvLoc);gl.vertexAttribPointer(uvLoc,2,gl.FLOAT,false,0,0);
  const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);
  gl.enable(gl.DEPTH_TEST);
  const track=rows.map(row=>{const h=sample(...row.p);return {...row,xyz:toXYZ(row.p[0],row.p[1],h+4/ex),ground:h}});
  Object.assign(r,{groundY:(x,zz)=>(sample(lat0-zz/ky,lon0+x/kx)-lo)*ex,prog,count:idx.length,track,half,lo,hi,ex,state:'ready',t0:rows[0].t,t1:rows[rows.length-1].t,
-  uM:gl.getUniformLocation(prog,'m'),uEye:gl.getUniformLocation(prog,'eye'),uFog:gl.getUniformLocation(prog,'fog')});
+  uM:gl.getUniformLocation(prog,'m'),uEye:gl.getUniformLocation(prog,'eye'),uFog:gl.getUniformLocation(prog,'fog'),uTex:gl.getUniformLocation(prog,'tex'),texOn:0});
+ replayImagery(r,box,geo,uvBuf).catch(()=>{});
  // Default pace: the whole tour in about a minute.
  r.speed=Math.max(1,(r.t1-r.t0)/60000);
  set('replayInfo',(r.source.timed?'':'GPX ohne Zeiten · gleichmäßig 50 km/h · ')+'Ziehen dreht die Ansicht');
  replayButtons();r.playing=true;r.last=performance.now();
  r.frame=requestAnimationFrame(t=>replayFrame(r,t));
+}
+// Drapes an aerial photo (basemap.at, Austria) or, where there is none, the OpenStreetMap map over
+// the terrain. Tiles are mosaicked into one power-of-two texture so mipmaps keep the oblique view sharp.
+async function replayImagery(r,box,geo,uvBuf){
+ const gl=r.gl,maxTex=Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE)||2048);
+ const tile=(lat,lon,z)=>{const p=map.project([lat,lon],z);return [p.x/256,p.y/256]};
+ let z=18;
+ for(;z>5;z--){const [a,b]=tile(box.n,box.w,z),[c,d]=tile(box.s,box.e,z),nx=Math.floor(c)-Math.floor(a)+1,ny=Math.floor(d)-Math.floor(b)+1;
+  if(nx*ny<=100&&Math.max(nx,ny)*256<=maxTex*1.5)break}
+ const [fx0,fy0]=tile(box.n,box.w,z),[fx1,fy1]=tile(box.s,box.e,z);
+ const x0=Math.floor(fx0),y0=Math.floor(fy0),nx=Math.floor(fx1)-x0+1,ny=Math.floor(fy1)-y0+1;
+ let size=256;while(size<Math.max(nx,ny)*256&&size<maxTex)size*=2;
+ const cv=document.createElement('canvas');cv.width=cv.height=size;const ctx=cv.getContext('2d');
+ ctx.fillStyle='#c9d3c4';ctx.fillRect(0,0,size,size);
+ const sx=size/(nx*256),sy=size/(ny*256);
+ const load=async url=>{const img=new Image();img.src='data:image/'+(url.endsWith('png')?'png':'jpeg')+';base64,'+await download(url,true);await img.decode();return img};
+ const austria=box.s<49.1&&box.n>46.3&&box.w<17.2&&box.e>9.5;
+ let photos=0,maps=0;
+ set('replayInfo','Luftbild wird geladen …');
+ await Promise.all([...Array(nx*ny).keys()].map(async k=>{
+  const tx=x0+k%nx,ty=y0+Math.floor(k/nx);let img=null;
+  if(austria)try{img=await load('https://maps.wien.gv.at/basemap/bmaporthofoto30cm/normal/google3857/'+z+'/'+ty+'/'+tx+'.jpeg');photos++}catch(e){}
+  if(!img)try{img=await load('https://tile.openstreetmap.org/'+Math.min(z,19)+'/'+tx+'/'+ty+'.png');maps++}catch(e){}
+  if(img&&replay===r)ctx.drawImage(img,(tx-x0)*256*sx,(ty-y0)*256*sy,256*sx+.5,256*sy+.5);
+ }));
+ if(replay!==r)return;
+ if(!photos&&!maps){set('replayInfo','Luftbild nicht verfügbar · Ziehen dreht die Ansicht');return}
+ const uv=new Float32Array(geo.length);
+ for(let k=0;k<geo.length;k+=2){const [u,v]=tile(geo[k],geo[k+1],z);uv[k]=(u-x0)/nx;uv[k+1]=(v-y0)/ny}
+ gl.bindBuffer(gl.ARRAY_BUFFER,uvBuf);gl.bufferData(gl.ARRAY_BUFFER,uv,gl.STATIC_DRAW);
+ const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,cv);gl.generateMipmap(gl.TEXTURE_2D);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ const ext=gl.getExtension('EXT_texture_filter_anisotropic');if(ext)gl.texParameterf(gl.TEXTURE_2D,ext.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+ r.texOn=1;r.credit=photos?(maps?'Luftbild © basemap.at, Karte © OpenStreetMap':'Luftbild © basemap.at'):'Karte © OpenStreetMap';
+ set('replayInfo',(r.source.timed?'':'GPX ohne Zeiten · gleichmäßig 50 km/h · ')+'Ziehen dreht die Ansicht · '+r.credit);
 }
 function replayAt(r,time){
  const tr=r.track;let a=0,b=tr.length-1;
@@ -136,7 +178,7 @@ function replayFrame(r,now){
  const near=Math.max(5,r.half*.002),far=r.half*8;
  const mvp=M.mul(M.persp(.9,cw/ch,near,far),M.look(eye,at));
  gl.viewport(0,0,c.width,c.height);gl.clearColor(.78,.86,.92,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- gl.uniformMatrix4fv(r.uM,false,mvp);gl.uniform3fv(r.uEye,eye);gl.uniform1f(r.uFog,r.half*(r.mode==='chase'?2.5:5));
+ gl.uniformMatrix4fv(r.uM,false,mvp);gl.uniform1f(r.uTex,r.texOn);gl.uniform3fv(r.uEye,eye);gl.uniform1f(r.uFog,r.half*(r.mode==='chase'?2.5:5));
  gl.drawElements(gl.TRIANGLES,r.count,gl.UNSIGNED_SHORT,0);
  // Overlay: track behind (orange) and ahead (white), marker and figures.
  const ctx=o.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);

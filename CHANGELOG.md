@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.50 · 20.12.2026
+
+Android-VersionCode 51. 3D-Replay und 3D-Route: Das Gelände trägt jetzt das Luftbild von basemap.at (außerhalb Österreichs die OpenStreetMap-Karte), mit Hangschattierung und feinerem Geländenetz statt der einfarbigen Fläche. Das Luftbild wird nach dem Gelände nachgeladen und bleibt auch in Schrägsicht scharf. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.50.apk`
+
+```
+PENDING
+```
+
 ## 1.49 · 20.12.2026
 
 Android-VersionCode 50. Route & Navigation: Treffer aus „In der Nähe“ haben im Popup auf der Karte den Knopf „Route hierher“. Der Routenplaner rechnet zu Fuß, mit dem Rad oder mit dem Auto (OSRM der FOSSGIS, OpenStreetMap-Daten) und zeigt Strecke, Dauer, Ankunft und Wegbeschreibung. „3D-Ansicht“ fliegt die Route über das Geländemodell. „Navigation starten“ startet den Live-Modus mit Abbiegeleiste, Reststrecke, Ankunftszeit, deutschen Sprachansagen (abschaltbar) und Neuberechnung beim Abkommen von der Route; der Bildschirm bleibt dabei an. README auf den aktuellen Stand gebracht. Gleicher Signaturschlüssel wie 1.25.

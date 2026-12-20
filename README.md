@@ -2,13 +2,13 @@
 
 MyLocation zeigt dir auf Android, in welchem politischen Bezirk Österreichs du gerade bist. Auf der Karte kannst du auch einen anderen Ort antippen. Der Marker zeigt dann den gewählten Punkt.
 
-## Funktionen auf einen Blick (Stand 1.49)
+## Funktionen auf einen Blick (Stand 1.50)
 
 **Route & Navigation** (neu in 1.49): Unter **In der Nähe** hat jeder Treffer auf der Karte im Popup den Knopf **Route hierher**. Der Routenplaner rechnet vom aktuellen Standort zu Fuß, mit dem Rad oder mit dem Auto (OSRM-Server der FOSSGIS mit OpenStreetMap-Daten). Er zeigt Strecke, Dauer, Ankunftszeit und eine Wegbeschreibung, deren Schritte auf der Karte anspringbar sind. **3D-Ansicht** fliegt die Route über das Geländemodell. **Navigation starten** startet den Live-Modus mit einer Leiste für den nächsten Abbiegehinweis, Entfernung, Reststrecke und Ankunft. Dazu kommen deutsche Sprachansagen (abschaltbar) und eine automatische Neuberechnung, wenn du von der Route abkommst. Der Bildschirm bleibt während der Navigation an. Start, Ziel und Profil gehen an routing.openstreetmap.de.
 
 **Touren** (1.46, 1.48): Die Aufzeichnung läuft nativ in einem Vordergrunddienst. Im Modus **Automatisch** startet eine Tour ab 150 m Fortbewegung oder 50 Schritten am Stück. Sie endet nach 15 Minuten im Umkreis von 150 m ohne Gehen, das Ende wird auf die Ankunft gesetzt, und sie wird selbst gespeichert. **Auto-Stopp sperren** hält eine Tour offen. Pausen zählen ab einer einstellbaren Stillstandszeit oder per Pause-Knopf. Im manuellen Modus läuft eine Tour nur bei offenem Tour-Bildschirm und wird nach **Tour beenden** gespeichert oder verworfen. Die Timeline zeigt Höhe, Tempo, Pausen und Highlights (Top-Speed, Beschleunigung, Bremsung, Querkraft). Das Tour-Archiv bietet Anzeigen, GPX-Export, 3D-Replay und Löschen. Benötigt Standort „Immer zulassen“, Benachrichtigungen, „Körperliche Aktivität“ und keine Akku-Optimierung.
 
-**3D-Replay und Tunnel-Navigation** (1.36): Touren, GPX-Dateien und Routen fliegen über ein Geländemodell, mit Verfolgerkamera oder drehbarer Übersicht. Fällt GPS während der Fahrt aus, schätzt die App die Position mit Gyroskop und Beschleunigungssensor weiter.
+**3D-Replay und Tunnel-Navigation** (1.36, 1.50): Touren, GPX-Dateien und Routen fliegen über ein Geländemodell mit Luftbild von basemap.at (außerhalb Österreichs OpenStreetMap-Karte), mit Verfolgerkamera oder drehbarer Übersicht. Fällt GPS während der Fahrt aus, schätzt die App die Position mit Gyroskop und Beschleunigungssensor weiter.
 
 **Grundstücksbericht** (1.33 bis 1.45): Für einen Punkt das Grundstück aus dem BEV-Kataster mit Grenze und Fläche, Katastralgemeinde, Verwaltung, Flächenwidmung als Klartext in allen Bundesländern (Länderdienste, Kärnten ungeprüft), Hochwasserflächen HQ30/HQ100/HQ300 und Gefahrenzonen der WLV mit „liegt in der Fläche“, „Nein“ mit Entfernung oder „nicht untersucht“, Baugrundpreis von Gemeinde und Bezirk samt grobem Grundwert, Geländehöhe, Hangneigung und Luftbild. Alles auch als PDF.
 
