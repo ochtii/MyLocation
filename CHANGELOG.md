@@ -7,7 +7,7 @@ Android-VersionCode 51. 3D-Replay und 3D-Route: Das Gelände trägt jetzt das Lu
 SHA-256 von `MyLocation-1.50.apk`
 
 ```
-PENDING
+744fbf3c6835ae9983649c951571c098933833935f7bf3f791da5f4b8c2fe2c5
 ```
 
 ## 1.49 · 20.12.2026
