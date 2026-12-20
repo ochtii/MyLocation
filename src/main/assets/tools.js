@@ -175,9 +175,9 @@ function initRotation(map){
  function tick(){
   frameId=0;
   if(fingers.size)return;
-  // In 3D navigation the map follows the route direction instead of the compass.
-  const nav3d=navView==='3d'&&Number.isFinite(navCourse),heading=nav3d?navCourse:azimuth;
-  const active=(enabled||nav3d) && Number.isFinite(heading);
+  // During navigation (3D and bird's eye) the map turns with the direction of travel, standing still with the compass.
+  const navOn=!!navView,heading=navOn&&Number.isFinite(navCourse)?navCourse:azimuth;
+  const active=(enabled||navOn) && Number.isFinite(heading);
   if(active!==expanded){expanded=active;paintMode();resize()}
   const delta=((heading-degrees+540)%360)-180;
   if(!active)degrees=0;
@@ -189,7 +189,7 @@ function initRotation(map){
   scene.style.transform='rotate('+(-degrees)+'deg)';
   surface.style.setProperty('--upright',degrees+'deg');
  }
- updateRotation=()=>{if(!frameId&&(enabled||expanded||navView==='3d'))frameId=requestAnimationFrame(tick)};
+ updateRotation=()=>{if(!frameId&&(enabled||expanded||navView))frameId=requestAnimationFrame(tick)};
  function paintMode(){
   button.setAttribute('aria-pressed',String(enabled));
   set('orientationLabel',enabled?(Number.isFinite(azimuth)?'Auto':'Warte…'):'Nord');

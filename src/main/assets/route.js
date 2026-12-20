@@ -173,7 +173,8 @@ function navUpdate(d){
  const pr=project(r,pos,nav.index);
  const limit=r.mode==='car'?60:35;
  if(pr.d>limit&&(d.acc||99)<40){nav.off++;}else{nav.off=0;nav.index=pr.i;}
- if(!nav.off){const a=r.coords[pr.i],b=r.coords[Math.min(r.coords.length-1,pr.i+1)];if(a!==b){const y=Math.sin((b[1]-a[1])*Math.PI/180)*Math.cos(b[0]*Math.PI/180),x=Math.cos(a[0]*Math.PI/180)*Math.sin(b[0]*Math.PI/180)-Math.sin(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.cos((b[1]-a[1])*Math.PI/180);navCourse=(Math.atan2(y,x)*180/Math.PI+360)%360;updateRotation()}}
+ if((d.speed??1)<0.4&&Number.isFinite(azimuth)){navCourse=null;updateRotation()}
+ else if(!nav.off){const a=r.coords[pr.i],b=r.coords[Math.min(r.coords.length-1,pr.i+1)];if(a!==b){const y=Math.sin((b[1]-a[1])*Math.PI/180)*Math.cos(b[0]*Math.PI/180),x=Math.cos(a[0]*Math.PI/180)*Math.sin(b[0]*Math.PI/180)-Math.sin(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.cos((b[1]-a[1])*Math.PI/180);navCourse=(Math.atan2(y,x)*180/Math.PI+360)%360;updateRotation()}}
  else if(Number.isFinite(d.bearing)&&(d.speed||0)>1.5){navCourse=d.bearing;updateRotation()}
  if(nav.off>=3&&!nav.rerouting&&Date.now()-nav.lastReroute>15000){reroute(pos);return}
  const total=r.cum[r.cum.length-1],left=Math.max(0,total-pr.along);
