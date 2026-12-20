@@ -272,8 +272,12 @@ label[for=roomName]{gap:10px}
 .night .mapRound{background:var(--t14282a);color:var(--tecf9f5)}
 #mapMenuCount{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:#d9480f;color:white;font-size:11px;font-weight:bold;display:grid;place-items:center;padding:0 4px}
 #mapMenuCount[hidden]{display:none}
-#mapPoiKeys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-#mapPoiKeys button[aria-pressed=true]{background:var(--t006e59);color:white}
+#mapPoiKeys{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 0}
+#mapPoiKeys button{width:auto;flex:0 0 auto;min-height:36px;min-width:0;margin:0;padding:6px 14px;border-radius:18px;font-size:14px;font-weight:600;border:1px solid #809f9660;background:transparent;color:inherit}
+#mapPoiClear{width:auto;min-height:34px;margin:10px 0 0 0!important;padding:4px 0;font-size:13px;background:transparent;border:0;text-decoration:underline;color:inherit}
+#mapMenu .select{display:block;border:none;padding:0 0 6px}#mapMenu .select span{display:none}#mapMenu .select select{display:block;width:100%;max-width:none;min-height:44px}
+#mapMenu h3{margin:18px 0 6px}#mapMenu p{margin:4px 0 8px}
+#mapPoiKeys button[aria-pressed=true]{background:var(--t006e59);border-color:var(--t006e59);color:white}
 .legendRow{display:flex;gap:12px;align-items:center;border-top:1px solid #809f962f;padding:8px 0}
 .legendRow div{display:flex;flex-direction:column;min-width:0}
 .legendRow small{font-size:12.5px;opacity:.78;margin-top:2px;line-height:1.3}

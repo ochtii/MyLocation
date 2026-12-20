@@ -9,7 +9,7 @@ function openMapMenu(){
  }
  markPoiKey();
  const radius=+el('poiRadius').value;
- set('mapPoiHint','Zeigt alle Treffer im Umkreis von '+radiusLabel(radius)+' um die Kartenmitte. Nochmal tippen blendet sie aus. Umkreis unter Werkzeuge → In der Nähe.');
+ set('mapPoiHint','Alle Treffer im Umkreis von '+radiusLabel(radius)+' um die Kartenmitte. Nochmal tippen blendet aus.');
  el('mapMenu').showModal();el('mapMenu').scrollTop=0;
 }
 function mapMenuBadge(){
