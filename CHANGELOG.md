@@ -7,7 +7,7 @@ Android-VersionCode 59. Neuer Name **geoGURU** mit neuem Logo: App-Name, adaptiv
 SHA-256 von `geoGURU-1.58.apk`
 
 ```
-PENDING
+1aad859ac0d2c856ef1d5f138f9b3ce8551a993dd65a500f307abd5f8f4cb7e3
 ```
 
 ## 1.57 · 20.12.2026
