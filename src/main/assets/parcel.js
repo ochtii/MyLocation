@@ -101,10 +101,14 @@ async function floodLayerList(){
   const name=[...layer.children].find(c=>c.localName==='Name')?.textContent,title=[...layer.children].find(c=>c.localName==='Title')?.textContent||name;
   if(name)out.push({name,title});
  }
- // Flood areas HQ30/100/300 and the torrent and avalanche service's red and yellow hazard zones.
- const wanted=[[/^Hochwasserueberflutungsflaechen HQ30$/,'Hochwasser HQ30 (häufig)'],[/^Hochwasserueberflutungsflaechen HQ100$/,'Hochwasser HQ100'],
-  [/^Hochwasserueberflutungsflaechen HQ300$/,'Hochwasser HQ300 (selten)'],[/^Rote Gefahrenzonen/,'Rote Gefahrenzone (WLV/BWV)'],[/^Gelbe Gefahrenzonen/,'Gelbe Gefahrenzone (WLV/BWV)']];
- floodLayers=wanted.map(([re,title])=>{const l=out.find(o=>re.test(o.name));return l&&{name:l.name,title}}).filter(Boolean);
+ // Flood areas HQ30/100/300 and the torrent and avalanche service's red and yellow hazard zones are rows.
+ // The other layers only tell whether anything was computed or planned around the point: the
+ // official flood areas exist only along stretches with significant flood risk (APSFR), hazard zone
+ // plans only where a municipality's plan is digital.
+ const wanted=[[/^Hochwasserueberflutungsflaechen HQ30$/,'Hochwasser HQ30 (häufig)','hq'],[/^Hochwasserueberflutungsflaechen HQ100$/,'Hochwasser HQ100','hq'],
+  [/^Hochwasserueberflutungsflaechen HQ300$/,'Hochwasser HQ300 (selten)','hq'],[/^Rote Gefahrenzonen/,'Rote Gefahrenzone (WLV/BWV)','gz'],[/^Gelbe Gefahrenzonen/,'Gelbe Gefahrenzone (WLV/BWV)','gz'],
+  [/^APSFR$/,null,'hq'],[/^Restrisikozonen/,null,'gz'],[/^Funktionsbereiche/,null,'gz']];
+ floodLayers=wanted.map(([re,title,group])=>{const l=out.find(o=>re.test(o.name));return l&&{name:l.name,title,group}}).filter(Boolean);
  return floodLayers;
 }
 function decodeImage(data){
@@ -120,6 +124,9 @@ async function floodAt(lat,lon,box){
  const hLat=Math.max(.008,(n0-s0)/2),hLon=Math.max(.012,(e0-w0)/2);
  const s=cLat-hLat,n=cLat+hLat,w=cLon-hLon,e=cLon+hLon;
  const W=Math.min(1024,Math.round(2*hLon/(res*1.5))),H=Math.min(1024,Math.round(2*hLat/res));
+ const mx=(e-w)/W*111320*Math.cos(lat*Math.PI/180),my=(n-s)/H*110574;
+ // Radius that is fully inside the requested map, for the "nothing around" statement.
+ const reach=Math.min(Math.min(lon-w,e-lon)*111320*Math.cos(lat*Math.PI/180),Math.min(lat-s,n-lat)*110574);
  const results=await Promise.all(layers.map(async l=>{
   try{
    const url=floodURL+'service=WMS&version=1.3.0&request=GetMap&format=image/png&transparent=true&styles=&crs=EPSG:4326&width='+W+'&height='+H+
@@ -128,13 +135,28 @@ async function floodAt(lat,lon,box){
    const c=document.createElement('canvas');c.width=W;c.height=H;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,W,H);
    const px=(la,lo)=>[(lo-w)/(e-w)*W,(n-la)/(n-s)*H];
    const [x,y]=px(lat,lon).map(Math.floor);
-   let hit=false;
-   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const a=ctx.getImageData(Math.max(0,Math.min(W-1,x+dx)),Math.max(0,Math.min(H-1,y+dy)),1,1).data[3];if(a>40)hit=true}
+   const data=ctx.getImageData(0,0,W,H).data;
+   let hit=false,near=Infinity;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=Math.max(0,Math.min(W-1,x+dx)),yy=Math.max(0,Math.min(H-1,y+dy));if(data[(yy*W+xx)*4+3]>40)hit=true}
+   // Distance to the nearest drawn pixel of this layer within the reach circle.
+   if(!hit)for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(data[(j*W+i)*4+3]>40){const d=Math.hypot((i-x)*mx,(j-y)*my);if(d<near)near=d}
    const [sx,sy]=px(n0,w0),[ex,ey]=px(s0,e0);
-   return {title:l.title,hit,img:{img:c,sx,sy,sw:ex-sx,sh:ey-sy}};
-  }catch(e){return {title:l.title,hit:null,img:null}}
+   return {title:l.title,group:l.group,hit,near:near<=reach?near:null,any:near<Infinity||hit,img:l.title?{img:c,sx,sy,sw:ex-sx,sh:ey-sy}:null};
+  }catch(e){return {title:l.title,group:l.group,hit:null,near:null,any:false,img:null}}
  }));
- return {rows:results,images:results.map(r=>r.img).filter(Boolean)};
+ // A group counts as covered when any of its layers draws something around the point.
+ const covered={};for(const r of results)if(r.any)covered[r.group]=true;
+ const rows=results.filter(r=>r.title).map(r=>({title:r.title,hit:r.hit,near:r.near,group:r.group,covered:!!covered[r.group],reach:Math.round(reach/100)*100}));
+ return {rows,images:results.map(r=>r.img).filter(Boolean)};
+}
+// Text for one flood row: inside, outside a computed area (with the distance to it), or nothing
+// official around the point at all, which is not the same as safe.
+function floodText(f){
+ if(f.hit===null||f.hit===undefined)return 'nicht abrufbar';
+ if(f.hit)return f.group==='gz'?'Ja, Punkt liegt in der Zone':'Ja, Punkt liegt in der Fläche';
+ if(!f.covered)return f.group==='gz'?'Kein digitaler Gefahrenzonenplan im Umkreis von '+f.reach+' m':'Nicht untersucht · keine amtliche Berechnung im Umkreis von '+f.reach+' m';
+ return f.near!=null?'Nein · nächste '+(f.group==='gz'?'Zone ':'Fläche ')+(f.near<1000?Math.max(10,Math.round(f.near/10)*10)+' m':(f.near/1000).toFixed(1).replace('.',',')+' km')+' entfernt'
+  :'Nein · '+(f.group==='gz'?'Plan vorhanden':'berechnet')+', keine '+(f.group==='gz'?'Zone':'Fläche')+' im Umkreis von '+f.reach+' m';
 }
 async function slopeAt(lat,lon){
  const d=15,dLat=d/110574,dLon=d/(111320*Math.cos(lat*Math.PI/180));
@@ -214,7 +236,7 @@ function parcelRows(r){
  add('Fläche aus Katastergrenze',r.area?'≈ '+unit(r.area,' m²',0):r.loading?'wird berechnet …':'–');
  add('Gemeinde',r.town);add('Bezirk',r.district);add('Bundesland',r.state);add('Gerichtsbezirk',r.court);
  add('Flächenwidmung',r.zoning?r.zoning+(r.zoningSource?' · Quelle: '+r.zoningSource:''):r.loading?'wird geladen …':'Nicht abrufbar · Landesportal oder Gemeinde');
- if(r.flood)for(const f of r.flood)add(f.title,f.hit===null?'nicht abrufbar':f.hit?'Ja, Punkt liegt in der Zone':'Nein');
+ if(r.flood)for(const f of r.flood)add(f.title,floodText(f));
  else add('Hochwasser',r.loading?'wird geladen …':'Daten nicht abrufbar');
  for(const [k,v] of landPriceRows(r))add(k,v);
  add('Geländehöhe',r.terrain?.height!=null?unit(r.terrain.height,' m ü. A.',1):r.loading?'wird geladen …':'–');
