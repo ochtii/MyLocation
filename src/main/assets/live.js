@@ -18,7 +18,7 @@ let flightUntil=0, heartbeat, received, satTime, startedAt;
 const unit=(v,u,n=1)=>Number.isFinite(v)?v.toLocaleString('de-AT',{maximumFractionDigits:n})+u:'–';
 const clock=t=>new Date(t).toLocaleTimeString('de-AT',{hour12:false});
 function startLive(){
- if(live||el('loc').disabled||!newTrip())return;
+ if(live||el('loc').disabled)return;
  document.body.classList.add('tracking');live=true;fix=null;lastAddress=null;follow=true;startedAt=performance.now();
  el('liveBar').hidden=false;el('startLive').hidden=true;
  el('loc').hidden=true;el('centerLive').hidden=false;
@@ -90,7 +90,7 @@ function centerLive(){
 function liveFix(d){
  if(!live||!tunnelFix(d))return;
  const first=!fix;
- sampleTrip(d);motionFix(d);fix=d;received=performance.now();
+ motionFix(d);fix=d;received=performance.now();
  const pos=[d.lat,d.lon],now=performance.now();
  if(first){
   showFix(d.lat,d.lon,d.acc||0);

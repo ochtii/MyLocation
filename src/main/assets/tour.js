@@ -1,43 +1,105 @@
 let trip=[], imported=[], flight, routeLayer, previous, km=0, peak=null, seconds=0, lastSampleTime=null, satellites=[], pressure=null, azimuth=null;
 let dashboardSpeed=null, currentHeight=null;
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
-function newTrip(){
- if(trip.length && !confirm('Neue Tour starten? Die letzte Tour wird aus dem Speicher entfernt. Speichere sie vorher bei Bedarf als GPX.'))return false;
- if(flight)flight.remove();
- trip=[];km=seconds=0;lastSampleTime=null;peak=previous=dashboardSpeed=currentHeight=null;
- flight=L.polyline([],{color:'#1463cd',weight:5,opacity:.9,interactive:false}).addTo(map);
- return true;
-}
-function sampleTrip(d){
- if(!live||!flight||d.age>10000||!Number.isFinite(d.acc)||d.acc>60)return;
- const t=d.time,dt=previous?(t-previous.t)/1000:0;
- const p=[d.lat,d.lon],dist=previous?map.distance(previous.p,p):0;
- if(previous&&dt<=0)return;
- const elapsed=lastSampleTime===null?0:(t-lastSampleTime)/1000;
- if(elapsed<0)return;
- const gap=previous&&(elapsed>30||dist/dt>130);
- lastSampleTime=t;
- if(previous&&!gap){
-  seconds+=elapsed;
-  const min=Math.max(2,Math.min(15,Math.max(d.acc||0,previous.acc||0)*.55));
-  if(dist<min || (d.speed===0&&dist<min*2)){
-
-   if(Number.isFinite(d.speed))peak=Math.max(peak||0,d.speed*3.6);
-   return;
-  }
-  km+=dist/1000;
+// The tour comes from the native recorder (TourRecorder.java), which keeps running without the
+// page. Lines: "t,lat,lon,elev,acc,speed", "-" starts a new segment.
+let tourState=null,tourCount=0,viewing=null,pendingShown=false;
+function tourRows(text,into=[]){
+ if(!into.length)into.push([]);
+ for(const line of text.split('\n')){
+  if(!line||line[0]==='#')continue;
+  if(line==='-'){if(into[into.length-1].length)into.push([]);continue}
+  const f=line.split(',');if(f.length<6)continue;
+  const p=[+f[1],+f[2]];if(!p.every(Number.isFinite))continue;
+  into[into.length-1].push({p,t:+f[0],elev:f[3]===''?null:+f[3],acc:+f[4],speed:f[5]===''?null:+f[5]*3.6});
  }
- const speed=Number.isFinite(d.speed)?d.speed*3.6:previous&&!gap?dist/dt*3.6:null;
-
- if(speed!==null)peak=Math.max(peak||0,speed);
- const elev=d.msl??(gga&&performance.now()-gga.at<5000?gga.height:null)??d.alt??null;
- const row={p,t,elev,acc:d.acc,speed};
- if(!previous||gap){trip.push([]);flight.setLatLngs(trip.map(seg=>seg.map(r=>r.p)))}
- trip[trip.length-1].push(row);previous=row;
- const parts=flight.getLatLngs();
- if(parts[trip.length-1])flight.addLatLng(p,parts[trip.length-1]);
- else flight.setLatLngs(trip.map(seg=>seg.map(r=>r.p)));
+ return into.filter(s=>s.length);
 }
+function drawFlight(){
+ if(!flight)flight=L.polyline([],{color:'#1463cd',weight:5,opacity:.9,interactive:false}).addTo(map);
+ flight.setLatLngs(trip.map(seg=>seg.map(r=>r.p)));
+}
+function headStats(head){
+ const [start,end,dist,secs,max,mode]=head.split(',');
+ return {start:+start,end:+end,km:+dist,seconds:+secs,peak:+max,mode};
+}
+function useStats(h){km=h.km;seconds=h.seconds;peak=h.peak||null}
+function refreshTour(full=false){
+ let st;try{st=JSON.parse(Device.tourStatus())}catch(e){return}
+ tourState=st;
+ if(st.recording){
+  if(viewing!==null||pendingShown){viewing=null;pendingShown=false;full=true}
+  if(full||st.points<tourCount){trip=[];tourCount=0}
+  if(st.points>tourCount){
+   const merged=tourRows(Device.tourPoints(tourCount),trip.length?trip:[]);
+   trip=merged;tourCount=st.points;drawFlight();
+  }
+  km=st.km;seconds=st.seconds;peak=st.peak||null;
+ }else if(st.pending&&viewing===null){
+  if(!pendingShown||full){trip=tourRows(Device.tourPending());useStats(headStats(st.pending));pendingShown=true;tourCount=0;drawFlight()}
+ }else if(pendingShown){pendingShown=false;tourCount=0;listTours()}
+ renderTourControls();
+ if(el('tour').open)updateTour(true);
+}
+function tourChanged(){refreshTour();if(el('tour').open)listTours()}
+const dayTime=t=>new Date(t).toLocaleString('de-AT',{weekday:'short',day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'});
+const duration=s=>{const m=Math.round(s/60);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' h'};
+function renderTourControls(){
+ const st=tourState;if(!st)return;
+ el('tourAuto').checked=st.auto;
+ const text=st.recording?'Tour läuft seit '+new Date(st.start).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})+' · '+unit(st.km,' km',2)+(!st.auto&&!st.screen?' · pausiert':'')+(st.auto&&!st.manual?' · endet nach 5 min Stillstand':'')
+  :st.pending?'Tour beendet · noch nicht gespeichert'
+  :st.auto?(st.state===2?'Bewegung erkannt · prüfe mit GPS …':'Wartet auf Bewegung · startet von selbst')
+  :'Manuell · Tour starten, solange dieser Bildschirm offen ist';
+ set('tourStatusText',text);
+ const warn=[];
+ if(st.auto&&!st.permission)warn.push('Standortzugriff fehlt.');
+ if(st.auto&&st.permission&&!st.background)warn.push('Standort ist nicht auf „Immer zulassen“ gestellt. Im Hintergrund wird dann nichts aufgezeichnet.');
+ if(st.auto&&!st.battery)warn.push('Akku-Optimierung ist aktiv. Android kann die Aufzeichnung dann beenden.');
+ el('tourWarn').hidden=!warn.length;set('tourWarnText',warn.join(' '));
+ el('tourStartBtn').hidden=st.recording;el('tourStopBtn').hidden=!st.recording;
+ el('tourPendingBox').hidden=!st.pending||st.recording;
+ el('deleteTrip').hidden=viewing===null;
+ set('tripTitle',st.recording?'Tour läuft':viewing!==null?'Tour vom '+dayTime(+viewing):st.pending?'Tour beendet':'Tour');
+}
+function tourAutoClick(on){try{Device.tourAuto(on)}catch(e){}setTimeout(()=>refreshTour(),400)}
+function tourStartClick(){
+ if(tourState?.pending&&!confirm('Die beendete Tour ist noch nicht gespeichert und wird verworfen. Neue Tour starten?'))return;
+ if(tourState?.pending)Device.tourDiscard();
+ viewing=null;Device.tourStart();setTimeout(()=>refreshTour(true),400);
+}
+function tourSaveClick(){Device.tourSave();notice('Tour gespeichert');setTimeout(()=>{refreshTour(true);listTours()},300)}
+function tourDiscardClick(){if(!confirm('Tour wirklich verwerfen?'))return;Device.tourDiscard();trip=[];km=seconds=0;peak=null;drawFlight();setTimeout(()=>refreshTour(true),300)}
+function listTours(){
+ let rows=[];try{rows=JSON.parse(Device.tours())}catch(e){}
+ const box=el('tourList');box.textContent='';
+ if(!rows.length){const p=document.createElement('p');p.textContent='Noch keine gespeicherten Touren.';box.append(p);return}
+ for(const head of rows){
+  const h=headStats(head),b=document.createElement('button');
+  b.className='linkButton';
+  b.textContent=dayTime(h.start)+' · '+unit(h.km,' km',1)+' · '+duration(h.seconds)+(h.mode==='auto'?' · automatisch':'');
+  b.onclick=()=>showArchived(String(h.start),h);
+  box.append(b);
+ }
+}
+function showArchived(id,h){
+ if(tourState?.recording){notice('Während einer laufenden Tour wird die aktuelle Tour angezeigt.');return}
+ viewing=id;pendingShown=false;tourCount=0;
+ trip=tourRows(Device.tourData(id));useStats(h);drawFlight();
+ const all=trip.flat().map(r=>r.p);
+ if(all.length)map.fitBounds(L.latLngBounds(all),{padding:[40,40],maxZoom:16});
+ renderTourControls();updateTour(true);el('tour').scrollTop=0;
+}
+function tourDeleteClick(){
+ if(viewing===null||!confirm('Diese Tour endgültig löschen?'))return;
+ Device.tourDelete(viewing);viewing=null;trip=[];km=seconds=0;peak=null;drawFlight();
+ setTimeout(()=>{refreshTour(true);listTours()},300);
+}
+function tourNotice(t){notice(t)}
+// While the app is visible, the map line follows the running tour.
+setInterval(()=>{if(document.visibilityState==='visible'&&window.Device&&Device.tourStatus&&(tourState?.recording||el('tour').open))refreshTour()},2000);
+addEventListener('load',()=>{el('tour').addEventListener('close',()=>{try{Device.tourScreen(false)}catch(e){}});if(window.Device&&Device.tourStatus)refreshTour(true)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&window.Device&&Device.tourStatus)refreshTour()});
 function canvas(id){
  const c=el(id),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
  ctx.lineWidth=2;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 14px Arial';
@@ -119,7 +181,8 @@ let lastDraw=0;
 function updateTour(force=false){
  if(!el('tour').open||(!force&&performance.now()-lastDraw<500))return;
  lastDraw=performance.now();
- gauge(live?dashboardSpeed:null);
+ const lastRow=trip.length?trip[trip.length-1][trip[trip.length-1].length-1]:null;
+ gauge(live?dashboardSpeed:tourState?.recording&&lastRow&&Date.now()-lastRow.t<5000?lastRow.speed:null);
  const tail=trip.length?trip[trip.length-1]:[];
  const total=seconds;
  set('distance',unit(km,' km',2));set('average',total?unit(km*3600/total,' km/h'):'–');

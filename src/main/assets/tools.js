@@ -48,9 +48,9 @@ function openTools(){
 }
 function showTour(){
  el('tour').showModal();el('tour').scrollTop=0;
- set('tripTitle',live?'Live-Tour':'Letzte Tour');
  el('gpsLink').hidden=!live;
- updateTour(true);
+ try{Device.tourScreen(true)}catch(e){}
+ refreshTour(true);listTours();
 }
 function openGps(){
  el('gps').showModal();el('gps').scrollTop=0;radar();

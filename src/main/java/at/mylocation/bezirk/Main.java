@@ -17,7 +17,7 @@ public class Main extends Activity implements LocationListener {
  getWindow().setStatusBarColor(Build.VERSION.SDK_INT>=31?getColor(android.R.color.system_accent1_800):0xff103c35);
  lm=(LocationManager)getSystemService(LOCATION_SERVICE);
  w=new WebView(this);setContentView(w);
- WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.45 (at.mylocation.bezirk)");
+ WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.46 (at.mylocation.bezirk)");
  w.setWebChromeClient(new WebChromeClient());
  // Keep the page alive while a tour runs in the background.
  w.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT,false);
@@ -31,6 +31,9 @@ public class Main extends Activity implements LocationListener {
  w.addJavascriptInterface(survey,"Survey");
  w.loadUrl("file:///android_asset/index.html");
  receive(getIntent());
+ recorder=TourRecorder.get(this);
+ recorder.listener=new Runnable(){public void run(){js("window.tourChanged&&tourChanged()");}};
+ TrackService.refresh(this);
  }
  // Shared text or a geo:/maps link from another app. Short Google Maps links are resolved first,
  // because only the full link carries the coordinates.
@@ -99,6 +102,21 @@ public class Main extends Activity implements LocationListener {
    }catch(Exception e){}
   }});
  }
+ @JavascriptInterface public String tourStatus(){return recorder.status();}
+ @JavascriptInterface public String tourPoints(int from){return recorder.points(from);}
+ @JavascriptInterface public String tourPending(){return recorder.pendingPoints();}
+ @JavascriptInterface public String tours(){return recorder.list();}
+ @JavascriptInterface public String tourData(String id){return recorder.tour(id);}
+ @JavascriptInterface public void tourDelete(final String id){h.post(new Runnable(){public void run(){recorder.delete(id);}});}
+ @JavascriptInterface public void tourAuto(final boolean on){h.post(new Runnable(){public void run(){recorder.setAuto(on);if(on)Main.this.tourSetup(93);}});}
+ @JavascriptInterface public void tourSetup(){h.post(new Runnable(){public void run(){Main.this.tourSetup(93);}});}
+ @JavascriptInterface public void tourStart(){h.post(new Runnable(){public void run(){
+  if(checkSelfPermission(permission.ACCESS_FINE_LOCATION)!=0){requestPermissions(new String[]{permission.ACCESS_FINE_LOCATION,permission.ACCESS_COARSE_LOCATION},93);return;}
+  recorder.startManual();}});}
+ @JavascriptInterface public void tourStop(){h.post(new Runnable(){public void run(){recorder.stopManual();}});}
+ @JavascriptInterface public void tourSave(){h.post(new Runnable(){public void run(){recorder.savePending();}});}
+ @JavascriptInterface public void tourDiscard(){h.post(new Runnable(){public void run(){recorder.discardPending();}});}
+ @JavascriptInterface public void tourScreen(final boolean open){h.post(new Runnable(){public void run(){tourOpen=open;recorder.screen(open&&visible);}});}
  @JavascriptInterface public void locate(){h.post(new Runnable(){public void run(){live=false;start();}});}
  @JavascriptInterface public void share(final String text){
   h.post(new Runnable(){public void run(){
@@ -202,17 +220,29 @@ public class Main extends Activity implements LocationListener {
    js("acceptLocation("+d+")");
   }catch(JSONException ignored){}
  }
- Features features;
+ Features features; TourRecorder recorder; boolean tourOpen;
+ // Permissions for automatic tours, one after the other: location, background location ("Immer
+ // zulassen"), notifications, and no battery optimisation so Android does not stop the service.
+ void tourSetup(int step){
+  if(step<=93&&checkSelfPermission(permission.ACCESS_FINE_LOCATION)!=0){requestPermissions(new String[]{permission.ACCESS_FINE_LOCATION,permission.ACCESS_COARSE_LOCATION},93);return;}
+  if(step<=94&&Build.VERSION.SDK_INT>=29&&checkSelfPermission("android.permission.ACCESS_BACKGROUND_LOCATION")!=0){requestPermissions(new String[]{"android.permission.ACCESS_BACKGROUND_LOCATION"},94);return;}
+  if(step<=95&&Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0){requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},95);return;}
+  PowerManager pm=(PowerManager)getSystemService(POWER_SERVICE);
+  if(step<=96&&pm!=null&&!pm.isIgnoringBatteryOptimizations(getPackageName()))
+   try{startActivity(new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,android.net.Uri.parse("package:"+getPackageName())));}catch(RuntimeException e){}
+  TrackService.refresh(this);if(recorder.service)recorder.serviceUp();
+  js("window.tourChanged&&tourChanged()");
+ }
  protected void onResume(){super.onResume();features.resume();}
  protected void onPause(){features.pause();super.onPause();}
  protected void onNewIntent(Intent i){
   super.onNewIntent(i);
   if("at.mylocation.UPDATE".equals(i.getAction()))js("widgetLocate()");
-  if(TrackService.STOP.equals(i.getAction())){if(live)js("stopLive()");else TrackService.stop(this);}
+  if(TrackService.STOP.equals(i.getAction())){if(live)js("stopLive()");else TrackService.live(this,false);}
   receive(i);
  }
  protected void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);features.result(request,result,data);}
- protected void onStart(){super.onStart();visible=true;survey.resume();}
+ protected void onStart(){super.onStart();visible=true;survey.resume();recorder.screen(tourOpen);}
  void start(){
  if(!visible){live=false;js("fail('App nicht sichtbar.')");return;}
  if(checkSelfPermission(permission.ACCESS_COARSE_LOCATION)!=0){requesting=true;requestPermissions(new String[]{permission.ACCESS_FINE_LOCATION,permission.ACCESS_COARSE_LOCATION},7);return;}
@@ -222,7 +252,7 @@ public class Main extends Activity implements LocationListener {
  }catch(Exception e){}
  if(!active){live=false;js("fail('Bitte Standort in den Einstellungen aktivieren.')");return;}
  if(live){features.screen(true);
-  TrackService.text="Live-Tour läuft";TrackService.start(this);
+  TrackService.text="Live-Standort läuft";TrackService.live(this,true);
   if(Build.VERSION.SDK_INT>=33&&checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=0&&!getSharedPreferences("tools",0).getBoolean("askedNotify",false)){
    getSharedPreferences("tools",0).edit().putBoolean("askedNotify",true).apply();
    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},92);
@@ -236,12 +266,17 @@ public class Main extends Activity implements LocationListener {
  public void onRequestPermissionsResult(int code,String[] p,int[] g){
  if(code==91){survey.resume();return;}
  if(code==92)return;
+ if(code==93||code==94||code==95){
+  boolean ok=g.length>0&&g[0]==0;
+  if(!ok&&code!=95){js("tourNotice("+JSONObject.quote(code==93?"Ohne Standortzugriff keine Touren.":"Für automatische Touren im Hintergrund „Immer zulassen“ wählen.")+")");js("window.tourChanged&&tourChanged()");return;}
+  tourSetup(code+1);return;
+ }
  if(code==84){features.photoPermission(g.length>0&&g[0]==0);return;}
  if(code!=7||!requesting)return;requesting=false;
  if(checkSelfPermission(permission.ACCESS_COARSE_LOCATION)==0)start();
  else{live=false;js("fail('Standortzugriff fehlt. In den App-Einstellungen erlauben.')");}}
  Runnable timeout=new Runnable(){public void run(){finishFix();}};
- void stopFix(){if(live)features.screen(false);TrackService.stop(this);h.removeCallbacks(timeout);if(active){
+ void stopFix(){if(live)features.screen(false);TrackService.live(this,false);h.removeCallbacks(timeout);if(active){
   active=false;
   try{lm.removeUpdates(this);}catch(RuntimeException ignored){}
   try{lm.removeNmeaListener(nmea);}catch(RuntimeException ignored){}
@@ -258,8 +293,8 @@ public class Main extends Activity implements LocationListener {
  }
  public void onProviderDisabled(String p){}public void onProviderEnabled(String p){}public void onStatusChanged(String p,int s,Bundle b){}
  // A live tour keeps running in the background (TrackService); a single fix is paused.
- protected void onStop(){survey.pause();visible=false;requesting=false;super.onStop();
+ protected void onStop(){survey.pause();visible=false;requesting=false;recorder.screen(false);super.onStop();
  if(!live&&active){stopFix();js("fail('Abfrage pausiert. Bitte erneut starten.')");}}
  public void onBackPressed(){w.evaluateJavascript("closeOverlay()",new ValueCallback<String>(){public void onReceiveValue(String v){if(!"true".equals(v))moveTaskToBack(true);}});}
- protected void onDestroy(){if(live){live=false;stopFix();}TrackService.stop(this);features.pool.shutdownNow();w.destroy();super.onDestroy();}
+ protected void onDestroy(){if(live){live=false;stopFix();}TrackService.live(this,false);recorder.listener=null;recorder.screen(false);features.pool.shutdownNow();w.destroy();super.onDestroy();}
 }

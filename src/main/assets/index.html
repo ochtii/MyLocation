@@ -44,7 +44,7 @@ b{font-size:17px}#loc{flex:1;background:var(--t006e59);color:white;height:52px}b
 #coords{font-size:13px;font-variant-numeric:tabular-nums;color:var(--t506866);margin:0}
 .pin{background:var(--t00775e);border:4px solid white;box-shadow:0 3px 8px #0005;border-radius:50% 50% 50% 0;transform:rotate(-45deg);width:38px;height:38px;display:grid;place-items:center}
 .pin:after{content:'';width:12px;height:12px;background:white;border-radius:50%}
-dialog{border:none;border-radius:22px;padding:24px;width:min(90%,420px);color:inherit;line-height:1.45}dialog::backdrop{background:#112e2db0}a{color:var(--t006e59)}dialog button{width:100%}
+dialog{border:none;border-radius:22px;padding:24px;width:min(90%,420px);color:inherit;line-height:1.46}dialog::backdrop{background:#112e2db0}a{color:var(--t006e59)}dialog button{width:100%}
 #offline{position:absolute;top:63px;left:10px;z-index:700;background:white;padding:8px;font-size:12px;border-radius:10px}
 @media(min-width:760px){main{position:absolute;left:20px;bottom:40px;width:365px;border-radius:24px;box-shadow:0 6px 24px #1234}}
 
@@ -100,7 +100,7 @@ main{padding:0;flex:none;transform:translateY(var(--slide,0px));user-select:none
 <div class="row coordinates" id="coordinateRow" hidden><div id="coords"></div><button class="copy" id="copyCoords" aria-label="Koordinaten kopieren" onclick="copyValue(this,el('coords').textContent)"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="normal"><rect x="8" y="8" width="13" height="14" rx="2.5"/><path d="M15 5a2.5 2.5 0 0 0-2.5-2.5h-7A2.5 2.5 0 0 0 3 5v8a2.5 2.5 0 0 0 2.5 2.5"/></g><path class="success" d="M4 13l5 5L20 6"/></svg><span class="normal">Kopieren</span><span class="success">Kopiert</span></button></div>
 <div class="row"><button id="centerLive" hidden onclick="centerLive()">Zentrieren</button><button id="loc" onclick="locate()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg><span id="label">Standort ermitteln</span></button>
 <button id="share" disabled onclick="sharePoint()"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>Teilen</button></div></div></main>
-<dialog><strong id="appTitle">MyLocation · 1.45</strong><p id="appVersion">Version 1.45</p><p>Ziehe das Infofeld nach unten für die Vollbildkarte. Ziehe den Griff hoch oder tippe ihn an, um das Feld wieder einzublenden.</p><p>Beim Antippen von „Standort ermitteln“ fragt die App deine Position einmalig ab. Für Hausnummern den genauen Standort erlauben. Die Adresse kann zum nächstgelegenen Gebäude gehören.</p>
+<dialog><strong id="appTitle">MyLocation · 1.46</strong><p id="appVersion">Version 1.46</p><p>Ziehe das Infofeld nach unten für die Vollbildkarte. Ziehe den Griff hoch oder tippe ihn an, um das Feld wieder einzublenden.</p><p>Beim Antippen von „Standort ermitteln“ fragt die App deine Position einmalig ab. Für Hausnummern den genauen Standort erlauben. Die Adresse kann zum nächstgelegenen Gebäude gehören.</p>
 <p>„Live“ aktualisiert die Position im Vordergrund. Tippe auf die Messwerte für GPS-Details. Verschiebe die Karte zum freien Erkunden. „Zentrieren“ folgt wieder deiner Position. Die Live-Tour läuft auch im Hintergrund weiter, bis du „Stopp“ oder in der Benachrichtigung „Tour beenden“ tippst. Teilen übermittelt eine Momentaufnahme.</p><p>Der Android-Adressdienst kann Koordinaten online verarbeiten. Je nach Ansicht erhält OpenStreetMap, basemap.at oder NASA GIBS den angezeigten Kartenausschnitt und deine IP-Adresse. Live-Touren bleiben bis zur nächsten Tour oder dem Beenden der App im Arbeitsspeicher. GPX-Exporte und Standortfotos können genaue Koordinaten enthalten. Das Widget speichert den letzten Bezirk mit Uhrzeit. Für die Aktualisierung antippen.</p>
 <p>Wetter automatisch beim Öffnen der Ortsdetails mit auf drei Dezimalstellen gerundeten Koordinaten © Open-Meteo (CC BY 4.0), Kataster © BEV. Für österreichische Standorte fragt die App beim Öffnen der Ortsdetails automatisch die passende BEV-Kachel ab. Der Grenzabstand ist eine Schätzung, kein Vermessungsergebnis. Weitere Bibliotheken siehe NOTICE.txt. Homescreen-Widget über die Widget-Auswahl von Android hinzufügen. Es zeigt die letzte Messung mit Zeitpunkt.</p><p>Ab Zoomstufe 13 stehen die Bezirksnamen beidseits der Grenze, wenn genug Platz ist. „Grenzen“ und „Farben“ lassen sich einzeln umschalten. Die Einstellung bleibt gespeichert. Bezirke werden lokal bestimmt. Grenzen vereinfacht, Stand 2021, Abweichungen möglich. Wien wird mit Gemeindebezirk angezeigt.</p>
 <p>Geodaten © Statistik Austria und <a href="https://github.com/ginseng666/GeoJSON-TopoJSON-Austria">Flooh Perlot</a>, gerundet, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Karten © OpenStreetMap-Mitwirkende, basemap.at, NASA GIBS Blue Marble. Darstellung mit Leaflet.</p>
@@ -276,7 +276,7 @@ Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <label>Dunkler Modus<input type="checkbox" id="theme"></label>
 <p>Luftdruck am Gerät <b id="pressureText">–</b>. Für die Blickrichtung das Handy flach halten. QR-Code und Foto verwenden den angezeigten Punkt. Während einer Live-Tour ist der GPX-Import gesperrt.</p>
 </details>
-<button class="infoLink" onclick="document.querySelector('dialog').showModal()">Info, Datenschutz &amp; Dienste<span id="infoVersion"> · Version 1.45</span></button>
+<button class="infoLink" onclick="document.querySelector('dialog').showModal()">Info, Datenschutz &amp; Dienste<span id="infoVersion"> · Version 1.46</span></button>
 </dialog>
 <dialog id="place" class="extra"><div class="title"><h2>Ortsdetails</h2><button aria-label="Schließen" onclick="el('place').close()">×</button></div>
 <div id="placeFields"></div>
@@ -286,6 +286,11 @@ Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <dialog class="extra" id="qrDialog"><div class="title"><h2>Standort teilen</h2><button aria-label="Schließen" onclick="el('qrDialog').close()">×</button></div>
 <canvas id="qrCode"></canvas><p id="qrText"></p><button onclick="Native.qr(el('qrCode').toDataURL().split(',')[1])">QR-Code teilen</button></dialog>
 <dialog id="tour" class="extra"><div class="title"><h2 id="tripTitle">Tour</h2><button aria-label="Schließen" onclick="el('tour').close()">×</button></div>
+<label>Automatisch aufzeichnen<input type="checkbox" id="tourAuto" onchange="tourAutoClick(this.checked)"></label>
+<p id="tourStatusText"></p>
+<div id="tourWarn" hidden><p id="tourWarnText"></p><button onclick="Device.tourSetup()">Berechtigungen &amp; Akku einrichten</button></div>
+<div class="replayBar"><button id="tourStartBtn" onclick="tourStartClick()">Tour starten</button><button id="tourStopBtn" onclick="Device.tourStop()">Tour beenden</button></div>
+<div id="tourPendingBox" hidden><p>Tour beendet. Speichern?</p><div class="replayBar"><button onclick="tourSaveClick()">Speichern</button><button onclick="tourDiscardClick()">Verwerfen</button></div></div>
 <button id="gpsLink" onclick="openGps()">Satellitenradar &amp; GPS-Daten</button><canvas width="320" height="208" id="dial"></canvas>
 <div class="pair tiles"><div><small>Strecke</small><b id="distance"></b></div><div><small>Durchschnitt</small><b id="average"></b></div>
 <div><small>Höchsttempo</small><b id="maximum"></b></div><div><small>Höhe</small><b id="elevation"></b></div>
@@ -298,8 +303,9 @@ Messung vor <span id="age"></span> · Erster GPS-Fix <span id="ttff"></span>
 <button onclick="resetDynamics()">Fahrwerte zurücksetzen</button>
 <p>Die Zeiten starten automatisch, wenn du aus dem Stand losfährst, und werden aus der GPS-Geschwindigkeit berechnet. Die G-Kraft kommt vom Beschleunigungssensor und wird an der Fahrtrichtung ausgerichtet. Das Handy sollte fest im Auto sitzen. Nur auf abgesperrten Strecken ausprobieren.</p>
 
-<button id="replayTrip" onclick="openReplay()">3D-Replay der Tour</button><button id="saveTrip" onclick="exportGpx()">GPX speichern</button>
-<p>Die Tour bleibt nur im Arbeitsspeicher. Vor dem Schließen oder einer neuen Tour exportieren. Nur Messungen mit höchstens 60 m gemeldeter Ungenauigkeit werden übernommen. Die Live-Tour läuft auch bei gesperrtem Bildschirm oder in einer anderen App weiter. Die Benachrichtigung zeigt den Stand und kann die Tour beenden.</p></dialog>
+<button id="replayTrip" onclick="openReplay()">3D-Replay der Tour</button><button id="saveTrip" onclick="exportGpx()">GPX exportieren</button><button id="deleteTrip" onclick="tourDeleteClick()" hidden>Tour löschen</button>
+<h3>Gespeicherte Touren</h3><div id="tourList"></div>
+<p>Automatisch: Die App erkennt Bewegung im Hintergrund, zeichnet die Tour auf und speichert sie, sobald du fünf Minuten stehst. Dafür braucht sie Standort „Immer zulassen“ und keine Akku-Optimierung; im Ruhezustand nutzt sie nur Funknetz-Ortung und den Bewegungssensor. Manuell: Die Tour läuft nur, solange dieser Bildschirm offen ist, und wird nach „Tour beenden“ auf Wunsch gespeichert. Nur GPS-Messungen mit höchstens 50 m Ungenauigkeit werden übernommen.</p></dialog>
 <dialog id="replayView"><div class="title"><h2>3D-Replay</h2><button aria-label="Schließen" onclick="el('replayView').close()">×</button></div>
 <div id="replayStage"><canvas id="replayGl"></canvas><canvas id="replayHud"></canvas></div>
 <input type="range" id="replaySlider" min="0" max="1000" value="0" oninput="replaySeek(+this.value)" aria-label="Position im Replay">
@@ -362,7 +368,7 @@ function showFix(y,x,acc){
     (zoom===map.getZoom() && distance<5)){
    map.setView(point,zoom,{animate:false});
  }else{
-   map.flyTo(point,zoom,{duration:Math.abs(zoom-map.getZoom())>3 || distance>3000 ? 1.45 : .75});
+   map.flyTo(point,zoom,{duration:Math.abs(zoom-map.getZoom())>3 || distance>3000 ? 1.46 : .75});
  }
  refreshExtras(acc!==null);
  const name=district(y,x);
