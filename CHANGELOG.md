@@ -7,7 +7,7 @@ Android-VersionCode 50. Route & Navigation: Treffer aus „In der Nähe“ haben
 SHA-256 von `MyLocation-1.49.apk`
 
 ```
-PENDING
+582a4b59e3026aed7ce576511b36057078b976c684e8bbe56d39b107e924fefb
 ```
 
 ## 1.48 · 20.12.2026
