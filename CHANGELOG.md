@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.62 · 20.12.2026
+
+Android-VersionCode 63. Navigation: schmale Live-Leiste ganz oben mit GPS-Status, Höhe und Genauigkeit (Tempo steht in der Tempoblase). Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `geoGURU-1.62.apk`
+
+```
+PENDING
+```
+
 ## 1.61 · 20.12.2026
 
 Android-VersionCode 62. Navigation: Fußwege als große blaue Punkte mit weißem Rand, Linien dicker. Graue Punktlinie verbindet die eigene Position mit dem Routenanfang (das Routing setzt den Start auf den nächsten Weg) und das Routenende mit dem Ziel. Während der Navigation verschwindet der bereits gegangene Teil, die Linie beginnt immer bei dir. Gleicher Signaturschlüssel wie 1.25.

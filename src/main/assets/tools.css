@@ -294,7 +294,7 @@ label[for=roomName]{gap:10px}
 #map.tilt{perspective:900px;background:#e8e4dc}
 #map.tilt #surface{transform:translateY(var(--navShift,0px)) rotateX(40deg);transform-origin:50% 50%}
 /* Navigation, laid out like common turn-by-turn apps: maneuver card on top, arrival bar at the bottom. */
-body.navigating header,body.navigating #liveBar,body.navigating main,body.navigating #centerLive,body.navigating #bearingBtn,body.navigating #legendBtn,body.navigating .leaflet-control-zoom{display:none!important}
+body.navigating header,body.navigating main,body.navigating #centerLive,body.navigating #bearingBtn,body.navigating #legendBtn,body.navigating .leaflet-control-zoom{display:none!important}
 body.navigating .pin{display:none}
 #navBar{position:fixed;top:8px;left:8px;right:8px;z-index:1200;border-radius:14px;overflow:hidden;box-shadow:0 4px 14px #0005;color:white}
 #navBar[hidden],#navBottom[hidden],#navSpeed[hidden],#navRecenter[hidden]{display:none!important}
@@ -358,3 +358,13 @@ main .grid.facts small{margin:0 0 3px!important}main .grid.facts b{font-size:15.
 #historyLocate svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}
 #brandLogo{width:auto;height:34px;flex:none;margin:-4px -2px -4px -4px}
 #brand{font-weight:600;letter-spacing:-.5px}#brand b{color:#f5a623;font-weight:800;letter-spacing:0}
+/* Navigation: live data as one slim line above the maneuver card. */
+body.navigating #liveBar{display:flex!important;position:fixed;top:0;left:0;right:0;z-index:1250;padding:0 12px;height:28px;gap:0}
+body.navigating #metrics{display:flex;align-items:center;gap:14px;min-height:28px;font-size:12px;overflow:hidden;white-space:nowrap}
+body.navigating #metrics>span{display:flex;align-items:baseline;gap:4px;min-width:0}
+body.navigating #metrics small{margin:0}
+body.navigating #metrics b{font-size:13px}
+body.navigating #fixStatus{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;display:block!important}
+body.navigating #metrics>span:last-child,body.navigating #metrics span:has(#speed),body.navigating #stopLive{display:none}
+body.navigating #navBar{top:34px}
+body.navigating .leaflet-top{top:140px}
