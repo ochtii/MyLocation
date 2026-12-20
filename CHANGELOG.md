@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.49 · 20.12.2026
+
+Android-VersionCode 50. Route & Navigation: Treffer aus „In der Nähe“ haben im Popup auf der Karte den Knopf „Route hierher“. Der Routenplaner rechnet zu Fuß, mit dem Rad oder mit dem Auto (OSRM der FOSSGIS, OpenStreetMap-Daten) und zeigt Strecke, Dauer, Ankunft und Wegbeschreibung. „3D-Ansicht“ fliegt die Route über das Geländemodell. „Navigation starten“ startet den Live-Modus mit Abbiegeleiste, Reststrecke, Ankunftszeit, deutschen Sprachansagen (abschaltbar) und Neuberechnung beim Abkommen von der Route; der Bildschirm bleibt dabei an. README auf den aktuellen Stand gebracht. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.49.apk`
+
+```
+PENDING
+```
+
 ## 1.48 · 20.12.2026
 
 Android-VersionCode 49. Touren: Automatischer Start ab 150 m Fortbewegung oder 50 Schritten am Stück (Schrittsensor, Berechtigung „Körperliche Aktivität“). Automatischer Stopp erst nach 15 Minuten im Umkreis von 150 m ohne Gehen; das Tourende wird auf die Ankunft gesetzt. Neuer Schalter „Auto-Stopp sperren“, Einstellung „Pause ab Stillstand“ (1–15 min) und Pause-Knopf in beiden Modi. Neue Timeline mit Höhe, Tempo, Pausen und Highlights (Top-Speed, max. Beschleunigung, max. Bremsung, max. Querkraft links/rechts aus GPS-Tempo und Kursänderung), antippbar mit Punkt auf der Karte; Pausen und Highlights auch als Marker auf der Karte. Kacheln für Gesamtzeit, Zeit in Bewegung, Pausen und maximale G-Kraft. Gleicher Signaturschlüssel wie 1.25.

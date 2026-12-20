@@ -138,8 +138,7 @@ async function findPoi(key,onMap=false){
   set('showAllPoi','Alle '+all.length+' auf der Karte anzeigen');
   const pins=all.map(([d,ll,t])=>{
    const name=Math.round(d).toLocaleString('de-AT')+' m · '+(t.name||t.operator||amenities[key])+(t['defibrillator:location']?' · '+t['defibrillator:location']:'')+(t.opening_hours?' · '+t.opening_hours:'');
-   const label=document.createElement('span');label.textContent=name;
-   return [name,ll,L.circleMarker(ll,{radius:6,color:'#fff',weight:2,fillColor:'#007965',fillOpacity:1,bubblingMouseEvents:false}).bindPopup(label).addTo(poiLayer)];
+   return [name,ll,L.circleMarker(ll,{radius:6,color:'#fff',weight:2,fillColor:'#007965',fillOpacity:1,bubblingMouseEvents:false}).bindPopup(routePopup(name,ll,t.name||t.operator||amenities[key])).addTo(poiLayer)];
   });
   if(onMap&&all.length){showAllPoi();return}
   for(const [name,ll,pin] of pins.slice(0,40))

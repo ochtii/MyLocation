@@ -2,7 +2,7 @@
 // Terrarium elevation tiles. Terrain is drawn with WebGL, the track, marker and figures on a 2D overlay.
 let replay=null;
 function replaySource(){
- const rows=(trip.flat().length>1?trip:imported).flat().filter(r=>r&&r.p);
+ const rows=(replayRoute||(trip.flat().length>1?trip:imported).flat()).filter(r=>r&&r.p);
  if(rows.length<2)return null;
  let dist=0,prev=null;const out=[];
  for(const r of rows){

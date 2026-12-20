@@ -246,3 +246,18 @@ label[for=roomName]{gap:10px}
 .townTop strong{font-size:14px;font-weight:600;color:var(--t006e59);font-variant-numeric:tabular-nums;white-space:nowrap}
 .night .townTop strong{color:var(--t80e7cc)}
 .townRow small{display:block;margin-top:3px;opacity:.75;font-size:13px;line-height:1.35}
+.popupRoute{margin-top:8px;width:100%;background:var(--t006e59);color:white;padding:7px 10px;border-radius:9px}
+#routeTarget{font-size:16px;font-weight:bold;color:inherit;margin:0 0 10px}
+#routeModes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#routeModes button{border:1px solid var(--t006e59);background:transparent;color:var(--t006e59)}
+#routeModes button[aria-pressed=true]{background:var(--t006e59);color:white}
+#routeSummary{font-size:15px;color:inherit;font-weight:bold}
+#routeActions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+#routeActions button{background:var(--t006e59);color:white}#routeActions button:disabled{opacity:.45}
+.routeStep{display:block;font-weight:normal!important;margin:0!important;border-radius:0!important;background:transparent!important;width:100%;text-align:left;border-top:1px solid #809f962f;padding:9px 2px!important}
+#navBar{position:relative;margin:6px 8px 0;z-index:1100;display:flex;align-items:center;gap:12px;background:#3b1f73;color:white;border-radius:14px;padding:10px 12px;box-shadow:0 4px 14px #0005}
+#navBar[hidden]{display:none}
+#navArrow{font-size:44px;line-height:1;min-width:48px;text-align:center}
+#navBar div{flex:1;display:flex;flex-direction:column;min-width:0}
+#navDist{font-size:24px}#navText{font-size:15px;overflow-wrap:anywhere}#navRest{font-size:12px;color:#e6dcff;margin-top:2px}
+#navBar button{background:#ffffff22;color:white;border:1px solid #ffffff55;padding:8px 10px}

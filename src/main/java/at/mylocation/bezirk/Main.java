@@ -17,7 +17,7 @@ public class Main extends Activity implements LocationListener {
  getWindow().setStatusBarColor(Build.VERSION.SDK_INT>=31?getColor(android.R.color.system_accent1_800):0xff103c35);
  lm=(LocationManager)getSystemService(LOCATION_SERVICE);
  w=new WebView(this);setContentView(w);
- WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.48 (at.mylocation.bezirk)");
+ WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setUserAgentString(s.getUserAgentString()+" MyLocationAT/1.49 (at.mylocation.bezirk)");
  w.setWebChromeClient(new WebChromeClient());
  // Keep the page alive while a tour runs in the background.
  w.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT,false);
@@ -75,6 +75,17 @@ public class Main extends Activity implements LocationListener {
   super.onConfigurationChanged(c);
   js("window.systemTheme&&systemTheme()");
  }
+ private android.speech.tts.TextToSpeech tts;private boolean ttsReady;private String ttsPending;
+ // Navigation prompts: the engine starts on first use, a prompt said before it is ready waits for it.
+ void say(String text){
+  if(ttsReady){tts.speak(text,android.speech.tts.TextToSpeech.QUEUE_FLUSH,null,"nav");return;}
+  ttsPending=text;
+  if(tts==null)tts=new android.speech.tts.TextToSpeech(this,new android.speech.tts.TextToSpeech.OnInitListener(){public void onInit(int status){
+   if(status!=android.speech.tts.TextToSpeech.SUCCESS||tts==null)return;
+   tts.setLanguage(Locale.GERMAN);ttsReady=true;
+   if(ttsPending!=null){tts.speak(ttsPending,android.speech.tts.TextToSpeech.QUEUE_FLUSH,null,"nav");ttsPending=null;}
+  }});
+ }
  public class Bridge{
  @JavascriptInterface public String mapStyle(){return getSharedPreferences("map",0).getString("style","osm");}
  @JavascriptInterface public void saveMapStyle(String style){getSharedPreferences("map",0).edit().putString("style",style).apply();}
@@ -119,6 +130,11 @@ public class Main extends Activity implements LocationListener {
  @JavascriptInterface public void tourStop(){h.post(new Runnable(){public void run(){recorder.stopManual();}});}
  @JavascriptInterface public void tourSave(){h.post(new Runnable(){public void run(){recorder.savePending();}});}
  @JavascriptInterface public void tourDiscard(){h.post(new Runnable(){public void run(){recorder.discardPending();}});}
+ @JavascriptInterface public void speak(final String text){h.post(new Runnable(){public void run(){say(text);}});}
+ @JavascriptInterface public void keepAwake(final boolean on){h.post(new Runnable(){public void run(){
+  if(on)getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+  else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+ }});}
  @JavascriptInterface public void tourScreen(final boolean open){h.post(new Runnable(){public void run(){tourOpen=open;recorder.screen(open&&visible);}});}
  @JavascriptInterface public void locate(){h.post(new Runnable(){public void run(){live=false;start();}});}
  @JavascriptInterface public void share(final String text){
@@ -300,5 +316,5 @@ public class Main extends Activity implements LocationListener {
  protected void onStop(){survey.pause();visible=false;requesting=false;recorder.screen(false);super.onStop();
  if(!live&&active){stopFix();js("fail('Abfrage pausiert. Bitte erneut starten.')");}}
  public void onBackPressed(){w.evaluateJavascript("closeOverlay()",new ValueCallback<String>(){public void onReceiveValue(String v){if(!"true".equals(v))moveTaskToBack(true);}});}
- protected void onDestroy(){if(live){live=false;stopFix();}TrackService.live(this,false);recorder.listener=null;recorder.screen(false);features.pool.shutdownNow();w.destroy();super.onDestroy();}
+ protected void onDestroy(){if(tts!=null){tts.shutdown();tts=null;ttsReady=false;}if(live){live=false;stopFix();}TrackService.live(this,false);recorder.listener=null;recorder.screen(false);features.pool.shutdownNow();w.destroy();super.onDestroy();}
 }

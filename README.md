@@ -2,17 +2,29 @@
 
 MyLocation zeigt dir auf Android, in welchem politischen Bezirk Österreichs du gerade bist. Auf der Karte kannst du auch einen anderen Ort antippen. Der Marker zeigt dann den gewählten Punkt.
 
-## Neu in 1.25
+## Funktionen auf einen Blick (Stand 1.49)
 
-**Werkzeuge** sind jetzt als übersichtliche Kacheln gruppiert: oben Suche, Umgebung und Ortsdetails, darunter Karte, Messen sowie Teilen & Tour. Die Anzeigeschalter liegen eingeklappt unter **Anzeige & Einstellungen**.
+**Route & Navigation** (neu in 1.49): Unter **In der Nähe** hat jeder Treffer auf der Karte im Popup den Knopf **Route hierher**. Der Routenplaner rechnet vom aktuellen Standort zu Fuß, mit dem Rad oder mit dem Auto (OSRM-Server der FOSSGIS mit OpenStreetMap-Daten). Er zeigt Strecke, Dauer, Ankunftszeit und eine Wegbeschreibung, deren Schritte auf der Karte anspringbar sind. **3D-Ansicht** fliegt die Route über das Geländemodell. **Navigation starten** startet den Live-Modus mit einer Leiste für den nächsten Abbiegehinweis, Entfernung, Reststrecke und Ankunft. Dazu kommen deutsche Sprachansagen (abschaltbar) und eine automatische Neuberechnung, wenn du von der Route abkommst. Der Bildschirm bleibt während der Navigation an. Start, Ziel und Profil gehen an routing.openstreetmap.de.
 
-**Gemeinde-Steckbrief** in den Ortsdetails: Einwohnerzahl zum 1.1.2026, Platz im Bundesland, Entwicklung seit 2016, Fläche und Bevölkerungsdichte. Einwohner © [Statistik Austria](https://data.statistik.gv.at/), CC BY 4.0, lokal gebündelt (`scripts/geo/profiles.py`). Die Fläche wird aus der vereinfachten Gemeindegrenze berechnet und ist eine Näherung. Wien zählt als eine Gemeinde.
+**Touren** (1.46, 1.48): Die Aufzeichnung läuft nativ in einem Vordergrunddienst. Im Modus **Automatisch** startet eine Tour ab 150 m Fortbewegung oder 50 Schritten am Stück. Sie endet nach 15 Minuten im Umkreis von 150 m ohne Gehen, das Ende wird auf die Ankunft gesetzt, und sie wird selbst gespeichert. **Auto-Stopp sperren** hält eine Tour offen. Pausen zählen ab einer einstellbaren Stillstandszeit oder per Pause-Knopf. Im manuellen Modus läuft eine Tour nur bei offenem Tour-Bildschirm und wird nach **Tour beenden** gespeichert oder verworfen. Die Timeline zeigt Höhe, Tempo, Pausen und Highlights (Top-Speed, Beschleunigung, Bremsung, Querkraft). Das Tour-Archiv bietet Anzeigen, GPX-Export, 3D-Replay und Löschen. Benötigt Standort „Immer zulassen“, Benachrichtigungen, „Körperliche Aktivität“ und keine Akku-Optimierung.
 
-**Staatsgrenzen**: Die Ortsdetails listen alle acht Nachbarstaaten mit Luftlinie zur jeweiligen gemeinsamen Grenze. Antippen zeigt die Linie auf der Karte, im Live-Modus mitlaufend.
+**3D-Replay und Tunnel-Navigation** (1.36): Touren, GPX-Dateien und Routen fliegen über ein Geländemodell, mit Verfolgerkamera oder drehbarer Übersicht. Fällt GPS während der Fahrt aus, schätzt die App die Position mit Gyroskop und Beschleunigungssensor weiter.
 
-**In der Nähe** hat einen Regler für den Umkreis von 100 m bis 5 km, der gespeichert bleibt. Nach dem Antippen einer Kategorie erscheint **Alle auf der Karte anzeigen**. Der Knopf zeigt sämtliche Treffer im Umkreis (bis zu 800) auf der Karte, der Umkreis ist gestrichelt eingezeichnet. Darunter steht die Liste der nächsten 40.
+**Grundstücksbericht** (1.33 bis 1.45): Für einen Punkt das Grundstück aus dem BEV-Kataster mit Grenze und Fläche, Katastralgemeinde, Verwaltung, Flächenwidmung als Klartext in allen Bundesländern (Länderdienste, Kärnten ungeprüft), Hochwasserflächen HQ30/HQ100/HQ300 und Gefahrenzonen der WLV mit „liegt in der Fläche“, „Nein“ mit Entfernung oder „nicht untersucht“, Baugrundpreis von Gemeinde und Bezirk samt grobem Grundwert, Geländehöhe, Hangneigung und Luftbild. Alles auch als PDF.
 
-## Kartenebenen und Suche ab 1.24
+**Zwangsversteigerungen** (1.40, 1.47): Alle kommenden Versteigerungen aus der Ediktsdatei der Justiz, filterbar nach Art und Umkreis, als Liste oder auf der Karte. Die Detailansicht zeigt Preise, Termine, Flächen, Beschreibung, Gutachten, Pläne und Fotos und führt zum Grundstücksbericht.
+
+**Suche** (1.32, 1.34): Gemeinden und Bezirke werden schon beim Tippen offline gefunden, tolerant bei Umlauten, „St.“ und Tippfehlern. **Suchen** ergänzt Ortschaften aus OpenStreetMap, den Android-Adressdienst und BEV-Adressen. Grundstücke lassen sich über KG-Nummer oder -Name und Grundstücksnummer suchen.
+
+**Ortsdetails** (1.31, 1.42): Abschnitte für Adresse, Verwaltung, Steckbrief, Kataster, Wetter & Sonne, Grenzen & Nachbarn und Koordinaten. Der Steckbrief zeigt Einwohner, Entwicklung seit 2016, Fläche und Dichte für Bundesland, Bezirk und Gemeinde sowie die Katastralgemeinde am Punkt. Außerhalb Wiens stehen alle angrenzenden Gemeinden mit Entfernung und ihren Katastralgemeinden.
+
+**Messen mit Sensoren** (1.29, 1.30, 1.38): Raum-Scanner mit der AR-Kamera (Grundriss, Raumhöhe, Wohnung mit Wohnfläche, Farbbedarf und PDF), Höhenmesser mit Stockwerk, geeicht auf die Laserscan-Geländehöhe, und Fahrdynamik mit G-Kraft-Kreis und 0–100-Zeit in der Tour.
+
+**Teilen an MyLocation und Material You** (1.37): Google-Maps-, WhatsApp-, geo:- und OSM-Links, Koordinaten oder Adressen aus anderen Apps öffnen den Ort samt Grundstücksbericht. Auf Android 12 und neuer übernimmt die App die Systemfarben und den Dunkelmodus.
+
+**Werkzeuge** sind als Kacheln gruppiert (Suche, Umgebung, Ortsdetails, Karte, Messen, Teilen & Tour). **In der Nähe** hat einen Umkreisregler von 100 m bis 5 km und zeigt alle Treffer auf der Karte. Gemeindegrenzen haben den Stand 1.1.2026.
+
+## Kartenebenen
 
 Die neuen Ebenen unter **Werkzeuge → Kartenebenen** sind beim Start aus. Die Zahl neben der Ebene gibt den Mindestzoom an. Du kannst mehrere Ebenen kombinieren und über **Zur Karte** beide Menüs schließen.
 
@@ -22,17 +34,17 @@ Die neuen Ebenen unter **Werkzeuge → Kartenebenen** sind beim Start aus. Die Z
 | Kataster | 16 | Grundstücke und Katastralgemeinden mit Kennzahl, ab 18 auch Grundstücks- und Hausnummern aus den BEV-Beschriftungspunkten. Für Luftbilder ohne doppelte Beschriftungen „Satellit / Luftbild“ wählen. |
 | Höhenlinien | 11 | Aus Mapzen Terrarium abgeleitet, je nach Zoom in 100, 25 oder 10 m Abstand. Der Laserscan für das Profil ist eine eigene Datenquelle. |
 | Gebäudehöhen | 17 | Farbig sind Gebäude mit einer erfassten Höhe in Metern in OpenStreetMap. Tippen fragt in Österreich die Differenz von Oberfläche und Gelände ab. Auch Bäume können in diesem Wert enthalten sein. |
-| Wiener Bebauungsplan und Flächenwidmung | 14 bzw. 16 | Bei aktiver Ebene auf einen Punkt tippen, um verfügbare Widmung und Bauklasse abzurufen. Besondere Bestimmungen im [Auskunftssystem der Stadt Wien](https://www.wien.gv.at/stadtplanung/flaechenwidmung-auskunftssystem) nachlesen. Für die anderen Länder führen die Ortsdetails zum jeweiligen Geoportal. |
+| Wiener Bebauungsplan und Flächenwidmung | 14 bzw. 16 | Bei aktiver Ebene auf einen Punkt tippen, um verfügbare Widmung und Bauklasse abzurufen. Besondere Bestimmungen im [Auskunftssystem der Stadt Wien](https://www.wien.gv.at/stadtplanung/flaechenwidmung-auskunftssystem) nachlesen. Für alle anderen Bundesländer zeigt der Grundstücksbericht die Widmung. |
 
 Die Linien und Zuordnungen dienen der Orientierung. Die Gemeindegrenzen stammen von [Statistik Austria](https://data.statistik.gv.at/web/meta.jsp?dataset=OGDEXT_GEM_1), Stand 1.1.2026, CC BY 4.0, auf etwa 25 m vereinfacht (`scripts/geo/towns.py`). Wien zählt dabei als eine Gemeinde. Gerichtsbezirke und Staatsumriss stammen von [Statistik Austria](https://data.statistik.gv.at/web/meta.jsp?dataset=OGDEXT_GBEZ_1), Stand 1.1.2026, CC BY 4.0, vereinfacht und umgerechnet. Die Namen der Nachbarstaaten werden über [Natural Earth](https://www.naturalearthdata.com/) zugeordnet. Die Zuordnung kann bei Dreiländerecken abweichen. Das Erzeugungsskript steht unter `scripts/geo/jurisdictions.py`.
 
-**Adresssuche** übermittelt erst nach Absenden die Eingabe an das österreichische [BEV](https://kataster.bev.gv.at/). **In der Nähe** sucht ab Kartenmitte nach Trinkbrunnen, WCs, Defibrillatoren, Bankomaten, Sitzbänken und Parkgaragen. Die Liste zeigt bis zu 40 Treffer nach Luftlinie im eingestellten Umkreis. Auswahl öffnet einen Marker, „Treffer ausblenden“ räumt die Karte auf. Die Daten können unvollständig oder veraltet sein.
+**Orts- und Adresssuche** findet Gemeinden und Bezirke lokal. Erst nach **Suchen** gehen die Eingabe an Overpass (OpenStreetMap), den Android-Adressdienst und das österreichische [BEV](https://kataster.bev.gv.at/). **In der Nähe** sucht ab Kartenmitte nach Trinkbrunnen, WCs, Defibrillatoren, Bankomaten, Sitzbänken und Parkgaragen. Die Liste zeigt bis zu 40 Treffer nach Luftlinie im eingestellten Umkreis. Auswahl öffnet einen Marker mit **Route hierher**, „Treffer ausblenden“ räumt die Karte auf. Die Daten können unvollständig oder veraltet sein.
 
 Je nach gewählter Ebene gehen Kartenausschnitte an BEV, [Stadt Wien](https://data.wien.gv.at/), [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) oder Overpass bei OpenStreetMap France. Die Umgebungssuche sendet die gerundete Kartenmitte an Overpass. Gebäude und Umgebung © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright), ODbL. Der Laserscan-Dienst geoland.at erhält die gewählten Messpunkte.
 
 ## Dienste
 
-Ganz unten in **Werkzeuge → Info & Datenschutz → Dienste** startet eine Prüfung mit festen Beispielorten für die 20 externen Karten- und Datenabfragen sowie die Android-Adressauflösung. Dazu kommen lokale Statusangaben für Standortanbieter, Sensoren, Kamera und ARCore. Die Übersicht zeigt die Uhrzeit und lässt sich erneut prüfen. Eine erfolgreiche Stichprobe garantiert weder Daten am gewählten Punkt noch eine GPS-Position. Ein fehlgeschlagener Test kann auch durch Netzprobleme oder Anfragelimits entstehen.
+Ganz unten in **Werkzeuge → Info & Datenschutz → Dienste** startet eine Prüfung mit festen Beispielorten für die externen Karten- und Datenabfragen (auch Widmungsdienste der Länder und Ediktsdatei) sowie die Android-Adressauflösung. Dazu kommen lokale Statusangaben für Standortanbieter, Sensoren, Kamera und ARCore. Die Übersicht zeigt die Uhrzeit und lässt sich erneut prüfen. Eine erfolgreiche Stichprobe garantiert weder Daten am gewählten Punkt noch eine GPS-Position. Ein fehlgeschlagener Test kann auch durch Netzprobleme oder Anfragelimits entstehen.
 
 ## Kartenansicht
 
@@ -92,7 +104,7 @@ Tippe direkt beim Kompass auf die separate Kartentaste **Nord**, um auf **Auto**
 | Bundeslandgrenzen | Die dickeren violetten Linien lassen sich im Menü unabhängig von den Bezirkslinien umschalten. |
 | Strecke messen | Tippe nacheinander Punkte an. Gestrichelte Linien zeigen die Teilstrecken, unten steht die Gesamtlänge. **Details / PDF** listet alle Abschnitte in der gesetzten Reihenfolge auf. |
 | Fläche messen | Setze die Eckpunkte der Reihe nach am Rand entlang. Ab drei Punkten schließt sich die Fläche automatisch. Jeder weitere Punkt aktualisiert Fläche und Umfang. Die letzte Teilstrecke führt zum Start zurück. Kreuzende Kanten lösen einen Hinweis aus. |
-| Kennzahlen | **Details** nennt Gemeinde, Bezirk, Kennzahlen und Kfz-Kürzel. Lokale Daten sind vereinfacht. Gemeinden haben den Stand 1.1.2026, Bezirksgrenzen den Stand 2021. |
+| Kennzahlen | **Details** nennt Gemeinde, Bezirk, Kennzahlen und Kfz-Kürzel. Lokale Daten sind vereinfacht. Gemeinden haben den Stand 1.1.2026, Bezirksgrenzen den Stand 2021, Katastralgemeinden und Flächen den BEV-Stand 1.10.2026. |
 | Koordinaten | Dezimalgrad, Grad/Minuten/Sekunden und UTM nach WGS 84 lassen sich einzeln kopieren. |
 | Sonne und Wetter | Auf- und Untergang werden lokal für den aktuellen Tag in der Zeitzone des Handys berechnet. Beim Öffnen der Ortsdetails werden die Koordinaten auf drei Dezimalstellen gerundet und automatisch an Open-Meteo gesendet. Bei einem Fehler kannst du die Abfrage im Wetterabschnitt wiederholen. |
 | Kataster | Beim Öffnen der Ortsdetails für einen österreichischen Bezirk lädt die App automatisch die zugehörige BEV-Kachel. Bei einem Fehler kannst du die Abfrage im Katasterabschnitt wiederholen. Grundstück, Katastralgemeinde und die amtliche Gemeindekennzahl dienen zur Orientierung. GPS-Abweichungen können zum Nachbargrundstück führen. |
@@ -102,11 +114,11 @@ Tippe direkt beim Kompass auf die separate Kartentaste **Nord**, um auf **Auto**
 
 ## Tour und GPX
 
-**Live starten** zeichnet die Tour im Arbeitsspeicher auf. Die blaue Linie zeigt den Verlauf. Tippe auf die Messleiste für Tacho, zurückgelegte Strecke, Durchschnitt, Höchstgeschwindigkeit und Höhenprofil. **Satellitenradar & GPS-Daten** zeigt die gemeldeten Winkel am Himmel. Norden ist oben und der Zenit in der Mitte. Die Messwerte hängen von Empfang und Sensoren ab.
+**Werkzeuge → Tour & Export** öffnet den Tour-Bildschirm mit Schalter **Automatisch**, Start, Pause und Beenden, Timeline, Höhenprofil und Tour-Archiv (siehe oben). Der Live-Modus zeichnet seit 1.46 keine eigene Tour mehr auf. **Satellitenradar & GPS-Daten** zeigt die gemeldeten Winkel am Himmel. Norden ist oben und der Zenit in der Mitte.
 
-Die App filtert kleine Positionssprünge und ungenaue Punkte. Empfangspausen über 30 Sekunden beginnen einen neuen Abschnitt. Die Strecke wird aus Positionsänderungen ermittelt, das Höchsttempo bevorzugt Geschwindigkeitsmessungen. Die Werte sind Näherungen. Höhen können je nach Gerät unterschiedliche Bezugssysteme verwenden.
+Nur GPS-Messungen mit höchstens 50 m Ungenauigkeit werden übernommen. Die Strecke wird aus Positionsänderungen ermittelt, G-Kräfte in der Timeline aus GPS-Tempo und Kursänderung, unabhängig davon, wie das Handy liegt. Die Werte sind Näherungen. Höhen können je nach Gerät unterschiedliche Bezugssysteme verwenden.
 
-Nach **Stopp** bleibt die Tour unter **Werkzeuge → Tour & Export** verfügbar. Vor einer neuen Tour oder dem Verlassen der App **GPX speichern** wählen. Android kann den Prozess im Hintergrund beenden. Die Dateiauswahl und Kamera können eine Live-Messung beenden. **GPX laden** zeigt Tracks und Routen orange auf der Karte. Importgrenzen sind 5 MB und 50.000 Punkte, für reine Wegpunktdateien 2.000 Punkte. Der Import ersetzt die eigene Tour nicht.
+Gespeicherte Touren liegen im App-Speicher und lassen sich als GPX exportieren. **GPX laden** zeigt Tracks und Routen orange auf der Karte. Importgrenzen sind 5 MB und 50.000 Punkte, für reine Wegpunktdateien 2.000 Punkte.
 
 **Präzise messen** – Verschiebe die Karte unter dem Fadenkreuz und tippe auf **+ Mitte**. Der gebogene Pfeil nimmt den letzten Punkt zurück. **Fertig** beendet und löscht die Messung. Bei engen Abständen hilft Hineinzoomen. Alle Längen stehen auch unter **Details / PDF**. Die Werte beruhen auf einem Kugelmodell der Erde ohne Geländehöhen und sind Näherungen.
 
@@ -126,7 +138,7 @@ Die Positionsquelle steht in den GPS-Details. Eine frische GPS-Position hat zehn
 
 Die Leiste bevorzugt die Meereshöhe, sonst die WGS-84-Höhe. Ein Strich steht für fehlende Daten. Bei einer mehr als zehn Sekunden alten Position erscheint ein Hinweis. Satellitendaten erfordern Geräteunterstützung und guten Empfang. Android kann auch eine kombinierte Position oder eine Netzwerkposition liefern.
 
-Bezirk und Bundesland werden mit jeder Position lokal ermittelt. Die Adressabfrage erfolgt bei Bewegung in größeren Abständen, damit der Adressdienst nicht bei jeder Messung aufgerufen wird. Die Adresse kann daher zeitweise fehlen. **Teilen** übergibt eine Momentaufnahme. Die Live-Messung endet, sobald die App nicht mehr sichtbar ist.
+Bezirk und Bundesland werden mit jeder Position lokal ermittelt. Die Adressabfrage erfolgt bei Bewegung in größeren Abständen, damit der Adressdienst nicht bei jeder Messung aufgerufen wird. Die Adresse kann daher zeitweise fehlen. **Teilen** übergibt eine Momentaufnahme. Der Live-Modus läuft seit 1.30 im Hintergrund weiter, auch bei gesperrtem Bildschirm. Eine Benachrichtigung zeigt Strecke, Zeit, Tempo und Bezirk und kann ihn beenden.
 
 ## Kopieren und Teilen
 
@@ -148,13 +160,13 @@ Bei Änderungen der Bezirksdaten erzeugt `python3 scripts/colors.py` die Farbzuo
 
 ## Genauigkeit und Datenschutz
 
-Die App fragt den Standort auf Wunsch einmalig oder im Live-Modus fortlaufend ab und hält die Live-Tour bis zum Beenden des Prozesses oder einer neuen Tour im Arbeitsspeicher. Ein eingerichtetes Widget speichert den letzten Bezirk samt Messzeit. Fotos, GPX-Dateien und QR-Codes enthalten Standortdaten. Temporäre Bilddateien im App-Cache werden bei einem App-Start nach 24 Stunden entfernt. Der Kreis um den Marker zeigt die geschätzte Genauigkeit. Die Bezirksberechnung läuft lokal mit vereinfachten Grenzen von 2021. An Bezirksgrenzen und nach Gebietsänderungen kann das Ergebnis abweichen.
+Die App fragt den Standort auf Wunsch einmalig oder im Live-Modus fortlaufend ab. Im automatischen Tour-Modus nutzt sie im Hintergrund Funknetz-Ortung, Bewegungs- und Schrittsensor und schaltet GPS erst bei Bewegung zu. Touren bleiben nur auf dem Gerät gespeichert, bis du sie löschst. Ein eingerichtetes Widget speichert den letzten Bezirk samt Messzeit. Fotos, GPX-Dateien und QR-Codes enthalten Standortdaten. Temporäre Bilddateien im App-Cache werden bei einem App-Start nach 24 Stunden entfernt. Der Kreis um den Marker zeigt die geschätzte Genauigkeit. Die Bezirksberechnung läuft lokal mit vereinfachten Grenzen von 2021. An Bezirksgrenzen und nach Gebietsänderungen kann das Ergebnis abweichen.
 
 Die Karte benötigt Internet. Je nach Ansicht erhält OpenStreetMap, NASA GIBS oder basemap.at den Kartenausschnitt und die IP-Adresse. Der Android-Geocoder kann die Koordinaten online verarbeiten. Je nach Gerät und Empfang kann eine Adresse fehlen oder zum nächstgelegenen Gebäude gehören.
 
 ## Android-Build
 
-Das Projekt verwendet Java, eine lokale WebView und Leaflet. Mindestversion ist Android 8 (API 26). Zum Bauen brauchst du JDK 17, Android SDK 35 und Gradle 8.9. Öffne das Projekt in Android Studio oder führe im Projektordner folgenden Befehl aus.
+Das Projekt verwendet Java, eine lokale WebView und Leaflet. Mindestversion ist Android 8 (API 26), Ziel ist API 34. Zum Bauen brauchst du JDK 17, Android SDK 35 und Gradle 8.9. GitHub Actions baut bei jedem Push auf einen `claude/`-Zweig eine unsignierte APK. Öffne das Projekt in Android Studio oder führe im Projektordner folgenden Befehl aus.
 
 ```sh
 gradle assembleDebug
@@ -195,4 +207,7 @@ Die gebündelten Dateien sind im Repository enthalten. Für die App ist kein npm
 
 - Bezirksgrenzen © Statistik Austria und [Flooh Perlot](https://github.com/ginseng666/GeoJSON-TopoJSON-Austria), 2021, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Die App verwendet gerundete Koordinaten, angepasste Namen und einzelne Wiener Bezirke.
 - Kartendaten © [OpenStreetMap-Mitwirkende](https://www.openstreetmap.org/copyright).
+- Routing: [OSRM](https://project-osrm.org/) auf den Servern der [FOSSGIS](https://routing.openstreetmap.de/), Daten © OpenStreetMap-Mitwirkende.
+- Flächenwidmung über die Geodienste der Bundesländer, Hochwasser über [INSPIRE / BML](https://inspire.lfrz.gv.at/), Versteigerungen aus der [Ediktsdatei](https://edikte.justiz.gv.at/), Baugrundpreise und Einwohner von [Statistik Austria](https://www.statistik.at/), Verwaltungsgrenzen vom [BEV](https://www.bev.gv.at/).
+- Gelände für 3D-Replay und Route: [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) auf AWS.
 - [Leaflet](https://leafletjs.com/) mit [Lizenzhinweisen](src/main/assets/LICENSE.txt).

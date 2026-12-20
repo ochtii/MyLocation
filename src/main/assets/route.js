@@ -1,0 +1,186 @@
+// Routes to a place (POIs in "In der Nähe"): walking, cycling or driving via the FOSSGIS OSRM servers
+// (routing.openstreetmap.de, OpenStreetMap data), German turn instructions built from the maneuvers,
+// a 3D view through the replay and a simple turn-by-turn navigation on top of the live mode.
+const routeURL='https://routing.openstreetmap.de/routed-';
+const routeModes={foot:['foot','Zu Fuß','Losgehen'],bike:['bike','Rad','Losfahren'],car:['car','Auto','Losfahren']};
+let routeTarget=null,routeMode='foot',routeData=null,routeLayer2=null,routeJob=0,lastGpsFix=null,replayRoute=null;
+let nav=null;
+try{routeMode=localStorage.getItem('routeMode')||'foot'}catch(e){}
+
+// Popup content for a place with a route button.
+function routePopup(text,ll,name){
+ const box=document.createElement('div'),label=document.createElement('span'),b=document.createElement('button');
+ label.textContent=text;b.textContent='Route hierher';b.className='popupRoute';
+ b.onclick=()=>{map.closePopup();openRoute(L.latLng(ll),name)};
+ box.append(label,document.createElement('br'),b);return box;
+}
+function openRoute(ll,name){
+ routeTarget={ll,name:name||'Ziel'};
+ set('routeTarget',routeTarget.name);
+ el('routeView').showModal();el('routeView').scrollTop=0;
+ el('navVoice').checked=option('navVoice',true);
+ markRouteMode();calcRoute();
+}
+function markRouteMode(){for(const b of el('routeModes').children)b.setAttribute('aria-pressed',String(b.dataset.mode===routeMode))}
+function setRouteMode(m){routeMode=m;try{localStorage.setItem('routeMode',m)}catch(e){}markRouteMode();calcRoute()}
+// Start: the live position, a GPS fix of the last two minutes, or a fresh fix.
+async function routeStart(){
+ if(live&&fix)return [fix.lat,fix.lon];
+ if(lastGpsFix&&Date.now()-lastGpsFix.at<120000)return lastGpsFix.p;
+ const before=lastGpsFix?.at||0;
+ set('routeSummary','Standort wird ermittelt …');
+ locate();
+ for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,500));if(lastGpsFix&&lastGpsFix.at>before)return lastGpsFix.p}
+ return null;
+}
+async function fetchRoute(from,to,mode){
+ const url=routeURL+routeModes[mode][0]+'/route/v1/driving/'+from[1].toFixed(6)+','+from[0].toFixed(6)+';'+to.lng.toFixed(6)+','+to.lat.toFixed(6)+
+  '?overview=full&geometries=geojson&steps=true&annotations=duration,distance';
+ const d=await jsonAt(url);
+ if(d.code!=='Ok'||!d.routes?.length)throw Error(d.message||'Keine Route gefunden');
+ const r=d.routes[0],coords=r.geometry.coordinates.map(c=>[c[1],c[0]]);
+ // Cumulative distance along the line, and the distance at which each step starts.
+ const cum=[0];for(let i=1;i<coords.length;i++)cum.push(cum[i-1]+map.distance(coords[i-1],coords[i]));
+ const ann=r.legs[0].annotation||{};
+ const times=[0];for(let i=0;i<(ann.duration||[]).length;i++)times.push(times[i]+ann.duration[i]);
+ let at=0;const steps=r.legs[0].steps.map(s=>{const o={...s,start:at,text:stepText(s,mode)};at+=s.distance;return o});
+ // Scale step starts onto the line length, both are measured slightly differently.
+ const k=cum[cum.length-1]/Math.max(1,at);steps.forEach(s=>s.start*=k);
+ return {mode,coords,cum,times:times.length===coords.length?times:null,steps,distance:r.distance,duration:r.duration,to:[to.lat,to.lng]};
+}
+async function calcRoute(){
+ const job=++routeJob;
+ el('routeNav').disabled=el('route3d').disabled=true;el('routeSteps').textContent='';
+ set('routeSummary','Route wird berechnet …');
+ try{
+  const from=await routeStart();
+  if(job!==routeJob)return;
+  if(!from){set('routeSummary','Kein Standort. Bitte GPS einschalten und erneut versuchen.');return}
+  const r=await fetchRoute(from,routeTarget.ll,routeMode);
+  if(job!==routeJob)return;
+  routeData=r;drawRoute(r,true);
+  set('routeSummary',routeModes[routeMode][1]+' · '+unit(r.distance/1000,' km',r.distance<10000?2:1)+' · '+routeTime(r.duration)+' · Ankunft ca. '+clockShort(Date.now()+r.duration*1000));
+  const box=el('routeSteps');
+  for(const s of r.steps){
+   const row=document.createElement('button');row.className='linkButton routeStep';
+   row.textContent=arrow(s.maneuver)+'  '+s.text+(s.distance>0&&s.maneuver.type!=='arrive'?' · '+distText(s.distance):'');
+   row.onclick=()=>{el('routeView').close();map.setView([s.maneuver.location[1],s.maneuver.location[0]],17)};
+   box.append(row);
+  }
+  el('routeNav').disabled=el('route3d').disabled=false;
+ }catch(e){if(job===routeJob)set('routeSummary','Route nicht verfügbar: '+(e.message||'Dienst nicht erreichbar'))}
+}
+function drawRoute(r,fit){
+ if(routeLayer2)routeLayer2.remove();
+ routeLayer2=L.layerGroup().addTo(map);
+ L.polyline(r.coords,{color:'#ffffff',weight:9,opacity:.9,interactive:false}).addTo(routeLayer2);
+ L.polyline(r.coords,{color:'#7c3aed',weight:5,opacity:.95,interactive:false}).addTo(routeLayer2);
+ L.circleMarker(r.to,{radius:8,color:'#fff',weight:3,fillColor:'#7c3aed',fillOpacity:1}).bindTooltip(routeTarget?.name||'Ziel').addTo(routeLayer2);
+ if(fit)map.fitBounds(L.latLngBounds(r.coords),{padding:[40,40],maxZoom:17});
+}
+function clearRoute(){if(routeLayer2)routeLayer2.remove();routeLayer2=null;routeData=null}
+const routeTime=s=>s<3600?Math.max(1,Math.round(s/60))+' min':Math.floor(s/3600)+' h '+String(Math.round(s%3600/60)).padStart(2,'0')+' min';
+const distText=m=>m<1000?(m<100?Math.round(m/5)*5:Math.round(m/10)*10)+' m':unit(m/1000,' km',1);
+function arrow(m){
+ if(m.type==='arrive')return '⚑';if(m.type==='depart')return '●';
+ if(m.type==='roundabout'||m.type==='rotary'||m.type==='roundabout turn')return '⟳';
+ return {'uturn':'↶','sharp left':'↰','left':'←','slight left':'↖','straight':'↑','slight right':'↗','right':'→','sharp right':'↱'}[m.modifier]||'↑';
+}
+function stepText(s,mode){
+ const m=s.maneuver,name=s.name||s.ref||'',on=name?' auf '+name:'',into=name?' in '+name:'';
+ const dir={left:'links',right:'rechts','slight left':'leicht links','slight right':'leicht rechts','sharp left':'scharf links','sharp right':'scharf rechts',straight:'geradeaus',uturn:'wenden'}[m.modifier]||'';
+ const cap=t=>t.charAt(0).toUpperCase()+t.slice(1);
+ switch(m.type){
+  case 'depart':return routeModes[mode][2]+(name?' auf '+name:'')+(m.bearing_after!=null?' Richtung '+['Norden','Nordosten','Osten','Südosten','Süden','Südwesten','Westen','Nordwesten'][Math.round(m.bearing_after/45)%8]:'');
+  case 'arrive':return 'Ziel erreicht'+(m.modifier==='left'?', es liegt links':m.modifier==='right'?', es liegt rechts':'');
+  case 'roundabout':case 'rotary':return 'Im Kreisverkehr die '+(m.exit||1)+'. Ausfahrt nehmen'+into;
+  case 'exit roundabout':case 'exit rotary':return 'Kreisverkehr verlassen'+into;
+  case 'roundabout turn':return 'Am Kreisverkehr '+dir+' abbiegen'+into;
+  case 'fork':return 'An der Gabelung '+(dir&&dir!=='geradeaus'?dir+' halten':'geradeaus weiter')+on;
+  case 'on ramp':return 'Auffahrt'+(dir&&dir!=='geradeaus'?' '+dir:'')+' nehmen'+into;
+  case 'off ramp':return 'Ausfahrt'+(dir&&dir!=='geradeaus'?' '+dir:'')+' nehmen'+into;
+  case 'merge':return cap(dir&&dir!=='geradeaus'?dir+' einordnen':'Einfädeln')+on;
+  case 'new name':case 'continue':return m.modifier==='uturn'?'Wenden'+on:'Weiter'+(dir&&dir!=='geradeaus'?' '+dir:'')+on;
+  case 'end of road':return 'Am Straßenende '+(dir||'weiter')+(dir&&dir!=='geradeaus'&&dir!=='wenden'?' abbiegen':'')+into;
+  default:
+   if(m.modifier==='uturn')return 'Wenden'+on;
+   if(!dir||dir==='geradeaus')return 'Geradeaus weiter'+on;
+   return cap(dir)+' abbiegen'+into;
+ }
+}
+// 3D: the replay flies along the route at the planned speed.
+function route3d(){
+ if(!routeData)return;
+ const r=routeData,t0=Date.now();
+ replayRoute=r.coords.map((p,i)=>({p,t:t0+(r.times?r.times[i]:r.cum[i]/(r.distance/Math.max(1,r.duration)))*1000,elev:null,speed:null}));
+ el('routeView').close();openReplay();
+}
+
+// ---- Navigation ----
+function startNavigation(){
+ if(!routeData)return;
+ el('routeView').close();
+ nav={route:routeData,index:0,off:0,said:new Set(),rerouting:false,lastReroute:0,target:routeTarget};
+ el('navBar').hidden=false;document.body.classList.add('navigating');
+ try{Device.keepAwake(true)}catch(e){}
+ set('navText','Warte auf GPS …');set('navDist','');set('navArrow','●');set('navRest','');
+ if(!live)startLive();
+ speak(routeData.steps[0]?.text||'Route gestartet');
+ if(live&&fix)navUpdate(fix);
+}
+function stopNavigation(message){
+ if(!nav)return;
+ nav=null;el('navBar').hidden=true;document.body.classList.remove('navigating');
+ try{Device.keepAwake(false)}catch(e){}
+ if(message)notice(message);
+}
+function speak(t){try{if(window.Device&&Device.speak&&option('navVoice',true))Device.speak(t)}catch(e){}}
+// Nearest point on the route line from the current index onwards (and a little back).
+function project(r,pos,from){
+ let best={d:Infinity,i:from,along:r.cum[from]||0};
+ const lo=Math.max(0,from-20),hi=Math.min(r.coords.length-1,from+400);
+ const P=map.project(pos,17);
+ for(let i=lo;i<hi;i++){
+  const A=map.project(r.coords[i],17),B=map.project(r.coords[i+1],17);
+  const dx=B.x-A.x,dy=B.y-A.y,len=dx*dx+dy*dy;
+  const t=len?Math.max(0,Math.min(1,((P.x-A.x)*dx+(P.y-A.y)*dy)/len)):0;
+  const Q=L.point(A.x+t*dx,A.y+t*dy),ll=map.unproject(Q,17),d=map.distance(pos,ll);
+  if(d<best.d)best={d,i,along:r.cum[i]+t*(r.cum[i+1]-r.cum[i])};
+ }
+ return best;
+}
+function navUpdate(d){
+ if(!nav||!Number.isFinite(d.lat))return;
+ const r=nav.route,pos=[d.lat,d.lon];
+ const pr=project(r,pos,nav.index);
+ const limit=r.mode==='car'?60:35;
+ if(pr.d>limit&&(d.acc||99)<40){nav.off++;}else{nav.off=0;nav.index=pr.i;}
+ if(nav.off>=3&&!nav.rerouting&&Date.now()-nav.lastReroute>15000){reroute(pos);return}
+ const total=r.cum[r.cum.length-1],left=Math.max(0,total-pr.along);
+ const toEnd=map.distance(pos,r.to);
+ if(toEnd<25||(left<20&&pr.d<limit)){speak('Ziel erreicht');stopNavigation('Ziel erreicht');return}
+ let k=r.steps.findIndex(s=>s.start>pr.along+3);
+ if(k<0)k=r.steps.length-1;
+ const s=r.steps[k],dist=Math.max(0,s.start-pr.along);
+ set('navArrow',arrow(s.maneuver));set('navText',s.text);set('navDist',distText(dist));
+ const speed=Number.isFinite(d.speed)&&d.speed>1?d.speed:r.distance/Math.max(1,r.duration);
+ set('navRest',unit(left/1000,' km',left<10000?1:0)+' · '+routeTime(left/speed)+' · Ankunft '+clockShort(Date.now()+left/speed*1000));
+ const marks=r.mode==='car'?[[600,400],[200,120],[40,0]]:[[150,90],[30,0]];
+ marks.forEach(([hi,lo],j)=>{
+  const key=k+':'+j;
+  if(dist<=hi&&dist>lo-1&&!nav.said.has(key)){nav.said.add(key);speak((j<marks.length-1?'In '+distText(dist)+' ':'Jetzt ')+s.text.charAt(0).toLowerCase()+s.text.slice(1))}
+ });
+}
+async function reroute(pos){
+ nav.rerouting=true;nav.lastReroute=Date.now();set('navText','Neue Route wird berechnet …');speak('Neue Route');
+ try{
+  const r=await fetchRoute(pos,L.latLng(nav.route.to),nav.route.mode);
+  if(!nav)return;
+  nav.route=r;nav.index=0;nav.off=0;nav.said=new Set();routeData=r;drawRoute(r,false);
+  if(fix)navUpdate(fix);
+ }catch(e){if(nav)set('navText','Neuberechnung fehlgeschlagen')}
+ if(nav)nav.rerouting=false;
+}
+addEventListener('load',()=>{
+ el('replayView').addEventListener('close',()=>{replayRoute=null});
+});

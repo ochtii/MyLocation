@@ -35,6 +35,7 @@ function endLive(message){
  if(!live)return;
  document.body.classList.remove('tracking');live=false;clearInterval(heartbeat);
  motionLive(false);endTunnel();
+ if(window.stopNavigation)stopNavigation();
  el('liveBar').hidden=true;el('startLive').hidden=false;
  el('loc').hidden=false;el('centerLive').hidden=true;
  if(el('gps').open)el('gps').close();
@@ -91,6 +92,7 @@ function liveFix(d){
  if(!live||!tunnelFix(d))return;
  const first=!fix;
  motionFix(d);fix=d;received=performance.now();
+ if(window.navUpdate)navUpdate(d);
  const pos=[d.lat,d.lon],now=performance.now();
  if(first){
   showFix(d.lat,d.lon,d.acc||0);
