@@ -126,7 +126,7 @@ function route3d(){
 function startNavigation(){
  if(!routeData)return;
  el('routeView').close();
- nav={route:routeData,index:0,off:0,said:new Set(),rerouting:false,lastReroute:0,target:routeTarget};
+ nav={route:routeData,index:0,off:0,said:new Set(),rerouting:false,lastReroute:0,target:routeTarget,ownLive:!live};
  el('navBar').hidden=false;document.body.classList.add('navigating');el('routeChip').hidden=true;
  try{Device.keepAwake(true)}catch(e){}
  // Map collapses to full screen, view as chosen last time (3D: tilted, route direction up).
@@ -140,9 +140,12 @@ function startNavigation(){
 function stopNavigation(message){
  if(!nav)return;
  if(window.setSheet&&nav.sheetWas===false)setSheet(false);
+ const ownLive=nav.ownLive;
  nav=null;el('navBar').hidden=true;document.body.classList.remove('navigating');routeChip();
  try{Device.keepAwake(false)}catch(e){}
  navView=null;navCourse=null;el('map').classList.remove('tilt');updateRotation();
+ // Live mode ends with the navigation only if the navigation started it.
+ if(ownLive&&live)stopLive();
  if(message)notice(message);
 }
 function setNavView(v){
