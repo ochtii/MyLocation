@@ -8,7 +8,7 @@ https://data.statistik.gv.at/. Pass the latest year and, for the trend, one roug
 years older. Every column whose name starts with F- is counted; rows are summed per
 municipality code (C-GRGEMAKT-0) and year (C-A10-0, otherwise the year in the file name).
 Vienna's district codes 9xxxx are summed into 90001 because the app treats Vienna as
-one municipality. Output: const townProfiles={year:[newest,older],pop:{gkz:[newest,older]}}.
+one municipality. Output: const townProfiles={year:[newest,older],pop:{gkz:[newest,older]},wien:{bkz:[newest,older]}}.
 """
 import csv, json, re, sys
 from collections import defaultdict
@@ -29,6 +29,7 @@ for name in sys.argv[1:]:
             continue
         gkz = code.group(1)
         if gkz.startswith('9'):
+            counts[int(re.search(r'(\d{4})', r[year_col]).group(1) if year_col else file_year.group(1))]['W' + gkz[:3]] += sum(int(float(r[v] or 0)) for v in values)
             gkz = '90001'
         y = re.search(r'(\d{4})', r[year_col]).group(1) if year_col else file_year.group(1)
         counts[int(y)][gkz] += sum(int(float(r[v] or 0)) for v in values)
@@ -37,7 +38,9 @@ years = sorted(counts)
 assert years, 'Keine Daten gelesen'
 newest = years[-1]
 older = min(years, key=lambda y: abs(newest - 10 - y)) if len(years) > 1 else None
-pop = {g: [n, counts[older].get(g) if older else None] for g, n in counts[newest].items()}
-data = {'year': [newest, older], 'pop': pop}
+pop = {g: [n, counts[older].get(g) if older else None] for g, n in counts[newest].items() if not g.startswith('W')}
+# Vienna's districts (Gemeindebezirke 901..923) separately, for the district figures.
+wien = {g[1:]: [n, counts[older].get(g) if older else None] for g, n in counts[newest].items() if g.startswith('W')}
+data = {'year': [newest, older], 'pop': pop, 'wien': wien}
 out.write_text('const townProfiles=' + json.dumps(data, separators=(',', ':')) + ';\n')
 print(newest, older, len(pop), sum(v[0] for v in pop.values()))

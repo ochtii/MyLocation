@@ -50,7 +50,8 @@ function townProfile(id){
  if(!id||id==='–')return [];
  const fmt=(v,d=0)=>v.toLocaleString('de-AT',{maximumFractionDigits:d,minimumFractionDigits:d});
  const merged=mergedTowns[id];if(merged)id=merged;
- const area=townArea(id),out=[];
+ const exact=typeof kgData==='object'?kgData.gem[id]?.[2]:null;
+ const area=exact||townArea(id),out=[];
  const data=typeof townProfiles==='object'?townProfiles:null,row=data?.pop[id];
  if(merged&&row)out.push(field('Gemeindefusion','Seit 2021 Teil einer größeren Gemeinde · Kennzahl '+id+'. Die folgenden Werte gelten für die neue Gemeinde.'));
  if(row){
@@ -169,6 +170,7 @@ function receivedData(id,data){
    const r=parcel(bytes(data),lat,lon);
    if(!r.kg&&!r.nr&&!r.gst&&!r.pg){set(target,'Kein Katastereintrag für diesen Punkt gefunden.');return}
    set(target,'Katastralgemeinde: '+(r.kg||'–')+' ('+(r.nr||'–')+')\nGrundstück: '+(r.gst||'–')+'\nGemeinde: '+(r.pg||'–')+' · GKZ '+(r.gkz||'–'));
+   if(r.nr&&typeof kgFacts==='function')kgFacts(r.nr,r.gkz);
   }
  }catch(e){
   set(target,weather?'Wetter derzeit nicht verfügbar.':'Abfrage fehlgeschlagen. Bitte erneut versuchen.');
@@ -188,6 +190,7 @@ function field(name,value,copy=false){
 function heading(text){const h=document.createElement('h3');h.textContent=text;return h}
 // Order: where am I (address, administration), the municipality, land register,
 // weather and sun, borders and neighbours, coordinates, then links.
+const placeBoxes={};
 function locationDetails(){
  if(!point)return;
  selected=point.slice();requests.clear();
@@ -196,7 +199,14 @@ function locationDetails(){
  const noon=new Date();noon.setHours(12,0,0,0);
  const sun=Geo.sun.getTimes(noon,y,x);
  const hour=t=>isNaN(t)?'–':t.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
- const list=el('placeFields');list.textContent='';
+ const list=el('placeFields');
+ // The cadastre and weather boxes are reused: park them before the list is emptied, or the
+ // next opening would no longer find them.
+ placeBoxes.parcelBox??=el('parcelBox');placeBoxes.weatherBox??=el('weatherBox');
+ let hold=el('placeHold');
+ if(!hold){hold=document.createElement('div');hold.id='placeHold';hold.hidden=true;document.body.append(hold)}
+ hold.append(placeBoxes.parcelBox,placeBoxes.weatherBox);
+ list.textContent='';
  const address=document.createElement('div');address.id='detailAddress';
  const [court,nearest,countries]=code?localDetails(y,x,id):[];
  const state=stateByDistrict[name];
@@ -208,12 +218,16 @@ function locationDetails(){
   field('Kfz-Kennzeichen',registration(code,city,plate)),
   field('Gemeinde · Gemeindekennzahl',city+' · '+id),
   ...(court?[court]:[]));
- if(profile.length)list.append(heading('Gemeinde in Zahlen'),...profile);
+ const facts=code?areaFacts(id,name,code):[];
+ const kgBox=document.createElement('div');kgBox.id='kgFacts';kgBox.hidden=true;
+ if(profile.length||facts.length)list.append(heading('Steckbrief'),...facts,
+  ...(id==='90001'?[]:profile).map(f=>{const l=f.querySelector('small');if(l&&!/^Gemeindefusion/.test(l.textContent))l.textContent='Gemeinde '+city+' · '+l.textContent;return f}),kgBox);
  if(code)list.append(el('parcelBox'));
  list.append(heading('Wetter & Sonne'),el('weatherBox'),
   field('Sonnenaufgang / Untergang · Handyzeit',hour(sun.sunrise)+' / '+hour(sun.sunset)),
   heading('Grenzen & Nachbarn'),
   ...(nearest?[nearest]:[]),
+  ...(code?townNeighbors(y,x,id):[]),
   neighborList(y,x,name),
   ...(countries?[countries]:[]),
   heading('Koordinaten'),
