@@ -7,7 +7,7 @@ Android-VersionCode 64. Navigation: schmale Live-Leiste ganz oben mit GPS-Status
 SHA-256 von `geoGURU-1.63.apk`
 
 ```
-PENDING
+d1b04f6f988ccbb653807704895aa53acfee8cb2d13c7499efca19ea150ac579
 ```
 
 ## 1.62 · 20.12.2026
