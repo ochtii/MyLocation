@@ -79,22 +79,26 @@ function featureRecords(text,format){
  return out;
 }
 const technical=/^(objectid|fid|ogc_fid|gid|id|shape.*|globalid|geom.*|the_geom|area|length|flaeche|fläche|umfang|x|y|gkz|kg|gnr|gemnr|gem_?nr|.*_?id|.*datum|.*date|.*zeit|created.*|last_edited.*|edit.*|stand)$/i;
-// The zoning text: the most descriptive field, then short codes and extras.
+// The zoning text: the most descriptive field first, then short codes and extras. Numeric codes
+// (Burgenland WIDCODE 10006 …) only when no field carries a name; a short sign (KZ "BM") goes in brackets.
 function zoningText(records){
- const values=[];
- const rank=k=>/widmung.*(text|lang|bez|beschr)|langtext|bezeichnung|beschreibung/i.test(k)?0:/^widmung$|^wi_?art|widm|zoning|landuse|land_use|nutzung|kategorie|zweck/i.test(k)?1:/art|typ|code|klasse|zusatz|dichte|bbd|gfz/i.test(k)?2:3;
+ const rank=k=>/widmung.*(text|lang|bez|beschr)|langtext|^bezeich|bezeichnung|beschreibung/i.test(k)?0:/^widmung$|^wi_?art|widm|zoning|landuse|land_use|nutzung|kategorie|zweck/i.test(k)?1:/^kz$|kurz|zusatz|dichte|bbd|gfz|art|typ|klasse/i.test(k)?2:/code/i.test(k)?3:4;
+ const sign=k=>/^kz$|kurz/i.test(k);
  for(const rec of records){
-  const keys=Object.keys(rec).filter(k=>!technical.test(k)&&String(rec[k]??'').trim()&&!/^(null|<null>|-|0)$/i.test(String(rec[k]).trim())).sort((a,b)=>rank(a)-rank(b));
+  const keys=Object.keys(rec).filter(k=>!technical.test(k)&&!/^(widgen|baubilanz|aendnr|frist)$/i.test(k)&&String(rec[k]??'').trim()&&!/^(null|<null>|-|0)$/i.test(String(rec[k]).trim())).sort((a,b)=>rank(a)-rank(b));
+  const values=[];let short='';
   for(const k of keys){
-   if(rank(k)>2&&values.length)break;
+   if(rank(k)>3&&values.length)break;
    const v=String(rec[k]).trim().replace(/\s+/g,' ');
    if(v.length>160||/^https?:/.test(v))continue;
+   if(/^\d+$/.test(v)&&values.length)continue;
+   if(sign(k)&&values.length&&v.length<=8){if(!short)short=v;continue}
    if(!values.some(x=>x.toLowerCase()===v.toLowerCase()))values.push(v);
    if(values.length>=4)break;
   }
-  if(values.length)break;
+  if(values.length){if(short&&!values[0].includes(short))values[0]+=' ('+short+')';return values.join(' · ')}
  }
- return values.join(' · ');
+ return '';
 }
 async function zoningWMS(s,lat,lon){
  const {layers,format}=await zoningLayers(s);
