@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.45 · 20.12.2026
+
+Android-VersionCode 46. Grundstücksbericht: Hochwasser und Gefahrenzonen zeigen kein pauschales „Nein“ mehr. Die App unterscheidet „Punkt liegt in der Fläche“, „Nein“ mit der Entfernung zur nächsten berechneten Fläche oder Zone und „nicht untersucht“, wenn es im Umkreis von rund 900 m keine amtliche Berechnung bzw. keinen digitalen Gefahrenzonenplan gibt. Gleicher Signaturschlüssel wie 1.25.
+
+SHA-256 von `MyLocation-1.45.apk`
+
+```
+9fc8691b1fe304f8b7c856239ce594d39330931126dac59b2f4b7c3d2e0428f8
+```
+
 ## 1.44 · 20.12.2026
 
 Android-VersionCode 45. Grundstücksbericht: Die Flächenwidmung steht jetzt in allen Bundesländern als Klartext da. Oberösterreich übersetzt die Kennzahl nach der Planzeichenverordnung 2025 (etwa „Bauland – Wohngebiet“ statt 11006), Salzburg die INSPIRE-Codes (etwa „Bauland – Kerngebiete“ statt eines Datums), Vorarlberg liest die Antwort des Dienstes wieder richtig, die Steiermark zeigt Name, Kürzel und Bebauungsdichte. Bei mehreren Ebenen (Tirol) erscheinen bis zu zwei Widmungen. Gleicher Signaturschlüssel wie 1.25.
